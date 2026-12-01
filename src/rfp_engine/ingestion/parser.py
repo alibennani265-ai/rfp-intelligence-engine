@@ -7,6 +7,8 @@ from loguru import logger
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
+from rfp_engine.ingestion.text_utils import is_toc_line
+
 HEADING_PATTERN = re.compile(
     r"(?m)^((?:ARTICLE|CHAPITRE|SECTION|TITRE|LOT|ANNEXE|PARTIE|\d+(?:\.\d+){0,3}|[IVX]+\.)\s*[:\-\.]?\s*[^\n]{3,90})$",
     re.IGNORECASE,
@@ -76,7 +78,7 @@ class RFPParser:
             lines = [
                 re.sub(r"[ \t]+", " ", ln).strip()
                 for ln in text.splitlines()
-                if ln.strip()
+                if ln.strip() and not is_toc_line(ln)
             ]
             raw_pages_lines.append(lines)
 
