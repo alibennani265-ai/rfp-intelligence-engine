@@ -1,39 +1,63 @@
+"""Métriques de retrieval fondées sur des preuves (evidence), pas sur des mots-clés isolés.
+
+Un passage est *pertinent* s'il contient au moins une des preuves attendues pour la question
+(comparaison normalisée : casse, apostrophes, espaces). Les métriques ne dépendent donc ni des
+identifiants de chunks ni de la stratégie de découpage, ce qui permet de comparer des
+configurations de chunking entre elles.
+"""
+
+import math
+import re
+import unicodedata
+from collections.abc import Sequence
 from typing import Any
 
-
-def compute_hit_rate(
-    retrieved_docs: list[dict[str, Any]], expected_keywords: list[str]
-) -> float:
-    """Calcule si au moins un document extrait contient l'un des mots-clés attendus."""
-    if not retrieved_docs or not expected_keywords:
-        return 0.0
-
-    combined_text = " ".join([doc.get("text", "").lower() for doc in retrieved_docs])
-    for kw in expected_keywords:
-        if kw.lower() in combined_text:
-            return 1.0
-    return 0.0
+_APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "`": "'", "­": ""})
 
 
-def compute_mrr(
-    retrieved_docs: list[dict[str, Any]], expected_keywords: list[str]
-) -> float:
-    """Calcule le Mean Reciprocal Rank (MRR) de la première occurrence d'un document pertinent."""
-    if not retrieved_docs or not expected_keywords:
-        return 0.0
+def normalize(text: str) -> str:
+    """Minuscule, apostrophes typographiques unifiées, espaces et sauts de ligne réduits."""
+    text = unicodedata.normalize("NFKC", text).translate(_APOSTROPHES).lower()
+    return re.sub(r"\s+", " ", text).strip()
 
-    for rank, doc in enumerate(retrieved_docs, start=1):
-        text = doc.get("text", "").lower()
-        if any(kw.lower() in text for kw in expected_keywords):
+
+def contains_evidence(text: str, evidences: Sequence[str]) -> bool:
+    haystack = normalize(text)
+    return any(normalize(ev) in haystack for ev in evidences)
+
+
+def relevance_flags(
+    retrieved: Sequence[dict[str, Any]], evidences: Sequence[str]
+) -> list[bool]:
+    """Un booléen par passage récupéré, dans l'ordre du classement."""
+    return [contains_evidence(doc.get("text", ""), evidences) for doc in retrieved]
+
+
+def hit_at_k(flags: Sequence[bool], k: int) -> float:
+    return 1.0 if any(flags[:k]) else 0.0
+
+
+def reciprocal_rank(flags: Sequence[bool], k: int) -> float:
+    for rank, relevant in enumerate(flags[:k], start=1):
+        if relevant:
             return 1.0 / rank
     return 0.0
 
 
-def compute_keyword_coverage(answer: str, expected_keywords: list[str]) -> float:
-    """Calcule le taux de couverture des mots-clés attendus dans la réponse générée."""
-    if not answer or not expected_keywords:
+def evidence_recall_at_k(
+    retrieved: Sequence[dict[str, Any]], evidences: Sequence[str], k: int
+) -> float:
+    """Part des preuves attendues retrouvées dans le top-k (utile pour les questions multi-clauses)."""
+    if not evidences:
         return 0.0
+    top_text = normalize(" ".join(doc.get("text", "") for doc in retrieved[:k]))
+    return sum(normalize(ev) in top_text for ev in evidences) / len(evidences)
 
-    answer_lower = answer.lower()
-    matches = sum(1 for kw in expected_keywords if kw.lower() in answer_lower)
-    return matches / len(expected_keywords)
+
+def ndcg_at_k(flags: Sequence[bool], k: int, n_relevant: int) -> float:
+    """nDCG binaire ; n_relevant = nombre de passages pertinents existant dans le corpus."""
+    if n_relevant <= 0:
+        return 0.0
+    dcg = sum(1.0 / math.log2(i + 1) for i, rel in enumerate(flags[:k], start=1) if rel)
+    ideal = sum(1.0 / math.log2(i + 1) for i in range(1, min(n_relevant, k) + 1))
+    return dcg / ideal

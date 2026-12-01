@@ -1,17 +1,34 @@
-> **Note :** les résultats ci-dessous sont historiques (10 requêtes, 31 blocs, appariement par mots-clés). Ils ne sont pas représentatifs de la qualité du RAG sur de vrais appels d'offres ; le protocole est en refonte.
+# Protocole d'évaluation du retrieval
 
-# Protocole Scientifique d'Évaluation RAG
+## Principe
+Un passage est **pertinent** s'il contient au moins une *preuve* attendue pour la question (comparaison normalisée : casse, apostrophes, espaces). Les métriques ne dépendent ni des identifiants de chunks ni du découpage, donc des stratégies de chunking différentes restent comparables.
 
-## 1. Corpus de Connaissances Métier (`data/past_studies/`)
-La base documentaire de référence comprend **4 documents structurés (31 chunks uniques indexés par UUID déterministes)** :
-- `SYNTHESE_40_ETUDES.md` (11 blocs) : Historique financier, tarif moyen JEH (442 € HT) et répartition par filière.
-- `REFERENTIEL_CNJE_CONFORMITE.md` (7 blocs) : Articles du Mémento CNJE (valeur pédagogique, art. L.8241-1 sur la régie, plafonnement des pénalités, propriété intellectuelle).
-- `CATALOGUE_FILIERES_ENSEEIHT.md` (8 blocs) : Compétences techniques détaillées des départements **SN**, **3EA** et **MFEE**.
-- `PLAYBOOK_CLAUSES_CONTRACTUELLES.md` (5 blocs) : Stratégies de renégociation face aux clauses d'astreinte 24/7, de régie sur site et de confidentialité aéronautique/spatiale.
+Ce que l'ancien harnais ne garantissait pas : un « hit » exigeait seulement qu'un mot-clé quelconque apparaisse dans le texte concaténé des 5 résultats, sur 10 questions et 31 blocs. Il est remplacé.
 
-## 2. Résultats du Benchmark (10 Requêtes Multi-Domaines)
-| Métrique | Score | Interprétation |
-| :--- | :---: | :--- |
-| **HitRate@5** | `1.0000` | Rappel parfait dans le Top-5 après fusion RRF + Cross-Encoder. |
-| **MRR** | `0.9500` | Quasi-totalité des sources exactes classées en 1ère position. |
-| **Answer Keyword Coverage** | `0.8833` | Fidélité factuelle élevée de `Llama-3.1-8B` sans hallucination de chiffres. |
+## Jeu de test — `data/eval/retrieval_eval.json`
+40 questions, 3 corpus indexés séparément (comme l'API : un appel d'offres à la fois) :
+
+| Corpus | Questions | Contenu |
+|---|---:|---|
+| `satt_axlr_26MAPA005` | 18 | CCTP + CCAP d'un marché de prestation IA full-stack (pénalités, régie déguisée, feuilles de temps, durée…) |
+| `cojop_26056VNI_rc` | 10 | Règlement de consultation (lots, montants, critères, délais) |
+| `kb_cnje_n7` | 12 | Base de connaissances CNJE / N7 (règles, filières, playbook) |
+
+Chaque preuve est vérifiée contre le texte source à la construction ; l'évaluateur exclut et signale toute question dont la preuve est absente des blocs (erreur de jeu de test ou de parsing).
+
+## Métriques
+Hit@1/3/5, Recall@5 sur les preuves, MRR@10, nDCG@10 (binaire), latence moyenne.
+
+## Ablation
+`dense` (bge-m3) · `bm25` · `hybrid` (fusion RRF) · `hybrid_rerank` (RRF + cross-encoder). Chaque amélioration du retrieval se justifie par l'écart mesuré entre modes ou entre deux rapports.
+
+## Utilisation
+```bash
+make eval TAG=baseline      # écrit reports/eval_baseline.{json,md}
+uv run pytest tests/test_metrics.py
+```
+Les corpus dont les PDF sont absents (clone sans `data/*.pdf`) sont ignorés avec un avertissement.
+
+## Limites connues
+- Les preuves ciblent des clauses précises : le jeu mesure le retrieval, pas la qualité rédactionnelle des réponses (évaluation de la génération : étape suivante).
+- 40 questions : les écarts de moins de ~5 points ne sont pas significatifs.

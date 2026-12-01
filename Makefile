@@ -17,7 +17,7 @@ test:
 	uv run pytest tests/ -v
 
 eval:
-	uv run python -m rfp_engine.evaluation.evaluator
+	uv run python -m rfp_engine.evaluation.evaluator --tag $(or $(TAG),latest)
 
 e2e:
 	uv run python scripts/generate_sample_rfp.py
