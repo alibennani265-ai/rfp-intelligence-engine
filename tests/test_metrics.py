@@ -48,3 +48,8 @@ def test_ndcg_perfect_and_degraded():
     assert math.isclose(ndcg_at_k([False, True, False], 3, n_relevant=1), 1 / math.log2(3))
     assert ndcg_at_k([False, False], 2, n_relevant=1) == 0.0
     assert ndcg_at_k([True], 5, n_relevant=0) == 0.0
+
+
+def test_contains_evidence_tolerates_pdf_hyphen_spacing():
+    chunk = "5.7 : sous -traitance le titulaire peut sous -traiter une partie de l'exécution"
+    assert contains_evidence(chunk, ["peut sous-traiter une partie de l'exécution"])

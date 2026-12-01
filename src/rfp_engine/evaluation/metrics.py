@@ -16,8 +16,9 @@ _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "`": "'", "­": ""})
 
 
 def normalize(text: str) -> str:
-    """Minuscule, apostrophes typographiques unifiées, espaces et sauts de ligne réduits."""
+    """Minuscule, apostrophes typographiques unifiées, espaces réduits, tirets recollés."""
     text = unicodedata.normalize("NFKC", text).translate(_APOSTROPHES).lower()
+    text = re.sub(r"\s*-\s*", "-", text)  # artefact d'extraction PDF : « sous -traiter »
     return re.sub(r"\s+", " ", text).strip()
 
 
