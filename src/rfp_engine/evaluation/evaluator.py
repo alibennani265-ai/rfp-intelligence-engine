@@ -23,7 +23,7 @@ class RAGEvaluator:
         ingestor = N7PastStudyIngestor(
             collection_name="n7_past_studies", engine=self.engine
         )
-        ingestor.ingest_all("data/past_studies")
+        ingestor.ingest_all()
 
         self.synthesizer = RFPSynthesizer()
 

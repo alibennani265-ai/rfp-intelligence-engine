@@ -1,4 +1,5 @@
 import os
+from collections.abc import Sequence
 from glob import glob
 
 from loguru import logger
@@ -20,12 +21,19 @@ class N7PastStudyIngestor:
             else HybridSearchEngine(collection_name=collection_name)
         )
 
-    def ingest_all(self, folder_path: str = "data/past_studies") -> int:
-        pdf_files = glob(os.path.join(folder_path, "*.pdf"))
-        md_files = glob(os.path.join(folder_path, "*.md"))
+    def ingest_all(
+        self, folder_path: str | Sequence[str] = ("data/past_studies", "data/private")
+    ) -> int:
+        """Ingère les dossiers donnés ; ceux qui n'existent pas (ex. data/private sur un clone public) sont ignorés."""
+        folders = [folder_path] if isinstance(folder_path, str) else list(folder_path)
+        pdf_files: list[str] = []
+        md_files: list[str] = []
+        for folder in folders:
+            pdf_files += glob(os.path.join(folder, "*.pdf"))
+            md_files += glob(os.path.join(folder, "*.md"))
 
         if not pdf_files and not md_files:
-            logger.warning(f"Aucun fichier PDF ou Markdown trouvé dans {folder_path}")
+            logger.warning(f"Aucun fichier PDF ou Markdown trouvé dans {folders}")
             return 0
 
         documents = []

@@ -16,10 +16,10 @@ app = FastAPI(title="N7 Strategic Bidding Engine", version="1.4.0")
 
 rfp_search_engine = HybridSearchEngine(collection_name="rfp_requirements")
 knowledge_engine = HybridSearchEngine(collection_name="n7_past_studies")
-if not knowledge_engine.documents and os.path.exists("data/past_studies"):
+if not knowledge_engine.documents and os.path.isdir("data/past_studies"):
     N7PastStudyIngestor(
         collection_name="n7_past_studies", engine=knowledge_engine
-    ).ingest_all("data/past_studies")
+    ).ingest_all()
 
 synthesizer = RFPSynthesizer()
 
@@ -87,7 +87,7 @@ def ingest_past_studies() -> dict[str, Any]:
     knowledge_engine.reset_collection()
     count = N7PastStudyIngestor(
         collection_name="n7_past_studies", engine=knowledge_engine
-    ).ingest_all("data/past_studies")
+    ).ingest_all()
     return {
         "status": "ok",
         "total_chunks": count,
