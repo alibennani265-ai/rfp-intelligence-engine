@@ -1,0 +1,3152 @@
+{
+  "config": {
+    "embedding_model": "BAAI/bge-m3",
+    "reranker_model": "BAAI/bge-reranker-v2-m3",
+    "retrieve_k": 10,
+    "dataset": "data/eval/retrieval_eval.json",
+    "corpus_sizes": {
+      "satt_axlr_26MAPA005": 96,
+      "cojop_26056VNI_rc": 51,
+      "kb_cnje_n7": 71
+    }
+  },
+  "skipped_corpora": [],
+  "unanswerable_question_ids": [
+    "s16"
+  ],
+  "by_mode": {
+    "dense": {
+      "hit@1": 0.7436,
+      "hit@3": 0.8974,
+      "hit@5": 0.9744,
+      "evidence_recall@5": 0.9744,
+      "mrr@10": 0.8329,
+      "ndcg@10": 0.8548,
+      "latency_ms_mean": 141.9,
+      "n": 39
+    },
+    "bm25": {
+      "hit@1": 0.7179,
+      "hit@3": 0.9744,
+      "hit@5": 0.9744,
+      "evidence_recall@5": 0.9744,
+      "mrr@10": 0.8274,
+      "ndcg@10": 0.8566,
+      "latency_ms_mean": 0.1,
+      "n": 39
+    },
+    "hybrid": {
+      "hit@1": 0.7692,
+      "hit@3": 0.9744,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.8739,
+      "ndcg@10": 0.9007,
+      "latency_ms_mean": 25.7,
+      "n": 39
+    },
+    "hybrid_rerank": {
+      "hit@1": 0.8718,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.9274,
+      "ndcg@10": 0.9443,
+      "latency_ms_mean": 3730.6,
+      "n": 39
+    }
+  },
+  "by_corpus": {
+    "satt_axlr_26MAPA005": {
+      "dense": {
+        "hit@1": 0.7059,
+        "hit@3": 0.8824,
+        "hit@5": 1.0,
+        "evidence_recall@5": 1.0,
+        "mrr@10": 0.8108,
+        "ndcg@10": 0.8502,
+        "latency_ms_mean": 148.4,
+        "n": 17
+      },
+      "bm25": {
+        "hit@1": 0.7059,
+        "hit@3": 0.9412,
+        "hit@5": 0.9412,
+        "evidence_recall@5": 0.9412,
+        "mrr@10": 0.8196,
+        "ndcg@10": 0.8409,
+        "latency_ms_mean": 0.2,
+        "n": 17
+      },
+      "hybrid": {
+        "hit@1": 0.7647,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "evidence_recall@5": 1.0,
+        "mrr@10": 0.8824,
+        "ndcg@10": 0.908,
+        "latency_ms_mean": 25.7,
+        "n": 17
+      },
+      "hybrid_rerank": {
+        "hit@1": 0.9412,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "evidence_recall@5": 1.0,
+        "mrr@10": 0.9706,
+        "ndcg@10": 0.9783,
+        "latency_ms_mean": 2346.4,
+        "n": 17
+      }
+    },
+    "cojop_26056VNI_rc": {
+      "dense": {
+        "hit@1": 0.8,
+        "hit@3": 0.9,
+        "hit@5": 0.9,
+        "evidence_recall@5": 0.9,
+        "mrr@10": 0.85,
+        "ndcg@10": 0.8236,
+        "latency_ms_mean": 105.3,
+        "n": 10
+      },
+      "bm25": {
+        "hit@1": 0.6,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "evidence_recall@5": 1.0,
+        "mrr@10": 0.75,
+        "ndcg@10": 0.7983,
+        "latency_ms_mean": 0.1,
+        "n": 10
+      },
+      "hybrid": {
+        "hit@1": 0.7,
+        "hit@3": 0.9,
+        "hit@5": 1.0,
+        "evidence_recall@5": 1.0,
+        "mrr@10": 0.825,
+        "ndcg@10": 0.8561,
+        "latency_ms_mean": 25.6,
+        "n": 10
+      },
+      "hybrid_rerank": {
+        "hit@1": 0.9,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "evidence_recall@5": 1.0,
+        "mrr@10": 0.9333,
+        "ndcg@10": 0.9435,
+        "latency_ms_mean": 2609.3,
+        "n": 10
+      }
+    },
+    "kb_cnje_n7": {
+      "dense": {
+        "hit@1": 0.75,
+        "hit@3": 0.9167,
+        "hit@5": 1.0,
+        "evidence_recall@5": 1.0,
+        "mrr@10": 0.85,
+        "ndcg@10": 0.8874,
+        "latency_ms_mean": 163.1,
+        "n": 12
+      },
+      "bm25": {
+        "hit@1": 0.8333,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "evidence_recall@5": 1.0,
+        "mrr@10": 0.9028,
+        "ndcg@10": 0.9276,
+        "latency_ms_mean": 0.1,
+        "n": 12
+      },
+      "hybrid": {
+        "hit@1": 0.8333,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "evidence_recall@5": 1.0,
+        "mrr@10": 0.9028,
+        "ndcg@10": 0.9276,
+        "latency_ms_mean": 26.0,
+        "n": 12
+      },
+      "hybrid_rerank": {
+        "hit@1": 0.75,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "evidence_recall@5": 1.0,
+        "mrr@10": 0.8611,
+        "ndcg@10": 0.8968,
+        "latency_ms_mean": 6626.1,
+        "n": 12
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "s01",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.9197207891481876,
+      "latency_ms": 41.4,
+      "top3": [
+        "Page 4 | 1.4 : Nature du marché | 'ure de passation\\nLe Marché est passé selon une procédure adaptée, conformément aux article'",
+        "Page 17 | Article 8 : Modalités d’exécution de l’accord-cadre | 'rais\\nd’hébergement) à l’exception des frais de déplacement ayant fait l’objet d’un accord '",
+        "Pages 4-5 | 1.5 : Lieu d’exécution | 'conclu sans minimum en valeur ou en quantité et avec un maximum en\\nvaleur de 200 000€ HT s'"
+      ]
+    },
+    {
+      "id": "s01",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.6131471927654584,
+      "latency_ms": 0.2,
+      "top3": [
+        "Page 4 | 1.4 : Nature du marché | 'ure de passation\\nLe Marché est passé selon une procédure adaptée, conformément aux article'",
+        "Pages 19-20 | 10.2 : Modalités d’établissement et destinataire de la facture | 'ié durant l’exécution du Marché public),\\n• la date d’exécution des prestations et de la re'",
+        "Pages 17-18 | Article 8 : Modalités d’exécution de l’accord-cadre | 'date d’émission) ;\\n• La description de la prestation (ou des prestations) à réaliser ;\\n• L'"
+      ]
+    },
+    {
+      "id": "s01",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.8503449055347546,
+      "latency_ms": 26.5,
+      "top3": [
+        "Page 4 | 1.4 : Nature du marché | 'ure de passation\\nLe Marché est passé selon une procédure adaptée, conformément aux article'",
+        "Page 17 | Article 8 : Modalités d’exécution de l’accord-cadre | 'on de commande vaut acceptation du\\ndevis correspondant, sous réserve des éventuelles adapt'",
+        "Page 17 | Article 8 : Modalités d’exécution de l’accord-cadre | 'rais\\nd’hébergement) à l’exception des frais de déplacement ayant fait l’objet d’un accord '"
+      ]
+    },
+    {
+      "id": "s01",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2450.7,
+      "top3": [
+        "Page 4 | 1.4 : Nature du marché | 'ure de passation\\nLe Marché est passé selon une procédure adaptée, conformément aux article'",
+        "Pages 4-5 | 1.5 : Lieu d’exécution | 'conclu sans minimum en valeur ou en quantité et avec un maximum en\\nvaleur de 200 000€ HT s'",
+        "Page 17 | Article 8 : Modalités d’exécution de l’accord-cadre | 'rais\\nd’hébergement) à l’exception des frais de déplacement ayant fait l’objet d’un accord '"
+      ]
+    },
+    {
+      "id": "s02",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 57.4,
+      "top3": [
+        "Pages 6-7 | Article 4 : Durée du marché public et délais d’exécution | '’acceptation de la cession du Marché public par la SATT AxLR celle-ci fera l’objet d’un\\nav'",
+        "Page 24 | 14.3 Par consentement mutuel | 'pas entièrement exécutées, le titulaire peut être autorisé par\\nordre de service à reprendr'",
+        "Page 4 | 1.4 : Nature du marché | 'ure de passation\\nLe Marché est passé selon une procédure adaptée, conformément aux article'"
+      ]
+    },
+    {
+      "id": "s02",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Pages 6-7 | Article 4 : Durée du marché public et délais d’exécution | '’acceptation de la cession du Marché public par la SATT AxLR celle-ci fera l’objet d’un\\nav'",
+        "Page 18 | Article 8 : Modalités d’exécution de l’accord-cadre | 'ions notifiées dans les délais donnent lieu à l’émission d’un\\nnouveau bon de commande si l'",
+        "Page 21 | titre onéreux ou gratuit, les éléments cédés, aux fins d'effectuer toute forme de | 'le marché à titre onéreux ou gratuit, y compris la location et le prêt des\\néléments cédés,'"
+      ]
+    },
+    {
+      "id": "s02",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.2,
+      "top3": [
+        "Pages 6-7 | Article 4 : Durée du marché public et délais d’exécution | '’acceptation de la cession du Marché public par la SATT AxLR celle-ci fera l’objet d’un\\nav'",
+        "Page 24 | 14.3 Par consentement mutuel | 'pas entièrement exécutées, le titulaire peut être autorisé par\\nordre de service à reprendr'",
+        "Pages 4-5 | 1.5 : Lieu d’exécution | 'conclu sans minimum en valeur ou en quantité et avec un maximum en\\nvaleur de 200 000€ HT s'"
+      ]
+    },
+    {
+      "id": "s02",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2199.2,
+      "top3": [
+        "Pages 6-7 | Article 4 : Durée du marché public et délais d’exécution | '’acceptation de la cession du Marché public par la SATT AxLR celle-ci fera l’objet d’un\\nav'",
+        "Page 4 | 1.4 : Nature du marché | 'ure de passation\\nLe Marché est passé selon une procédure adaptée, conformément aux article'",
+        "Pages 4-5 | 1.5 : Lieu d’exécution | 'conclu sans minimum en valeur ou en quantité et avec un maximum en\\nvaleur de 200 000€ HT s'"
+      ]
+    },
+    {
+      "id": "s03",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 58.2,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 7 | 4.2 : Délais d’exécution | 'mois avant la fin de la période en cours d’exécution.\\nEn cas de non-reconduction, le Titul'"
+      ]
+    },
+    {
+      "id": "s03",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 7 | 4.2 : Délais d’exécution | 'mois avant la fin de la période en cours d’exécution.\\nEn cas de non-reconduction, le Titul'"
+      ]
+    },
+    {
+      "id": "s03",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.4,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 7 | 4.2 : Délais d’exécution | 'mois avant la fin de la période en cours d’exécution.\\nEn cas de non-reconduction, le Titul'"
+      ]
+    },
+    {
+      "id": "s03",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2305.4,
+      "top3": [
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 7 | Article 5 : Modalités d’exécution | 'de « jours\\ncalendaires ».\\nLe non-respect de ces délais entraînera l’application de pénalit'"
+      ]
+    },
+    {
+      "id": "s04",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "dense",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 57.5,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 19 | Article 10 : Règlement des comptes & clauses de financement | 'et aucune exonération de pénalité ne sera\\nappliquée.\\nLes samedis, les dimanches et les jou'"
+      ]
+    },
+    {
+      "id": "s04",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "bm25",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 7 | Article 5 : Modalités d’exécution | 'de « jours\\ncalendaires ».\\nLe non-respect de ces délais entraînera l’application de pénalit'"
+      ]
+    },
+    {
+      "id": "s04",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "hybrid",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 24.9,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 19 | Article 10 : Règlement des comptes & clauses de financement | 'et aucune exonération de pénalité ne sera\\nappliquée.\\nLes samedis, les dimanches et les jou'"
+      ]
+    },
+    {
+      "id": "s04",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2324.7,
+      "top3": [
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 7 | 4.2 : Délais d’exécution | 'mois avant la fin de la période en cours d’exécution.\\nEn cas de non-reconduction, le Titul'"
+      ]
+    },
+    {
+      "id": "s05",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 3,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "ndcg@10": 0.5,
+      "latency_ms": 62.6,
+      "top3": [
+        "Page 9 | 5.2 : Conduite des prestations et garantie de compétences | \"un membre de l'équipe souhaité par le Titulaire doit être porté à la\\nconnaissance de la SA\"",
+        "Page 9 | 5.2 : Conduite des prestations et garantie de compétences | 'ligence, fautes professionnelles, non -respect des\\ndispositions du règlement intérieur ou '",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'"
+      ]
+    },
+    {
+      "id": "s05",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 9 | 5.2 : Conduite des prestations et garantie de compétences | \"un membre de l'équipe souhaité par le Titulaire doit être porté à la\\nconnaissance de la SA\"",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 5 | Article 3 : Clauses de réexamen | 'e Titulaire ne peut se prévaloir d’une quelconque ignorance de tout texte ou réglementatio'"
+      ]
+    },
+    {
+      "id": "s05",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 25.9,
+      "top3": [
+        "Page 9 | 5.2 : Conduite des prestations et garantie de compétences | \"un membre de l'équipe souhaité par le Titulaire doit être porté à la\\nconnaissance de la SA\"",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '"
+      ]
+    },
+    {
+      "id": "s05",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 2353.6,
+      "top3": [
+        "Page 9 | 5.2 : Conduite des prestations et garantie de compétences | \"un membre de l'équipe souhaité par le Titulaire doit être porté à la\\nconnaissance de la SA\"",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 9 | 5.2 : Conduite des prestations et garantie de compétences | 'ligence, fautes professionnelles, non -respect des\\ndispositions du règlement intérieur ou '"
+      ]
+    },
+    {
+      "id": "s06",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 56.5,
+      "top3": [
+        "Page 3 | 2. Exigences relatives aux compétences | \"ialisé le développement, l'intégration et le\\ndéploiement de la plateforme.\\nLe projet est d\"",
+        "Page 3 | 2. Exigences relatives aux compétences | 'en micro-services ;\\n• mise en place de module de recherche textuelle utilisant du NLP ;\\n• '",
+        "Page 8 | 5.2 : Conduite des prestations et garantie de compétences | 'être discutée et convenue par\\nécrit avec AxLR avant sa mise en œuvre.\\n(i) Le Titulaire dés'"
+      ]
+    },
+    {
+      "id": "s06",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 3 | 2. Exigences relatives aux compétences | \"ialisé le développement, l'intégration et le\\ndéploiement de la plateforme.\\nLe projet est d\"",
+        "Page 4 | 4. Organisation de la prestation | 'el assure le suivi\\ntechnique de ses travaux et définit les orientations opérationnelles né'",
+        "Page 4 | 4. Organisation de la prestation | 't sont réparties en cycles de\\ndéveloppement (sprints) d’une durée d’une semaine à deux moi'"
+      ]
+    },
+    {
+      "id": "s06",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.3,
+      "top3": [
+        "Page 3 | 2. Exigences relatives aux compétences | \"ialisé le développement, l'intégration et le\\ndéploiement de la plateforme.\\nLe projet est d\"",
+        "Page 9 | 5.2 : Conduite des prestations et garantie de compétences | \"un membre de l'équipe souhaité par le Titulaire doit être porté à la\\nconnaissance de la SA\"",
+        "Page 3 | 2. Exigences relatives aux compétences | 'en micro-services ;\\n• mise en place de module de recherche textuelle utilisant du NLP ;\\n• '"
+      ]
+    },
+    {
+      "id": "s06",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2175.6,
+      "top3": [
+        "Page 3 | 2. Exigences relatives aux compétences | \"ialisé le développement, l'intégration et le\\ndéploiement de la plateforme.\\nLe projet est d\"",
+        "Page 3 | 2. Exigences relatives aux compétences | 'en micro-services ;\\n• mise en place de module de recherche textuelle utilisant du NLP ;\\n• '",
+        "Page 4 | 4. Organisation de la prestation | 'ocumentation du code et du fonctionnement de la plateforme ;\\n• Accompagnement de l’équipe '"
+      ]
+    },
+    {
+      "id": "s07",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 56.0,
+      "top3": [
+        "Page 3 | 2. Exigences relatives aux compétences | 'en micro-services ;\\n• mise en place de module de recherche textuelle utilisant du NLP ;\\n• '",
+        "Page 4 | 950 RUE SAINT-PRIEST | 'eloppement nécessite des connaissances solides en front (NodeJS), back (Typescript,\\nPython'",
+        "Page 3 | 2. Exigences relatives aux compétences | \"ialisé le développement, l'intégration et le\\ndéploiement de la plateforme.\\nLe projet est d\""
+      ]
+    },
+    {
+      "id": "s07",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 3,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "ndcg@10": 0.5,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 21 | Article 12 : Propriété intellectuelle | 'ou\\ndans des œuvres existantes ou à venir, et ce sur tout support ;\\n- la traduction ou tout'",
+        "Pages 8-9 | 5.2 : Conduite des prestations et garantie de compétences | 'vues à l’article 14.1 ci-dessous.\\n(ii) Le Titulaire garantit l’exécution des prestations d'",
+        "Page 3 | 2. Exigences relatives aux compétences | 'en micro-services ;\\n• mise en place de module de recherche textuelle utilisant du NLP ;\\n• '"
+      ]
+    },
+    {
+      "id": "s07",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.1,
+      "top3": [
+        "Page 3 | 2. Exigences relatives aux compétences | 'en micro-services ;\\n• mise en place de module de recherche textuelle utilisant du NLP ;\\n• '",
+        "Page 3 | 2. Exigences relatives aux compétences | \"ialisé le développement, l'intégration et le\\ndéploiement de la plateforme.\\nLe projet est d\"",
+        "Pages 1-3 | 1. Projet | 'MONTPELLIER\\n\\nSATT AxLR / 26MAPA005 Ingénieur Full Stack\\nTable des matières\\n\\nSATT AxLR / 26'"
+      ]
+    },
+    {
+      "id": "s07",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2435.7,
+      "top3": [
+        "Page 3 | 2. Exigences relatives aux compétences | 'en micro-services ;\\n• mise en place de module de recherche textuelle utilisant du NLP ;\\n• '",
+        "Pages 1-4 | 950 RUE SAINT-PRIEST | 'Page 1\\nCAHIER DES CLAUSES ADMINISTRATIVES PARTICULIÈRES\\nMarché N°26MAPA005\\nPrestations d’i'",
+        "Page 4 | 950 RUE SAINT-PRIEST | 'eloppement nécessite des connaissances solides en front (NodeJS), back (Typescript,\\nPython'"
+      ]
+    },
+    {
+      "id": "s08",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 61.7,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | 'ocumentation du code et du fonctionnement de la plateforme ;\\n• Accompagnement de l’équipe '",
+        "Page 13 | 6.2.1 -Autorisation de désignation d'un autre prestataire | \"tionale, il doit informer l'acheteur\\navant le traitement, sauf si le droit concerné interd\"",
+        "Page 14 | 6.2.2 -Droit d'information des personnes concernées | \"organisationnelles appropriées. Le titulaire demeure pleinement responsable\\ndevant l'achet\""
+      ]
+    },
+    {
+      "id": "s08",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "bm25",
+      "first_relevant_rank": 10,
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 0.0,
+      "evidence_recall@5": 0.0,
+      "mrr@10": 0.1,
+      "ndcg@10": 0.2890648263178879,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 3 | 2. Exigences relatives aux compétences | 'en micro-services ;\\n• mise en place de module de recherche textuelle utilisant du NLP ;\\n• '",
+        "Page 3 | 2. Exigences relatives aux compétences | \"ialisé le développement, l'intégration et le\\ndéploiement de la plateforme.\\nLe projet est d\"",
+        "Page 4 | 4. Organisation de la prestation | 'el assure le suivi\\ntechnique de ses travaux et définit les orientations opérationnelles né'"
+      ]
+    },
+    {
+      "id": "s08",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "hybrid",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 26.2,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | 'el assure le suivi\\ntechnique de ses travaux et définit les orientations opérationnelles né'",
+        "Page 4 | 4. Organisation de la prestation | 'ocumentation du code et du fonctionnement de la plateforme ;\\n• Accompagnement de l’équipe '",
+        "Page 15 | 6.2.5 -Aide du titulaire dans le cadre du respect par l'acheteur de ses obligations | 'des termes clairs et simples, la nature\\nde la violation de données à caractère personnel e'"
+      ]
+    },
+    {
+      "id": "s08",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2239.9,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | 'ocumentation du code et du fonctionnement de la plateforme ;\\n• Accompagnement de l’équipe '",
+        "Page 4 | 4. Organisation de la prestation | 'el assure le suivi\\ntechnique de ses travaux et définit les orientations opérationnelles né'",
+        "Page 3 | 2. Exigences relatives aux compétences | 'en micro-services ;\\n• mise en place de module de recherche textuelle utilisant du NLP ;\\n• '"
+      ]
+    },
+    {
+      "id": "s09",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 57.7,
+      "top3": [
+        "Pages 4-5 | 4. Organisation de la prestation | 'ssaires au projet.\\nLe Titulaire établit mensuellement, pour chaque intervenant affecté au '",
+        "Page 22 | 1. Une attestation de fourniture des déclarations sociales et de paiement des cotisat | 'tre à la SATT\\nAxLR tous les six mois jusqu’à la fin de l’exécution du Marché public, les d'",
+        "Page 4 | 4. Organisation de la prestation | 't sont réparties en cycles de\\ndéveloppement (sprints) d’une durée d’une semaine à deux moi'"
+      ]
+    },
+    {
+      "id": "s09",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Pages 4-5 | 4. Organisation de la prestation | 'ssaires au projet.\\nLe Titulaire établit mensuellement, pour chaque intervenant affecté au '",
+        "Pages 14-15 | 6.2.4 -Notification des violations de données à caractère personnel | 'de la nature de la violation de données à caractère personnel (catégories\\net nombre approx'",
+        "Page 17 | Article 7 : Prix du marché public | 'ux, ainsi que toutes les sujétions d’exé cution des\\nprestations qui sont normalement prévi'"
+      ]
+    },
+    {
+      "id": "s09",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.5,
+      "top3": [
+        "Pages 4-5 | 4. Organisation de la prestation | 'ssaires au projet.\\nLe Titulaire établit mensuellement, pour chaque intervenant affecté au '",
+        "Page 22 | 1. Une attestation de fourniture des déclarations sociales et de paiement des cotisat | 'tre à la SATT\\nAxLR tous les six mois jusqu’à la fin de l’exécution du Marché public, les d'",
+        "Pages 14-15 | 6.2.4 -Notification des violations de données à caractère personnel | 'de la nature de la violation de données à caractère personnel (catégories\\net nombre approx'"
+      ]
+    },
+    {
+      "id": "s09",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2242.1,
+      "top3": [
+        "Pages 4-5 | 4. Organisation de la prestation | 'ssaires au projet.\\nLe Titulaire établit mensuellement, pour chaque intervenant affecté au '",
+        "Page 4 | 4. Organisation de la prestation | \"cas de travail à distance,\\n- Le titulaire s’engage à maintien d'une plage horaire assurant\"",
+        "Page 24 | 14.3 Par consentement mutuel | 'tations exactement conformes à celles dont l’exécution est prévue dans les documents\\nparti'"
+      ]
+    },
+    {
+      "id": "s10",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 56.2,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | \"cas de travail à distance,\\n- Le titulaire s’engage à maintien d'une plage horaire assurant\"",
+        "Page 4 | 4. Organisation de la prestation | 'ments réalisés ;\\n- les activités, tâches et livrables des sprints suivants sont définis et'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '"
+      ]
+    },
+    {
+      "id": "s10",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | 'ments réalisés ;\\n- les activités, tâches et livrables des sprints suivants sont définis et'",
+        "Page 4 | 4. Organisation de la prestation | \"cas de travail à distance,\\n- Le titulaire s’engage à maintien d'une plage horaire assurant\"",
+        "Page 22 | 1. Une attestation de fourniture des déclarations sociales et de paiement des cotisat | 'tre à la SATT\\nAxLR tous les six mois jusqu’à la fin de l’exécution du Marché public, les d'"
+      ]
+    },
+    {
+      "id": "s10",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 26.0,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | \"cas de travail à distance,\\n- Le titulaire s’engage à maintien d'une plage horaire assurant\"",
+        "Page 4 | 4. Organisation de la prestation | 'ments réalisés ;\\n- les activités, tâches et livrables des sprints suivants sont définis et'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '"
+      ]
+    },
+    {
+      "id": "s10",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2357.8,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | \"cas de travail à distance,\\n- Le titulaire s’engage à maintien d'une plage horaire assurant\"",
+        "Page 4 | 4. Organisation de la prestation | 'ments réalisés ;\\n- les activités, tâches et livrables des sprints suivants sont définis et'",
+        "Page 22 | 2. Lorsque l'immatriculation du candidat au registre du commerce et des sociétés ou a | \"e à l'article L. 243 -15 émanant de l'organisme de\\nprotection sociale chargé du recouvreme\""
+      ]
+    },
+    {
+      "id": "s11",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 63.0,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | \"cas de travail à distance,\\n- Le titulaire s’engage à maintien d'une plage horaire assurant\"",
+        "Page 17 | Article 7 : Prix du marché public | 'ux, ainsi que toutes les sujétions d’exé cution des\\nprestations qui sont normalement prévi'",
+        "Page 17 | Article 8 : Modalités d’exécution de l’accord-cadre | 'rais\\nd’hébergement) à l’exception des frais de déplacement ayant fait l’objet d’un accord '"
+      ]
+    },
+    {
+      "id": "s11",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | \"cas de travail à distance,\\n- Le titulaire s’engage à maintien d'une plage horaire assurant\"",
+        "Page 17 | Article 7 : Prix du marché public | 'ux, ainsi que toutes les sujétions d’exé cution des\\nprestations qui sont normalement prévi'",
+        "Page 17 | Article 8 : Modalités d’exécution de l’accord-cadre | 'rais\\nd’hébergement) à l’exception des frais de déplacement ayant fait l’objet d’un accord '"
+      ]
+    },
+    {
+      "id": "s11",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 25.3,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | \"cas de travail à distance,\\n- Le titulaire s’engage à maintien d'une plage horaire assurant\"",
+        "Page 17 | Article 7 : Prix du marché public | 'ux, ainsi que toutes les sujétions d’exé cution des\\nprestations qui sont normalement prévi'",
+        "Page 17 | Article 8 : Modalités d’exécution de l’accord-cadre | 'rais\\nd’hébergement) à l’exception des frais de déplacement ayant fait l’objet d’un accord '"
+      ]
+    },
+    {
+      "id": "s11",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2273.2,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | \"cas de travail à distance,\\n- Le titulaire s’engage à maintien d'une plage horaire assurant\"",
+        "Page 17 | Article 7 : Prix du marché public | 'ux, ainsi que toutes les sujétions d’exé cution des\\nprestations qui sont normalement prévi'",
+        "Page 17 | Article 8 : Modalités d’exécution de l’accord-cadre | 'rais\\nd’hébergement) à l’exception des frais de déplacement ayant fait l’objet d’un accord '"
+      ]
+    },
+    {
+      "id": "s12",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.9197207891481876,
+      "latency_ms": 259.3,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | 't sont réparties en cycles de\\ndéveloppement (sprints) d’une durée d’une semaine à deux moi'",
+        "Page 4 | 4. Organisation de la prestation | 'ments réalisés ;\\n- les activités, tâches et livrables des sprints suivants sont définis et'",
+        "Page 4 | 4. Organisation de la prestation | 'el assure le suivi\\ntechnique de ses travaux et définit les orientations opérationnelles né'"
+      ]
+    },
+    {
+      "id": "s12",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | 't sont réparties en cycles de\\ndéveloppement (sprints) d’une durée d’une semaine à deux moi'",
+        "Page 4 | 4. Organisation de la prestation | 'el assure le suivi\\ntechnique de ses travaux et définit les orientations opérationnelles né'",
+        "Page 18 | Article 8 : Modalités d’exécution de l’accord-cadre | 'ions notifiées dans les délais donnent lieu à l’émission d’un\\nnouveau bon de commande si l'"
+      ]
+    },
+    {
+      "id": "s12",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.5,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | 't sont réparties en cycles de\\ndéveloppement (sprints) d’une durée d’une semaine à deux moi'",
+        "Page 4 | 4. Organisation de la prestation | 'el assure le suivi\\ntechnique de ses travaux et définit les orientations opérationnelles né'",
+        "Page 4 | 4. Organisation de la prestation | 'ments réalisés ;\\n- les activités, tâches et livrables des sprints suivants sont définis et'"
+      ]
+    },
+    {
+      "id": "s12",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2291.0,
+      "top3": [
+        "Page 4 | 4. Organisation de la prestation | 't sont réparties en cycles de\\ndéveloppement (sprints) d’une durée d’une semaine à deux moi'",
+        "Page 4 | 4. Organisation de la prestation | 'el assure le suivi\\ntechnique de ses travaux et définit les orientations opérationnelles né'",
+        "Page 4 | 4. Organisation de la prestation | 'ments réalisés ;\\n- les activités, tâches et livrables des sprints suivants sont définis et'"
+      ]
+    },
+    {
+      "id": "s13",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 56.5,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 7 | Article 5 : Modalités d’exécution | 'de « jours\\ncalendaires ».\\nLe non-respect de ces délais entraînera l’application de pénalit'"
+      ]
+    },
+    {
+      "id": "s13",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 7 | 4.2 : Délais d’exécution | 'mois avant la fin de la période en cours d’exécution.\\nEn cas de non-reconduction, le Titul'",
+        "Pages 7-8 | 5.2 : Conduite des prestations et garantie de compétences | 'onne peut être celle visée à l’article 5.2 ci-dessous, sous réserve qu’elle\\ndispose des po'"
+      ]
+    },
+    {
+      "id": "s13",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.0,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 7 | Article 5 : Modalités d’exécution | 'de « jours\\ncalendaires ».\\nLe non-respect de ces délais entraînera l’application de pénalit'"
+      ]
+    },
+    {
+      "id": "s13",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2319.2,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 7 | Article 5 : Modalités d’exécution | 'de « jours\\ncalendaires ».\\nLe non-respect de ces délais entraînera l’application de pénalit'"
+      ]
+    },
+    {
+      "id": "s14",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 255.4,
+      "top3": [
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 10 | 5.4 : Confidentialité et secret professionnel | 'pourrait grever le budget\\nprévisionnel. Si tel était le cas, le Titulaire s’engage à minim'"
+      ]
+    },
+    {
+      "id": "s14",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 10 | 5.4 : Confidentialité et secret professionnel | 'pourrait grever le budget\\nprévisionnel. Si tel était le cas, le Titulaire s’engage à minim'",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'"
+      ]
+    },
+    {
+      "id": "s14",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.7,
+      "top3": [
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 10 | 5.4 : Confidentialité et secret professionnel | 'pourrait grever le budget\\nprévisionnel. Si tel était le cas, le Titulaire s’engage à minim'"
+      ]
+    },
+    {
+      "id": "s14",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2420.5,
+      "top3": [
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 11 | 5.4 : Confidentialité et secret professionnel | 'e-même rendus publics.\\nTout support comportant des informations confidentielles confiées a'"
+      ]
+    },
+    {
+      "id": "s15",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "dense",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 56.0,
+      "top3": [
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 19 | Article 10 : Règlement des comptes & clauses de financement | 'et aucune exonération de pénalité ne sera\\nappliquée.\\nLes samedis, les dimanches et les jou'"
+      ]
+    },
+    {
+      "id": "s15",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 12 | 5.8 : Co-traitance et défaillance du mandataire | 'pte le sous-traitant proposé et agrée ses conditions de paiement.\\nLe Titulaire est tenu de'",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'"
+      ]
+    },
+    {
+      "id": "s15",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.2,
+      "top3": [
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 19 | Article 10 : Règlement des comptes & clauses de financement | 'et aucune exonération de pénalité ne sera\\nappliquée.\\nLes samedis, les dimanches et les jou'"
+      ]
+    },
+    {
+      "id": "s15",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2312.5,
+      "top3": [
+        "Pages 18-19 | 5 000 € par manquement constaté + 100 € par jour de retard jusqu’ à la mise en | 'hangement de l’équipe en cours d’exécution sans autorisation : 5000\\n€ ;\\n- Pénalité en cas '",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 9 | 5.2 : Conduite des prestations et garantie de compétences | \"un membre de l'équipe souhaité par le Titulaire doit être porté à la\\nconnaissance de la SA\""
+      ]
+    },
+    {
+      "id": "s17",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 4,
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.25,
+      "ndcg@10": 0.43067655807339306,
+      "latency_ms": 1167.6,
+      "top3": [
+        "Page 24 | 14.3 Par consentement mutuel | 'pas entièrement exécutées, le titulaire peut être autorisé par\\nordre de service à reprendr'",
+        "Pages 6-7 | Article 4 : Durée du marché public et délais d’exécution | '’acceptation de la cession du Marché public par la SATT AxLR celle-ci fera l’objet d’un\\nav'",
+        "Page 5 | Article 3 : Clauses de réexamen | 'e Titulaire ne peut se prévaloir d’une quelconque ignorance de tout texte ou réglementatio'"
+      ]
+    },
+    {
+      "id": "s17",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 1.1,
+      "top3": [
+        "Page 7 | 4 du code de la commande publique. | 'ication) tacitement, au maximum\\nune fois pour une durée de 1 an.\\nLe titulaire ne pourra pa'",
+        "Page 7 | 4.2 : Délais d’exécution | 'mois avant la fin de la période en cours d’exécution.\\nEn cas de non-reconduction, le Titul'",
+        "Page 21 | Article 12 : Propriété intellectuelle | 'ou\\ndans des œuvres existantes ou à venir, et ce sur tout support ;\\n- la traduction ou tout'"
+      ]
+    },
+    {
+      "id": "s17",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 34.9,
+      "top3": [
+        "Page 7 | 4 du code de la commande publique. | 'ication) tacitement, au maximum\\nune fois pour une durée de 1 an.\\nLe titulaire ne pourra pa'",
+        "Pages 6-7 | Article 4 : Durée du marché public et délais d’exécution | '’acceptation de la cession du Marché public par la SATT AxLR celle-ci fera l’objet d’un\\nav'",
+        "Page 7 | 4.2 : Délais d’exécution | 'mois avant la fin de la période en cours d’exécution.\\nEn cas de non-reconduction, le Titul'"
+      ]
+    },
+    {
+      "id": "s17",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2769.9,
+      "top3": [
+        "Page 7 | 4 du code de la commande publique. | 'ication) tacitement, au maximum\\nune fois pour une durée de 1 an.\\nLe titulaire ne pourra pa'",
+        "Page 7 | 4.2 : Délais d’exécution | 'mois avant la fin de la période en cours d’exécution.\\nEn cas de non-reconduction, le Titul'",
+        "Pages 6-7 | Article 4 : Durée du marché public et délais d’exécution | '’acceptation de la cession du Marché public par la SATT AxLR celle-ci fera l’objet d’un\\nav'"
+      ]
+    },
+    {
+      "id": "s18",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 5,
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.2,
+      "ndcg@10": 0.42177340954886444,
+      "latency_ms": 99.8,
+      "top3": [
+        "Page 19 | 10.2 : Modalités d’établissement et destinataire de la facture | 'e 30 jours au plus à compter de la date de réception de la demande\\nde paiement ou de la da'",
+        "Page 18 | 6) mois la date de fin de validité dudit contrat. | '6) mois la date de fin de validité dudit contrat.\\nSauf précision contraire, le délai d’exé'",
+        "Page 19 | Article 10 : Règlement des comptes & clauses de financement | 'et aucune exonération de pénalité ne sera\\nappliquée.\\nLes samedis, les dimanches et les jou'"
+      ]
+    },
+    {
+      "id": "s18",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Pages 19-20 | 950 rue Saint-Priest | 'et TTC de la facture ;\\n• le taux et le montant de la TVA.\\n\\nLes factures sont adressées à l'",
+        "Page 20 | Article 11 : Assurances | 'e la TVA applicable est celui en vigueur au moment du fait générateur.\\nLe délai de paiemen'",
+        "Page 19 | 10.2 : Modalités d’établissement et destinataire de la facture | 'e 30 jours au plus à compter de la date de réception de la demande\\nde paiement ou de la da'"
+      ]
+    },
+    {
+      "id": "s18",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6934264036172708,
+      "latency_ms": 27.7,
+      "top3": [
+        "Page 19 | 10.2 : Modalités d’établissement et destinataire de la facture | 'e 30 jours au plus à compter de la date de réception de la demande\\nde paiement ou de la da'",
+        "Page 20 | Article 11 : Assurances | 'e la TVA applicable est celui en vigueur au moment du fait générateur.\\nLe délai de paiemen'",
+        "Pages 19-20 | 950 rue Saint-Priest | 'et TTC de la facture ;\\n• le taux et le montant de la TVA.\\n\\nLes factures sont adressées à l'"
+      ]
+    },
+    {
+      "id": "s18",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2417.8,
+      "top3": [
+        "Page 20 | Article 11 : Assurances | 'e la TVA applicable est celui en vigueur au moment du fait générateur.\\nLe délai de paiemen'",
+        "Pages 19-20 | 950 rue Saint-Priest | 'et TTC de la facture ;\\n• le taux et le montant de la TVA.\\n\\nLes factures sont adressées à l'",
+        "Page 19 | 10.2 : Modalités d’établissement et destinataire de la facture | 'e 30 jours au plus à compter de la date de réception de la demande\\nde paiement ou de la da'"
+      ]
+    },
+    {
+      "id": "r01",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 29.5,
+      "top3": [
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'",
+        "Page 4 | 2.2. Allotissement et décomposition en tranches | \"d'éclairage et d'acoustique.\\nLa description technique détaillée des prestations attendues \"",
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'"
+      ]
+    },
+    {
+      "id": "r01",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'",
+        "Page 4 | 2.2. Allotissement et décomposition en tranches | \"d'éclairage et d'acoustique.\\nLa description technique détaillée des prestations attendues \"",
+        "Page 4 | 2.3. Variantes | 'n acoustique 3 attributaires\\nL’accord-cadre n’est pas décomposé en tranches.\\n2.3. Variante'"
+      ]
+    },
+    {
+      "id": "r01",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 28.3,
+      "top3": [
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'",
+        "Page 4 | 2.2. Allotissement et décomposition en tranches | \"d'éclairage et d'acoustique.\\nLa description technique détaillée des prestations attendues \"",
+        "Page 6 | 4. DISPOSITIONS RELATIVES A L’ACCORD-CADRE | 'le visant à favoriser l’accès\\nou le retour à l’emploi des publics qui en sont éloignés. Le'"
+      ]
+    },
+    {
+      "id": "r01",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2896.1,
+      "top3": [
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'",
+        "Page 4 | 2.2. Allotissement et décomposition en tranches | \"d'éclairage et d'acoustique.\\nLa description technique détaillée des prestations attendues \"",
+        "Page 4 | 2.3. Variantes | 'n acoustique 3 attributaires\\nL’accord-cadre n’est pas décomposé en tranches.\\n2.3. Variante'"
+      ]
+    },
+    {
+      "id": "r02",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 62.5,
+      "top3": [
+        "Page 5 | 3.3. Bases juridiques de l’accord-cadre | \"es : 500 000 € HT\\n• Lot 3 : Études en traitement d'air : 750 000 € HT\\n• Lot 4 : Études d'é\"",
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'",
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'"
+      ]
+    },
+    {
+      "id": "r02",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.9197207891481876,
+      "latency_ms": 0.2,
+      "top3": [
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'",
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'",
+        "Page 5 | 3.3. Bases juridiques de l’accord-cadre | \"es : 500 000 € HT\\n• Lot 3 : Études en traitement d'air : 750 000 € HT\\n• Lot 4 : Études d'é\""
+      ]
+    },
+    {
+      "id": "r02",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 25.2,
+      "top3": [
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'",
+        "Page 5 | 3.3. Bases juridiques de l’accord-cadre | \"es : 500 000 € HT\\n• Lot 3 : Études en traitement d'air : 750 000 € HT\\n• Lot 4 : Études d'é\"",
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'"
+      ]
+    },
+    {
+      "id": "r02",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2622.1,
+      "top3": [
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'",
+        "Page 5 | 3.3. Bases juridiques de l’accord-cadre | \"es : 500 000 € HT\\n• Lot 3 : Études en traitement d'air : 750 000 € HT\\n• Lot 4 : Études d'é\"",
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'"
+      ]
+    },
+    {
+      "id": "r03",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 361.7,
+      "top3": [
+        "Page 6 | 4. DISPOSITIONS RELATIVES A L’ACCORD-CADRE | 'le visant à favoriser l’accès\\nou le retour à l’emploi des publics qui en sont éloignés. Le'",
+        "Page 6 | 4.2. Régime de prix | 'rappelé que la fin de l’accord -cadre n’a pas de conséquences sur les droits de propriété\\n'",
+        "Page 12 | 8.5. Durée de validité des offres | 'du COJOP par les candidats ainsi que\\nd’obtenir, le cas échéant, certaines précisions et co'"
+      ]
+    },
+    {
+      "id": "r03",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 6 | 4. DISPOSITIONS RELATIVES A L’ACCORD-CADRE | 'le visant à favoriser l’accès\\nou le retour à l’emploi des publics qui en sont éloignés. Le'",
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'",
+        "Page 10 | 7.2. Dossier de candidature sous forme de DUME | \"quelles l'opérateur économique a recours, les parties\\nIV et V.\\nSi le candidat ne s’appuie \""
+      ]
+    },
+    {
+      "id": "r03",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 26.3,
+      "top3": [
+        "Page 6 | 4. DISPOSITIONS RELATIVES A L’ACCORD-CADRE | 'le visant à favoriser l’accès\\nou le retour à l’emploi des publics qui en sont éloignés. Le'",
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'",
+        "Page 6 | 4.2. Régime de prix | 'rappelé que la fin de l’accord -cadre n’a pas de conséquences sur les droits de propriété\\n'"
+      ]
+    },
+    {
+      "id": "r03",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2556.3,
+      "top3": [
+        "Page 6 | 4. DISPOSITIONS RELATIVES A L’ACCORD-CADRE | 'le visant à favoriser l’accès\\nou le retour à l’emploi des publics qui en sont éloignés. Le'",
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'",
+        "Page 12 | 8.5. Durée de validité des offres | 'du COJOP par les candidats ainsi que\\nd’obtenir, le cas échéant, certaines précisions et co'"
+      ]
+    },
+    {
+      "id": "r04",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 78.6,
+      "top3": [
+        "Page 5 | 3.4. Langue et unité monétaire | '), approuvé par arrêté du 30 mars 2021 ;\\n• La directive 2014/24/UE du Parlement européen e'",
+        "Pages 10-11 | 8. OFFRE | 'la capacité économique et financière et des capacités\\ntechniques et professionnelles des c'",
+        "Page 5 | 3.5. Conflit d’intérêts | 'ction en français de l’ensemble des documents, certifiée conforme à\\nl’original par un trad'"
+      ]
+    },
+    {
+      "id": "r04",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.2,
+      "top3": [
+        "Page 5 | 3.4. Langue et unité monétaire | '), approuvé par arrêté du 30 mars 2021 ;\\n• La directive 2014/24/UE du Parlement européen e'",
+        "Page 10 | 7.2. Dossier de candidature sous forme de DUME | \"quelles l'opérateur économique a recours, les parties\\nIV et V.\\nSi le candidat ne s’appuie \"",
+        "Page 7 | 5.4. Renseignements complémentaires | 'se se rattachent à des éléments confidentiels de son\\noffre, il peut demander à ce que la q'"
+      ]
+    },
+    {
+      "id": "r04",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 27.4,
+      "top3": [
+        "Page 5 | 3.4. Langue et unité monétaire | '), approuvé par arrêté du 30 mars 2021 ;\\n• La directive 2014/24/UE du Parlement européen e'",
+        "Page 10 | 7.2. Dossier de candidature sous forme de DUME | \"quelles l'opérateur économique a recours, les parties\\nIV et V.\\nSi le candidat ne s’appuie \"",
+        "Pages 10-11 | 8. OFFRE | 'la capacité économique et financière et des capacités\\ntechniques et professionnelles des c'"
+      ]
+    },
+    {
+      "id": "r04",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2710.8,
+      "top3": [
+        "Page 5 | 3.4. Langue et unité monétaire | '), approuvé par arrêté du 30 mars 2021 ;\\n• La directive 2014/24/UE du Parlement européen e'",
+        "Page 5 | 3.5. Conflit d’intérêts | 'ction en français de l’ensemble des documents, certifiée conforme à\\nl’original par un trad'",
+        "Page 10 | 7.2. Dossier de candidature sous forme de DUME | \"quelles l'opérateur économique a recours, les parties\\nIV et V.\\nSi le candidat ne s’appuie \""
+      ]
+    },
+    {
+      "id": "r05",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 230.9,
+      "top3": [
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"s demandes,\\nd'établissement des devis, de mobilisation des ressources\\net de réalisation de\"",
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"ajout, suppression,\\nmodification, etc.). À défaut, l'offre est susceptible d'être considér\"",
+        "Pages 11-12 | 8.3. Négociations | 'on la formule suivante : P = (Pm / Po) x 40\\nOù : P : note du critère prix du soumissionnai'"
+      ]
+    },
+    {
+      "id": "r05",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 3,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "ndcg@10": 0.5,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"s demandes,\\nd'établissement des devis, de mobilisation des ressources\\net de réalisation de\"",
+        "Pages 11-12 | 8.3. Négociations | 'on la formule suivante : P = (Pm / Po) x 40\\nOù : P : note du critère prix du soumissionnai'",
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"ajout, suppression,\\nmodification, etc.). À défaut, l'offre est susceptible d'être considér\""
+      ]
+    },
+    {
+      "id": "r05",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 26.0,
+      "top3": [
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"s demandes,\\nd'établissement des devis, de mobilisation des ressources\\net de réalisation de\"",
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"ajout, suppression,\\nmodification, etc.). À défaut, l'offre est susceptible d'être considér\"",
+        "Pages 11-12 | 8.3. Négociations | 'on la formule suivante : P = (Pm / Po) x 40\\nOù : P : note du critère prix du soumissionnai'"
+      ]
+    },
+    {
+      "id": "r05",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 3,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "ndcg@10": 0.5,
+      "latency_ms": 2659.0,
+      "top3": [
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"s demandes,\\nd'établissement des devis, de mobilisation des ressources\\net de réalisation de\"",
+        "Pages 11-12 | 8.3. Négociations | 'on la formule suivante : P = (Pm / Po) x 40\\nOù : P : note du critère prix du soumissionnai'",
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"ajout, suppression,\\nmodification, etc.). À défaut, l'offre est susceptible d'être considér\""
+      ]
+    },
+    {
+      "id": "r06",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.8395700624665824,
+      "latency_ms": 56.1,
+      "top3": [
+        "Page 7 | 5.4. Renseignements complémentaires | 'modifications sont diffusées sur la plateforme de dématérialisation des achats du COJOP. L'",
+        "Page 6 | 5. INFORMATION DES CANDIDATS | 'ibilité de passer un marché négocié avec le titulaire de l’accord -cadre pour des\\nprestati'",
+        "Page 13 | 9.2. Conditions de transmission des plis | 'emis après ces date et heure ne sont pas ouverts. Les plis et \"copies de sauvegardes\" parv'"
+      ]
+    },
+    {
+      "id": "r06",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 7 | 5.4. Renseignements complémentaires | 'modifications sont diffusées sur la plateforme de dématérialisation des achats du COJOP. L'",
+        "Page 13 | 9.2. Conditions de transmission des plis | 'emis après ces date et heure ne sont pas ouverts. Les plis et \"copies de sauvegardes\" parv'",
+        "Page 13 | 9.2. Conditions de transmission des plis | \"maniement de la plateforme ;\\n- Assistance téléphonique ;\\n- Module d'autoformation à destin\""
+      ]
+    },
+    {
+      "id": "r06",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.9469024295259745,
+      "latency_ms": 24.7,
+      "top3": [
+        "Page 7 | 5.4. Renseignements complémentaires | 'modifications sont diffusées sur la plateforme de dématérialisation des achats du COJOP. L'",
+        "Page 13 | 9.2. Conditions de transmission des plis | 'emis après ces date et heure ne sont pas ouverts. Les plis et \"copies de sauvegardes\" parv'",
+        "Pages 6-7 | 5.2. Modalités de retrait et de consultation des documents | 'clauses techniques particulières (CCTP) ;\\n• L’annexe financière ;\\n• L’annexe RGPD.\\nL’acte '"
+      ]
+    },
+    {
+      "id": "r06",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.9674679834891693,
+      "latency_ms": 2550.6,
+      "top3": [
+        "Page 7 | 5.4. Renseignements complémentaires | 'modifications sont diffusées sur la plateforme de dématérialisation des achats du COJOP. L'",
+        "Page 13 | 9.2. Conditions de transmission des plis | 'emis après ces date et heure ne sont pas ouverts. Les plis et \"copies de sauvegardes\" parv'",
+        "Pages 6-7 | 5.2. Modalités de retrait et de consultation des documents | 'clauses techniques particulières (CCTP) ;\\n• L’annexe financière ;\\n• L’annexe RGPD.\\nL’acte '"
+      ]
+    },
+    {
+      "id": "r07",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 59.5,
+      "top3": [
+        "Page 7 | 5.4. Renseignements complémentaires | 'se se rattachent à des éléments confidentiels de son\\noffre, il peut demander à ce que la q'",
+        "Pages 12-13 | 9. MODALITÉS DE TRANSMISSION DES PLIS | 's éliminé. Le candidat classé à la position suivante sera\\nalors sollicité dans les mêmes c'",
+        "Page 8 | 6.3. Interdiction de participation des soumissionnaires ayant des liens avec la | 'entités ou les organismes dont plus de 50% des droits de propriété\\nsont détenus, directeme'"
+      ]
+    },
+    {
+      "id": "r07",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 1 | 1\nMarché n° 26056VNI | '1\\nMarché n° 26056VNI\\nACCORD-CADRE DE PRESTATIONS INTELLECTUELLES\\nAccord-cadre passé selon '",
+        "Page 7 | 5.4. Renseignements complémentaires | 'se se rattachent à des éléments confidentiels de son\\noffre, il peut demander à ce que la q'",
+        "Pages 1-4 | 7 décembre avant 12h00min00sec (heure de Paris) | 'Jeux Olympiques et Paralympiques d’hiver Alpes\\nFrançaises 2030\\nReprésenté par Monsieur Geo'"
+      ]
+    },
+    {
+      "id": "r07",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.4,
+      "top3": [
+        "Page 7 | 5.4. Renseignements complémentaires | 'se se rattachent à des éléments confidentiels de son\\noffre, il peut demander à ce que la q'",
+        "Page 12 | 8.5. Durée de validité des offres | 'du COJOP par les candidats ainsi que\\nd’obtenir, le cas échéant, certaines précisions et co'",
+        "Page 13 | 9.2. Conditions de transmission des plis | \"maniement de la plateforme ;\\n- Assistance téléphonique ;\\n- Module d'autoformation à destin\""
+      ]
+    },
+    {
+      "id": "r07",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2390.4,
+      "top3": [
+        "Page 7 | 5.4. Renseignements complémentaires | 'se se rattachent à des éléments confidentiels de son\\noffre, il peut demander à ce que la q'",
+        "Pages 1-4 | 7 décembre avant 12h00min00sec (heure de Paris) | 'Jeux Olympiques et Paralympiques d’hiver Alpes\\nFrançaises 2030\\nReprésenté par Monsieur Geo'",
+        "Page 1 | 1\nMarché n° 26056VNI | '1\\nMarché n° 26056VNI\\nACCORD-CADRE DE PRESTATIONS INTELLECTUELLES\\nAccord-cadre passé selon '"
+      ]
+    },
+    {
+      "id": "r08",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.7653606369886217,
+      "latency_ms": 55.0,
+      "top3": [
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'",
+        "Page 4 | 2.2. Allotissement et décomposition en tranches | \"d'éclairage et d'acoustique.\\nLa description technique détaillée des prestations attendues \"",
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'"
+      ]
+    },
+    {
+      "id": "r08",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.9325210919548239,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'",
+        "Page 4 | 2.2. Allotissement et décomposition en tranches | \"d'éclairage et d'acoustique.\\nLa description technique détaillée des prestations attendues \"",
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'"
+      ]
+    },
+    {
+      "id": "r08",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.9217868789962071,
+      "latency_ms": 24.3,
+      "top3": [
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'",
+        "Page 4 | 2.2. Allotissement et décomposition en tranches | \"d'éclairage et d'acoustique.\\nLa description technique détaillée des prestations attendues \"",
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'"
+      ]
+    },
+    {
+      "id": "r08",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 0.9674679834891693,
+      "latency_ms": 2596.2,
+      "top3": [
+        "Page 4 | Lot Nombre maximum d’attributaires | 'de publique, l’accord-cadre\\nest décomposé en 5 lots, selon le tableau ci-dessous :\\nLot Nom'",
+        "Page 4 | 2.2. Allotissement et décomposition en tranches | \"d'éclairage et d'acoustique.\\nLa description technique détaillée des prestations attendues \"",
+        "Pages 4-5 | 3.2. Forme du marché | 'a forme d’un appel d’offres ouvert conformément aux\\ndispositions des articles L.2124 -2, R'"
+      ]
+    },
+    {
+      "id": "r09",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": null,
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 0.0,
+      "evidence_recall@5": 0.0,
+      "mrr@10": 0.0,
+      "ndcg@10": 0.0,
+      "latency_ms": 57.2,
+      "top3": [
+        "Page 7 | 5.4. Renseignements complémentaires | 'modifications sont diffusées sur la plateforme de dématérialisation des achats du COJOP. L'",
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"s demandes,\\nd'établissement des devis, de mobilisation des ressources\\net de réalisation de\"",
+        "Page 5 | 3.4. Langue et unité monétaire | '), approuvé par arrêté du 30 mars 2021 ;\\n• La directive 2014/24/UE du Parlement européen e'"
+      ]
+    },
+    {
+      "id": "r09",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 3,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "ndcg@10": 0.5,
+      "latency_ms": 0.0,
+      "top3": [
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"s demandes,\\nd'établissement des devis, de mobilisation des ressources\\net de réalisation de\"",
+        "Pages 11-12 | 8.3. Négociations | 'on la formule suivante : P = (Pm / Po) x 40\\nOù : P : note du critère prix du soumissionnai'",
+        "Page 6 | 4.2. Régime de prix | 'rappelé que la fin de l’accord -cadre n’a pas de conséquences sur les droits de propriété\\n'"
+      ]
+    },
+    {
+      "id": "r09",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 4,
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.25,
+      "ndcg@10": 0.43067655807339306,
+      "latency_ms": 24.1,
+      "top3": [
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"s demandes,\\nd'établissement des devis, de mobilisation des ressources\\net de réalisation de\"",
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"ajout, suppression,\\nmodification, etc.). À défaut, l'offre est susceptible d'être considér\"",
+        "Pages 11-12 | 8.3. Négociations | 'on la formule suivante : P = (Pm / Po) x 40\\nOù : P : note du critère prix du soumissionnai'"
+      ]
+    },
+    {
+      "id": "r09",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2549.1,
+      "top3": [
+        "Page 6 | 4.2. Régime de prix | 'rappelé que la fin de l’accord -cadre n’a pas de conséquences sur les droits de propriété\\n'",
+        "Page 11 | 8. OFFRE | \"garantir les délais de réactivité, de prise en compte\\ndes demandes, d'établissement des de\"",
+        "Page 11 | 8.2. Examen des offres – Critères de sélection | \"s demandes,\\nd'établissement des devis, de mobilisation des ressources\\net de réalisation de\""
+      ]
+    },
+    {
+      "id": "r10",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 62.5,
+      "top3": [
+        "Pages 9-10 | 7.2. Dossier de candidature sous forme de DUME | 'e lui pour justifier ses cap acités, ainsi qu’un engagement\\nécrit de chacun d’eux justifia'",
+        "Page 10 | 7.2. Dossier de candidature sous forme de DUME | \"quelles l'opérateur économique a recours, les parties\\nIV et V.\\nSi le candidat ne s’appuie \"",
+        "Page 10 | 7.3. Examen des candidatures | 's opérateurs économiques.\\nLes candidats peuvent créer un formulaire DUME à l’adresse suiva'"
+      ]
+    },
+    {
+      "id": "r10",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "bm25",
+      "first_relevant_rank": 3,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "ndcg@10": 0.5,
+      "latency_ms": 0.1,
+      "top3": [
+        "Page 10 | 7.2. Dossier de candidature sous forme de DUME | \"quelles l'opérateur économique a recours, les parties\\nIV et V.\\nSi le candidat ne s’appuie \"",
+        "Page 10 | 7.3. Examen des candidatures | 's opérateurs économiques.\\nLes candidats peuvent créer un formulaire DUME à l’adresse suiva'",
+        "Pages 9-10 | 7.2. Dossier de candidature sous forme de DUME | 'e lui pour justifier ses cap acités, ainsi qu’un engagement\\nécrit de chacun d’eux justifia'"
+      ]
+    },
+    {
+      "id": "r10",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 24.8,
+      "top3": [
+        "Page 10 | 7.2. Dossier de candidature sous forme de DUME | \"quelles l'opérateur économique a recours, les parties\\nIV et V.\\nSi le candidat ne s’appuie \"",
+        "Pages 9-10 | 7.2. Dossier de candidature sous forme de DUME | 'e lui pour justifier ses cap acités, ainsi qu’un engagement\\nécrit de chacun d’eux justifia'",
+        "Page 10 | 7.3. Examen des candidatures | 's opérateurs économiques.\\nLes candidats peuvent créer un formulaire DUME à l’adresse suiva'"
+      ]
+    },
+    {
+      "id": "r10",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 2562.1,
+      "top3": [
+        "Pages 9-10 | 7.2. Dossier de candidature sous forme de DUME | 'e lui pour justifier ses cap acités, ainsi qu’un engagement\\nécrit de chacun d’eux justifia'",
+        "Page 10 | 7.2. Dossier de candidature sous forme de DUME | \"quelles l'opérateur économique a recours, les parties\\nIV et V.\\nSi le candidat ne s’appuie \"",
+        "Page 10 | 7.3. Examen des candidatures | 's opérateurs économiques.\\nLes candidats peuvent créer un formulaire DUME à l’adresse suiva'"
+      ]
+    },
+    {
+      "id": "k01",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 26.4,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | \"## Article 2 : Prohibition Absolue de la Régie et du Prêt de Main-d'Œuvre\\nConformément à l\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Pratiques strictement interdites (Fautes éliminatoires en audit)\\n* **Prêt de main-d'œu\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '| Date | Texte de référence | Apport juridique, fiscal ou social |\\n| :--- | :--- | :--- |\\n'"
+      ]
+    },
+    {
+      "id": "k01",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | \"## Article 2 : Prohibition Absolue de la Régie et du Prêt de Main-d'Œuvre\\nConformément à l\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Pratiques strictement interdites (Fautes éliminatoires en audit)\\n* **Prêt de main-d'œu\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '## 1. Les Textes Fondateurs & Le Statut Dérogatoire'"
+      ]
+    },
+    {
+      "id": "k01",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 27.0,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | \"## Article 2 : Prohibition Absolue de la Régie et du Prêt de Main-d'Œuvre\\nConformément à l\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Pratiques strictement interdites (Fautes éliminatoires en audit)\\n* **Prêt de main-d'œu\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '| Date | Texte de référence | Apport juridique, fiscal ou social |\\n| :--- | :--- | :--- |\\n'"
+      ]
+    },
+    {
+      "id": "k01",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 6745.9,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | \"## Article 2 : Prohibition Absolue de la Régie et du Prêt de Main-d'Œuvre\\nConformément à l\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Pratiques strictement interdites (Fautes éliminatoires en audit)\\n* **Prêt de main-d'œu\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\""
+      ]
+    },
+    {
+      "id": "k02",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 66.0,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 4 : Encadrement des Pénalités de Retard et Responsabilité Civile\\nLes clauses de'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 3 : Interdiction des Astreintes et de la Maintenance Pluriannuelle 24/7\\nEn rais'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 1 : Demande de Régie sur Site Client (ex. Blagnac, Labège, Site Industriel)\\nLo'"
+      ]
+    },
+    {
+      "id": "k02",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 4 : Encadrement des Pénalités de Retard et Responsabilité Civile\\nLes clauses de'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Le JEH (Jour-Étude-Homme) : Règles et Plafonds\\nLe **JEH** est l'unité de compte indivi\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '* **Indivisibilité** : un JEH est un nombre entier ($1, 2, 3\\\\dots$). Les demi-JEH ($0,5\\\\te'"
+      ]
+    },
+    {
+      "id": "k02",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 25.8,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 4 : Encadrement des Pénalités de Retard et Responsabilité Civile\\nLes clauses de'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 1 : Obligation de Valeur Pédagogique\\nToute étude réalisée par N7 Consulting doi'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '# Référentiel Réglementaire et Audit CNJE — N7 Consulting'"
+      ]
+    },
+    {
+      "id": "k02",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 6565.8,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 4 : Encadrement des Pénalités de Retard et Responsabilité Civile\\nLes clauses de'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 1 : Obligation de Valeur Pédagogique\\nToute étude réalisée par N7 Consulting doi'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | \"## Article 6 : Tarification en Jours-Étude Homme (JEH) et Régime Fiscal\\nLa facturation s'e\""
+      ]
+    },
+    {
+      "id": "k03",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 60.7,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 5 : Propriété Intellectuelle et Cession des Droits\\nLa cession des droits patrim'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '| Date | Texte de référence | Apport juridique, fiscal ou social |\\n| :--- | :--- | :--- |\\n'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\""
+      ]
+    },
+    {
+      "id": "k03",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 5 : Propriété Intellectuelle et Cession des Droits\\nLa cession des droits patrim'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\"",
+        "Synthèse Historique N7: DEMO_SYNTHESE_ETUDES.md | 'Ce fichier est fictif : il illustre le format attendu par le moteur. Les vraies données N7'"
+      ]
+    },
+    {
+      "id": "k03",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 26.4,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 5 : Propriété Intellectuelle et Cession des Droits\\nLa cession des droits patrim'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"| Étape | Document | Statut | Rôle et règles d'audit |\\n| :---: | :--- | :---: | :--- |\\n| *\""
+      ]
+    },
+    {
+      "id": "k03",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 6629.1,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 5 : Propriété Intellectuelle et Cession des Droits\\nLa cession des droits patrim'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"| Étape | Document | Statut | Rôle et règles d'audit |\\n| :---: | :--- | :---: | :--- |\\n| *\""
+      ]
+    },
+    {
+      "id": "k04",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "dense",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 294.2,
+      "top3": [
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '* **Indivisibilité** : un JEH est un nombre entier ($1, 2, 3\\\\dots$). Les demi-JEH ($0,5\\\\te'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | \"## Article 6 : Tarification en Jours-Étude Homme (JEH) et Régime Fiscal\\nLa facturation s'e\"",
+        "Synthèse Historique N7: DEMO_SYNTHESE_ETUDES.md | '| Indicateur | Valeur |\\n|---|---|\\n| Études | 12 (10 terminées, 2 en cours) |\\n| Prix moyen '"
+      ]
+    },
+    {
+      "id": "k04",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "bm25",
+      "first_relevant_rank": 3,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "ndcg@10": 0.5,
+      "latency_ms": 0.2,
+      "top3": [
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '* **Indivisibilité** : un JEH est un nombre entier ($1, 2, 3\\\\dots$). Les demi-JEH ($0,5\\\\te'",
+        "Synthèse Historique N7: DEMO_SYNTHESE_ETUDES.md | '| Indicateur | Valeur |\\n|---|---|\\n| Études | 12 (10 terminées, 2 en cours) |\\n| Prix moyen '",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | \"## Article 6 : Tarification en Jours-Étude Homme (JEH) et Régime Fiscal\\nLa facturation s'e\""
+      ]
+    },
+    {
+      "id": "k04",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 28.4,
+      "top3": [
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '* **Indivisibilité** : un JEH est un nombre entier ($1, 2, 3\\\\dots$). Les demi-JEH ($0,5\\\\te'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | \"## Article 6 : Tarification en Jours-Étude Homme (JEH) et Régime Fiscal\\nLa facturation s'e\"",
+        "Synthèse Historique N7: DEMO_SYNTHESE_ETUDES.md | '| Indicateur | Valeur |\\n|---|---|\\n| Études | 12 (10 terminées, 2 en cours) |\\n| Prix moyen '"
+      ]
+    },
+    {
+      "id": "k04",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 6649.7,
+      "top3": [
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '* **Indivisibilité** : un JEH est un nombre entier ($1, 2, 3\\\\dots$). Les demi-JEH ($0,5\\\\te'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | \"## Article 6 : Tarification en Jours-Étude Homme (JEH) et Régime Fiscal\\nLa facturation s'e\"",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '| Date | Texte de référence | Apport juridique, fiscal ou social |\\n| :--- | :--- | :--- |\\n'"
+      ]
+    },
+    {
+      "id": "k05",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "dense",
+      "first_relevant_rank": 5,
+      "hit@1": 0.0,
+      "hit@3": 0.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.2,
+      "ndcg@10": 0.38685280723454163,
+      "latency_ms": 56.7,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 3 : Interdiction des Astreintes et de la Maintenance Pluriannuelle 24/7\\nEn rais'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 1 : Demande de Régie sur Site Client (ex. Blagnac, Labège, Site Industriel)\\nLo'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 3 : Confidentialité Renforcée (Secteur Aéronautique, Spatial et Défense)\\nPour '"
+      ]
+    },
+    {
+      "id": "k05",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "bm25",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 0.1,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 3 : Interdiction des Astreintes et de la Maintenance Pluriannuelle 24/7\\nEn rais'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | \"## Cas Type 2 : Clause d'Astreinte ou de Maintenance Corrective Pluriannuelle\\nFace à une e\"",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 1 : Demande de Régie sur Site Client (ex. Blagnac, Labège, Site Industriel)\\nLo'"
+      ]
+    },
+    {
+      "id": "k05",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid",
+      "first_relevant_rank": 3,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "ndcg@10": 0.5,
+      "latency_ms": 25.4,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 3 : Interdiction des Astreintes et de la Maintenance Pluriannuelle 24/7\\nEn rais'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 1 : Demande de Régie sur Site Client (ex. Blagnac, Labège, Site Industriel)\\nLo'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | \"## Cas Type 2 : Clause d'Astreinte ou de Maintenance Corrective Pluriannuelle\\nFace à une e\""
+      ]
+    },
+    {
+      "id": "k05",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 3,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "ndcg@10": 0.5,
+      "latency_ms": 6657.1,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 3 : Interdiction des Astreintes et de la Maintenance Pluriannuelle 24/7\\nEn rais'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 1 : Demande de Régie sur Site Client (ex. Blagnac, Labège, Site Industriel)\\nLo'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | \"## Cas Type 2 : Clause d'Astreinte ou de Maintenance Corrective Pluriannuelle\\nFace à une e\""
+      ]
+    },
+    {
+      "id": "k06",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 273.1,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 3 : Interdiction des Astreintes et de la Maintenance Pluriannuelle 24/7\\nEn rais'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 3 : Confidentialité Renforcée (Secteur Aéronautique, Spatial et Défense)\\nPour '",
+        "Synthèse Historique N7: DEMO_SYNTHESE_ETUDES.md | 'Ce fichier est fictif : il illustre le format attendu par le moteur. Les vraies données N7'"
+      ]
+    },
+    {
+      "id": "k06",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 3 : Interdiction des Astreintes et de la Maintenance Pluriannuelle 24/7\\nEn rais'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | \"## Cas Type 2 : Clause d'Astreinte ou de Maintenance Corrective Pluriannuelle\\nFace à une e\"",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '# Playbook de Négociation Contractuelle — Clauses Types & Contre-Propositions'"
+      ]
+    },
+    {
+      "id": "k06",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 26.4,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 3 : Interdiction des Astreintes et de la Maintenance Pluriannuelle 24/7\\nEn rais'",
+        "Synthèse Historique N7: DEMO_SYNTHESE_ETUDES.md | 'Ce fichier est fictif : il illustre le format attendu par le moteur. Les vraies données N7'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '# Référentiel Réglementaire et Audit CNJE — N7 Consulting'"
+      ]
+    },
+    {
+      "id": "k06",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 5015.1,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 3 : Interdiction des Astreintes et de la Maintenance Pluriannuelle 24/7\\nEn rais'",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 1 : Demande de Régie sur Site Client (ex. Blagnac, Labège, Site Industriel)\\nLo'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 1 : Obligation de Valeur Pédagogique\\nToute étude réalisée par N7 Consulting doi'"
+      ]
+    },
+    {
+      "id": "k07",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 57.1,
+      "top3": [
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 3 : Confidentialité Renforcée (Secteur Aéronautique, Spatial et Défense)\\nPour '",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Cybersécurité & Réseaux Haute Performance\\nLes '",
+        "Synthèse Historique N7: DEMO_SYNTHESE_ETUDES.md | 'Ce fichier est fictif : il illustre le format attendu par le moteur. Les vraies données N7'"
+      ]
+    },
+    {
+      "id": "k07",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 3 : Confidentialité Renforcée (Secteur Aéronautique, Spatial et Défense)\\nPour '",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\""
+      ]
+    },
+    {
+      "id": "k07",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.1,
+      "top3": [
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 3 : Confidentialité Renforcée (Secteur Aéronautique, Spatial et Défense)\\nPour '",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\"",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Cybersécurité & Réseaux Haute Performance\\nLes '"
+      ]
+    },
+    {
+      "id": "k07",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 6626.2,
+      "top3": [
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 3 : Confidentialité Renforcée (Secteur Aéronautique, Spatial et Défense)\\nPour '",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\"",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Cybersécurité & Réseaux Haute Performance\\nLes '"
+      ]
+    },
+    {
+      "id": "k08",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 298.6,
+      "top3": [
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 4 : Répartition Multi-Filières sur Projets Complexes (Drone / IoT / Jumeau Num'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Intelligence Artificielle, Data Science & Visi'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '"
+      ]
+    },
+    {
+      "id": "k08",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.3,
+      "top3": [
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 4 : Répartition Multi-Filières sur Projets Complexes (Drone / IoT / Jumeau Num'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 3 : Confidentialité Renforcée (Secteur Aéronautique, Spatial et Défense)\\nPour '"
+      ]
+    },
+    {
+      "id": "k08",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 29.3,
+      "top3": [
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 4 : Répartition Multi-Filières sur Projets Complexes (Drone / IoT / Jumeau Num'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Intelligence Artificielle, Data Science & Visi'"
+      ]
+    },
+    {
+      "id": "k08",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 6707.2,
+      "top3": [
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 4 : Répartition Multi-Filières sur Projets Complexes (Drone / IoT / Jumeau Num'",
+        "Synthèse Historique N7: DEMO_SYNTHESE_ETUDES.md | '| Code | Client (fictif) | Sujet | BU | Prestation | JEH | État |\\n|---|---|---|---|---|---'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Intelligence Artificielle, Data Science & Visi'"
+      ]
+    },
+    {
+      "id": "k09",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 240.5,
+      "top3": [
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département MFEE (Mécanique des Fluides, Énergie & Environnement) — Simulation CFD & Th'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 3 : Confidentialité Renforcée (Secteur Aéronautique, Spatial et Défense)\\nPour '"
+      ]
+    },
+    {
+      "id": "k09",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département MFEE (Mécanique des Fluides, Énergie & Environnement) — Simulation CFD & Th'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '### Les 3 niveaux de marque du mouvement\\n1. **Junior-Création (J.C.)** : structure en phas'"
+      ]
+    },
+    {
+      "id": "k09",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.3,
+      "top3": [
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département MFEE (Mécanique des Fluides, Énergie & Environnement) — Simulation CFD & Th'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Génie Logiciel & Systèmes Distribués\\nLa filièr'"
+      ]
+    },
+    {
+      "id": "k09",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 6792.2,
+      "top3": [
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département MFEE (Mécanique des Fluides, Énergie & Environnement) — Simulation CFD & Th'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Génie Logiciel & Systèmes Distribués\\nLa filièr'"
+      ]
+    },
+    {
+      "id": "k10",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 155.2,
+      "top3": [
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département MFEE (Mécanique des Fluides, Énergie & Environnement) — Simulation CFD & Th'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Génie Logiciel & Systèmes Distribués\\nLa filièr'"
+      ]
+    },
+    {
+      "id": "k10",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '### Les 3 niveaux de marque du mouvement\\n1. **Junior-Création (J.C.)** : structure en phas'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département MFEE (Mécanique des Fluides, Énergie & Environnement) — Simulation CFD & Th'"
+      ]
+    },
+    {
+      "id": "k10",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.1,
+      "top3": [
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département MFEE (Mécanique des Fluides, Énergie & Environnement) — Simulation CFD & Th'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Génie Logiciel & Systèmes Distribués\\nLa filièr'"
+      ]
+    },
+    {
+      "id": "k10",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 6956.9,
+      "top3": [
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département 3EA (Électronique, Énergie Électrique, Automatique) — Systèmes Embarqués & '",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Génie Logiciel & Systèmes Distribués\\nLa filièr'",
+        "Synthèse Historique N7: CATALOGUE_FILIERES_ENSEEIHT.md | '## Département SN (Sciences du Numérique) — Intelligence Artificielle, Data Science & Visi'"
+      ]
+    },
+    {
+      "id": "k11",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "dense",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 211.4,
+      "top3": [
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Pratiques strictement interdites (Fautes éliminatoires en audit)\\n* **Prêt de main-d'œu\"",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 1 : Demande de Régie sur Site Client (ex. Blagnac, Labège, Site Industriel)\\nLo'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\""
+      ]
+    },
+    {
+      "id": "k11",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Pratiques strictement interdites (Fautes éliminatoires en audit)\\n* **Prêt de main-d'œu\"",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 1 : Demande de Régie sur Site Client (ex. Blagnac, Labège, Site Industriel)\\nLo'",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | \"## Article 2 : Prohibition Absolue de la Régie et du Prêt de Main-d'Œuvre\\nConformément à l\""
+      ]
+    },
+    {
+      "id": "k11",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 26.3,
+      "top3": [
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Pratiques strictement interdites (Fautes éliminatoires en audit)\\n* **Prêt de main-d'œu\"",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 1 : Demande de Régie sur Site Client (ex. Blagnac, Labège, Site Industriel)\\nLo'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\""
+      ]
+    },
+    {
+      "id": "k11",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 7092.9,
+      "top3": [
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Pratiques strictement interdites (Fautes éliminatoires en audit)\\n* **Prêt de main-d'œu\"",
+        "Synthèse Historique N7: PLAYBOOK_CLAUSES_CONTRACTUELLES.md | '## Cas Type 1 : Demande de Régie sur Site Client (ex. Blagnac, Labège, Site Industriel)\\nLo'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 6 Clauses d'Ordre Public Interne (Lignes Rouges CNJE)\\nLors de toute négociation co\""
+      ]
+    },
+    {
+      "id": "k12",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "dense",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 217.1,
+      "top3": [
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"La **Plus-Value Pédagogique** est la condition *sine qua non* de la légalité d'une étude. \"",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 1 : Obligation de Valeur Pédagogique\\nToute étude réalisée par N7 Consulting doi'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"### Les 5 critères d'évaluation de la PVP\\n1. **Adéquation avec les enseignements** : le do\""
+      ]
+    },
+    {
+      "id": "k12",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "bm25",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 0.1,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 1 : Obligation de Valeur Pédagogique\\nToute étude réalisée par N7 Consulting doi'",
+        "Synthèse Historique N7: DEMO_SYNTHESE_ETUDES.md | '| Indicateur | Valeur |\\n|---|---|\\n| Études | 12 (10 terminées, 2 en cours) |\\n| Prix moyen '",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '## 6. Gouvernance Associative & Valeur Probante'"
+      ]
+    },
+    {
+      "id": "k12",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid",
+      "first_relevant_rank": 1,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "latency_ms": 24.3,
+      "top3": [
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 1 : Obligation de Valeur Pédagogique\\nToute étude réalisée par N7 Consulting doi'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"La **Plus-Value Pédagogique** est la condition *sine qua non* de la légalité d'une étude. \"",
+        "Synthèse Historique N7: DEMO_SYNTHESE_ETUDES.md | '| Indicateur | Valeur |\\n|---|---|\\n| Études | 12 (10 terminées, 2 en cours) |\\n| Prix moyen '"
+      ]
+    },
+    {
+      "id": "k12",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "mode": "hybrid_rerank",
+      "first_relevant_rank": 2,
+      "hit@1": 0.0,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "evidence_recall@5": 1.0,
+      "mrr@10": 0.5,
+      "ndcg@10": 0.6309297535714575,
+      "latency_ms": 7074.8,
+      "top3": [
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | \"La **Plus-Value Pédagogique** est la condition *sine qua non* de la légalité d'une étude. \"",
+        "Synthèse Historique N7: REFERENTIEL_CNJE_CONFORMITE.md | '## Article 1 : Obligation de Valeur Pédagogique\\nToute étude réalisée par N7 Consulting doi'",
+        "Synthèse Historique N7: CADRE_LEGAL_CNJE_MCP.md | '### Les 3 piliers du statut dérogatoire\\nPour conserver son statut dérogatoire et éviter to'"
+      ]
+    }
+  ]
+}
