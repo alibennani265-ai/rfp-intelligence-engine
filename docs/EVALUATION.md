@@ -1,3 +1,5 @@
+> **Note :** les résultats ci-dessous sont historiques (10 requêtes, 31 blocs, appariement par mots-clés). Ils ne sont pas représentatifs de la qualité du RAG sur de vrais appels d'offres ; le protocole est en refonte.
+
 # Protocole Scientifique d'Évaluation RAG
 
 ## 1. Corpus de Connaissances Métier (`data/past_studies/`)

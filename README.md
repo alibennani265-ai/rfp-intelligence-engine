@@ -4,18 +4,13 @@
 
 **Moteur RAG Hybride (RRF + Cross-Encoder), Auditeur Réglementaire CNJE & Copilot d'Avant-Vente pour Junior-Entreprise (ENSEEIHT / Centrale Toulouse)**
 
-[![CI/CD Pipeline](https://github.com/alibennani265-ai/rfp-intelligence-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/alibennani265-ai/rfp-intelligence-engine/actions)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Qdrant Vector DB](https://img.shields.io/badge/Qdrant-v1.9.2-DC382D?style=flat&logo=qdrant&logoColor=white)](https://qdrant.tech/)
 [![Local LLM](https://img.shields.io/badge/Local%20LLM-Llama--3.1--8B-FF6F00?style=flat)](https://ollama.com/)
-[![Docker Multi-Stage](https://img.shields.io/badge/Docker-Multi--Stage-2496ED?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Kubernetes Ready](https://img.shields.io/badge/Kubernetes-Native-326CE5?style=flat&logo=kubernetes&logoColor=white)](https://kubernetes.io/)
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-000000?style=flat)](https://github.com/astral-sh/ruff)
 [![Type Checked: Mypy](https://img.shields.io/badge/Type%20Checked-Mypy-2A6DB2?style=flat)](http://mypy-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[Problématique Métier](#-vision--problématique-métier) • [Architecture](#-architecture-système-2-tier-hybrid-rag) • [Flux d'Exécution](#-pipeline-de-décision-end-to-end) • [Arbitrages Hardware](#-ingénierie-des-modèles--contraintes-apple-silicon) • [Benchmarks](#-évaluation-rag--benchmarks) • [Documentation](#-documentation-technique-approfondie) • [Quickstart](#-démarrage-rapide) • [Cloud & K8s](#-industrialisation-docker--kubernetes)
+[Problématique Métier](#-vision--problématique-métier) • [Architecture](#-architecture-système-2-tier-hybrid-rag) • [Flux d'Exécution](#-pipeline-de-décision-end-to-end) • [Arbitrages Hardware](#-ingénierie-des-modèles--contraintes-apple-silicon) • [Benchmarks](#-évaluation-rag--benchmarks) • [Documentation](#-documentation-technique-approfondie) • [Quickstart](#-démarrage-rapide)
 
 ---
 
@@ -126,22 +121,11 @@ Sur une machine portable à mémoire unifiée limitée, l'exécution de modèles
 
 ---
 
-## 📊 Évaluation RAG & Benchmarks
+## 📊 Évaluation
 
-Le projet intègre un harnais d'évaluation reproductible (`rfp_engine.evaluation.evaluator`) exécuté sur le jeu de vérité terrain (`data/eval_dataset.json`) issu de l'historique des 40 études de N7 Consulting.
+Le harnais actuel (`rfp_engine.evaluation`) ne mesure que 10 requêtes sur 31 blocs de connaissances, avec une correspondance par mots-clés : il est **saturé et ne prouve pas la qualité du RAG**. Les anciens scores (HitRate/MRR ≈ 1.0) ont été retirés du README.
 
-### Résultats du Benchmark d'Ingénierie
-
-| Métrique | Score Mesuré | Formule / Définition Technique |
-| :--- | :---: | :--- |
-| **HitRate@5** | **`1.0000`** | Proportion de requêtes où au moins un passage contenant la vérité terrain remonte dans le Top-5 final. |
-| **MRR (Mean Reciprocal Rank)** | **`1.0000`** | $\frac{1}{\vert{}Q\vert{}}\sum_{i=1}^{\vert{}Q\vert{}} \frac{1}{\text{rang}_i}$. Un score de `1.0` garantit que la source exacte est classée en **1ère position**. |
-| **Answer Keyword Coverage** | **`1.0000`** | Taux de restitution exacte des montants, volumes et filières attendus dans la réponse finale de `Llama-3.1-8B`. |
-| **Static Quality Gates** | **`0 Errors`** | Validation stricte sous `ruff check src/` et `mypy src/ --ignore-missing-imports`. |
-
-### Limites Connues & Roadmap Technique
-* **Échelle du jeu d'évaluation :** Le benchmark porte sur **31 blocs documentaires** (historique de 40 études N7, règlement CNJE, catalogue des filières SN/3EA/MFEE et playbook contractuel) évalués sur **10 requêtes complexes**. L'extension vers un benchmark de 50+ CCTP annotés avec métriques **LLM-as-a-Judge (Faithfulness & Context Relevance)** est documentée dans [`docs/EVALUATION.md`](docs/EVALUATION.md).
-* **Tableaux PDF multi-colonnes :** `pypdf` extrait efficacement le texte structuré mais peut perdre l'alignement des Bordereaux de Prix Unitaires (BPU) complexes. L'intégration de `Docling` est prévue en v1.1.
+Le protocole est en refonte : jeu de vérité terrain étiqueté par passage sur de vrais appels d'offres, recall@k / nDCG / MRR calculés sur les identifiants de chunks, et évaluation de la fidélité des réponses.
 
 ---
 
@@ -151,7 +135,6 @@ Pour éviter d'alourdir ce README, l'ingénierie détaillée est découpée dans
 
 * 📐 **[Architecture & Choix Techniques (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** : Mathématiques de la fusion RRF, persistance Qdrant vs pgvector, hydratation lexicale BM25 et injection de contexte domaine.
 * 🧪 **[Protocole d'Évaluation RAG (`docs/EVALUATION.md`)](docs/EVALUATION.md)** : Méthodologie de test, métriques de retrieval vs génération, et analyse d'erreurs.
-* ☸️ **[Guide d'Exploitation & Cloud (`docs/DEPLOYMENT.md`)](docs/DEPLOYMENT.md)** : Architecture Docker multi-stage, déploiement Kubernetes (PVC, Probes, Resource Limits) et CI/CD.
 
 ---
 
@@ -159,12 +142,8 @@ Pour éviter d'alourdir ce README, l'ingénierie détaillée est découpée dans
 
 ```text
 rfp-intelligence-engine/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                  # Pipeline CI/CD : Ruff, Mypy, Pytest & Docker Build
 ├── docs/
 │   ├── ARCHITECTURE.md             # Spécifications d'architecture & algorithmes RRF
-│   ├── DEPLOYMENT.md               # Guide d'exploitation Docker & Kubernetes
 │   └── EVALUATION.md               # Protocole scientifique d'évaluation RAG
 ├── scripts/
 │   ├── generate_sample_rfp.py      # Générateur de CCTP de test avec pièges CNJE
@@ -188,18 +167,13 @@ rfp-intelligence-engine/
 │           ├── generator.py        # Inférence Ollama + validation Pydantic N7BiddingDossier
 │           └── pdf_exporter.py     # Génération de rapport d'avant-vente exécutif PDF
 ├── tests/
-│   ├── test_api.py                 # Tests d'intégration FastAPI (TestClient)
-│   └── test_retrieval.py           # Tests unitaires des métriques & du retrieval
+│   └── test_ingestion.py
 ├── .env.example                    # Variables d'environnement documentées
 ├── .pre-commit-config.yaml         # Hooks Git locaux (Ruff, Mypy, Trailing Whitespace)
 ├── app.py                          # Dashboard Exécutif Streamlit (Thème N7 Consulting)
 ├── CONTRIBUTING.md                 # Standards de contribution & workflow Git PR
-├── docker-compose.yml              # Stack multi-conteneurs (Qdrant + FastAPI + Streamlit)
-├── Dockerfile                      # Build multi-stage sécurisé (utilisateur non-root)
-├── k8s/
-│   └── deployment.yaml             # Manifestes Kubernetes (Namespace, PVC 10Gi, Probes)
 ├── LICENSE                         # Licence MIT
-├── Makefile                        # Automatisation des commandes (install, test, lint, eval, docker)
+├── Makefile                        # Automatisation des commandes (install, test, lint, eval)
 └── pyproject.toml                  # Dépendances et configuration uv / Ruff / Mypy
 ```
 
@@ -238,7 +212,6 @@ make run-ui
 | `make test` | Lance la suite de tests unitaires et d'intégration avec `pytest`. |
 | `make eval` | Exécute le benchmark d'évaluation RAG (`HitRate@5`, `MRR`, `Coverage`). |
 | `make e2e` | Génère un CCTP de test et vérifie le pipeline complet de bout en bout. |
-| `make docker-up` | Construit et démarre l'ensemble des conteneurs (`Qdrant`, `FastAPI`, `Streamlit`). |
 
 ---
 
@@ -246,27 +219,11 @@ make run-ui
 
 | Méthode | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/health` | Sonde de santé utilisée par Docker et les Probes Kubernetes. |
+| `GET` | `/health` | Sonde de santé. |
 | `POST` | `/upload` | Ingère un appel d'offres PDF, le découpe et l'indexe dans Qdrant + BM25. |
 | `POST` | `/ingest-past-studies` | Indexe la base documentaire des études passées dans Qdrant. |
 | `POST` | `/chat` | Interroge le cahier des charges via recherche hybride RRF + Reranking. |
 | `GET` | `/dossier-n7` | Génère l'objet structuré `N7BiddingDossier` (Audit CNJE, Staffing, Chiffrage JEH, Risques). |
-
----
-
-## 🐳 Industrialisation Docker & Kubernetes
-
-### Orchestration Docker Compose
-```bash
-docker-compose up --build -d
-```
-
-### Déploiement Kubernetes (`k8s/deployment.yaml`)
-```bash
-kubectl apply -f k8s/deployment.yaml
-kubectl get pods -n rfp-engine
-```
-Les manifestes provisionnent un `PersistentVolumeClaim` de 10 Go pour la persistance des index vectoriels Qdrant, des sondes `livenessProbe` et `readinessProbe` sur `/health`, ainsi que des quotas CPU/Mémoire explicites.
 
 ---
 
