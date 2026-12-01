@@ -1,5 +1,6 @@
 import os
 from collections.abc import Sequence
+from typing import Any
 from glob import glob
 
 from loguru import logger
@@ -21,10 +22,11 @@ class N7PastStudyIngestor:
             else HybridSearchEngine(collection_name=collection_name)
         )
 
-    def ingest_all(
-        self, folder_path: str | Sequence[str] = ("data/past_studies", "data/private")
-    ) -> int:
-        """Ingère les dossiers donnés ; ceux qui n'existent pas (ex. data/private sur un clone public) sont ignorés."""
+    @staticmethod
+    def collect_documents(
+        folder_path: str | Sequence[str] = ("data/past_studies", "data/private")
+    ) -> list[dict[str, Any]]:
+        """Découpe les dossiers donnés en blocs sans indexer (sert aussi à l'évaluation) ; ceux qui n'existent pas (ex. data/private sur un clone public) sont ignorés."""
         folders = [folder_path] if isinstance(folder_path, str) else list(folder_path)
         pdf_files: list[str] = []
         md_files: list[str] = []
@@ -34,9 +36,9 @@ class N7PastStudyIngestor:
 
         if not pdf_files and not md_files:
             logger.warning(f"Aucun fichier PDF ou Markdown trouvé dans {folders}")
-            return 0
+            return []
 
-        documents = []
+        documents: list[dict[str, Any]] = []
 
         # 1. Ingestion Markdown (.md)
         for md_path in md_files:
@@ -100,10 +102,15 @@ class N7PastStudyIngestor:
             except Exception as e:  # noqa: BLE001
                 logger.error(f"Erreur d'extraction sur le PDF '{filename}': {e}")
 
+        return documents
+
+    def ingest_all(
+        self, folder_path: str | Sequence[str] = ("data/past_studies", "data/private")
+    ) -> int:
+        documents = self.collect_documents(folder_path)
         if documents:
             self.engine.index_documents(documents)
             logger.info(
                 f"Indexation réussie : {len(documents)} blocs d'historique N7 intégrés dans Qdrant ({self.collection_name})."
             )
-
         return len(documents)
