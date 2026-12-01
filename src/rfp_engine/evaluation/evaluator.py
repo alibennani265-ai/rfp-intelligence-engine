@@ -8,6 +8,7 @@ données réelles. Usage :
 
 import argparse
 import json
+import os
 import statistics
 import time
 from datetime import datetime
@@ -96,11 +97,15 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, float]:
     return out
 
 
-def run(dataset_path: str, modes: tuple[SearchMode, ...]) -> dict[str, Any]:
+def run(
+    dataset_path: str,
+    modes: tuple[SearchMode, ...],
+    reranker_model: str = RERANKER_MODEL,
+) -> dict[str, Any]:
     dataset = json.loads(Path(dataset_path).read_text(encoding="utf-8"))
     logger.info("Chargement des modèles (une seule fois pour tous les corpus)...")
     encoder = SentenceTransformer(EMBEDDING_MODEL)
-    reranker = CrossEncoder(RERANKER_MODEL)
+    reranker = CrossEncoder(reranker_model)
 
     rows: list[dict[str, Any]] = []
     skipped_corpora: list[str] = []
@@ -139,7 +144,7 @@ def run(dataset_path: str, modes: tuple[SearchMode, ...]) -> dict[str, Any]:
     return {
         "config": {
             "embedding_model": EMBEDDING_MODEL,
-            "reranker_model": RERANKER_MODEL,
+            "reranker_model": reranker_model,
             "retrieve_k": RETRIEVE_K,
             "dataset": dataset_path,
             "corpus_sizes": corpus_sizes,
@@ -191,9 +196,14 @@ def main() -> None:
     parser.add_argument("--tag", default=datetime.now().strftime("%Y%m%d-%H%M"))
     parser.add_argument("--modes", nargs="+", default=list(MODES), choices=MODES)
     parser.add_argument("--out", default="reports")
+    parser.add_argument(
+        "--reranker",
+        default=os.environ.get("RERANKER_MODEL", RERANKER_MODEL),
+        help="Cross-encoder à évaluer (ex. BAAI/bge-reranker-v2-m3, multilingue).",
+    )
     args = parser.parse_args()
 
-    report = run(args.dataset, tuple(args.modes))
+    report = run(args.dataset, tuple(args.modes), args.reranker)
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"eval_{args.tag}.json").write_text(
