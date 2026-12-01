@@ -1,0 +1,386 @@
+{
+  "version": 1,
+  "description": "Jeu de vérité terrain pour l'évaluation du retrieval. Un passage est pertinent s'il contient une des preuves (comparaison normalisée).",
+  "corpora": {
+    "satt_axlr_26MAPA005": {
+      "type": "pdf",
+      "files": [
+        "data/26MAPA005 _ CCTP _ Prestation Full Stack.pdf",
+        "data/DCE_26MAPA005 _ CCAP _ Prestation Full Stack.pdf"
+      ]
+    },
+    "cojop_26056VNI_rc": {
+      "type": "pdf",
+      "files": [
+        "data/26056VNI_RC.pdf"
+      ]
+    },
+    "kb_cnje_n7": {
+      "type": "markdown",
+      "folder": "data/past_studies"
+    }
+  },
+  "questions": [
+    {
+      "id": "s01",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Quel est le montant maximum de l'accord-cadre ?",
+      "evidence": [
+        "maximum en valeur de 200 000"
+      ]
+    },
+    {
+      "id": "s02",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Quelle est la durée du marché et peut-il être reconduit ?",
+      "evidence": [
+        "conclu pour une durée de 1 an à compter de sa notification"
+      ]
+    },
+    {
+      "id": "s03",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Quelle pénalité s'applique par jour de retard ?",
+      "evidence": [
+        "100 € par jour de retard"
+      ]
+    },
+    {
+      "id": "s04",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "query": "Les pénalités de retard sont-elles plafonnées ?",
+      "evidence": [
+        "pénalités n'est pas plafonné"
+      ]
+    },
+    {
+      "id": "s05",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Que se passe-t-il si l'équipe change en cours d'exécution ?",
+      "evidence": [
+        "changement de l'équipe en cours d'exécution sans autorisation"
+      ]
+    },
+    {
+      "id": "s06",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Quelle expérience minimale est exigée de l'intervenant ?",
+      "evidence": [
+        "minimum 5 ans d'expérience"
+      ]
+    },
+    {
+      "id": "s07",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Quelles technologies web et langages sont exigés ?",
+      "evidence": [
+        "NodeJS, React, Javascript, Typescript, Python"
+      ]
+    },
+    {
+      "id": "s08",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "query": "L'intervenant est-il placé sous l'autorité du client sur site ?",
+      "evidence": [
+        "sous la supervision du chef de projet",
+        "intégré à l'équipe de recherche/projet de l'Acheteur"
+      ]
+    },
+    {
+      "id": "s09",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "query": "Faut-il fournir des feuilles de temps mensuelles ?",
+      "evidence": [
+        "relevé détaillé du temps effectivement consacré"
+      ]
+    },
+    {
+      "id": "s10",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Quelle plage de recouvrement horaire est imposée en télétravail ?",
+      "evidence": [
+        "recouvrement direct d'au moins 6 heures par jour"
+      ]
+    },
+    {
+      "id": "s11",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Des déplacements en présentiel sont-ils demandés ?",
+      "evidence": [
+        "1 semaine par trimestre"
+      ]
+    },
+    {
+      "id": "s12",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Quelle est la durée des sprints ?",
+      "evidence": [
+        "d'une semaine à deux mois maximums"
+      ]
+    },
+    {
+      "id": "s13",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Quelle pénalité en cas d'absence aux réunions ?",
+      "evidence": [
+        "100 € par absence"
+      ]
+    },
+    {
+      "id": "s14",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Quelle pénalité en cas de manquement à la confidentialité ?",
+      "evidence": [
+        "obligation de confidentialité : 5 000"
+      ]
+    },
+    {
+      "id": "s15",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "red_flag",
+      "query": "Les pénalités nécessitent-elles une mise en demeure ?",
+      "evidence": [
+        "sans mise en demeure préalable"
+      ]
+    },
+    {
+      "id": "s16",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Le titulaire peut-il sous-traiter une partie de la prestation ?",
+      "evidence": [
+        "peut sous-traiter une partie de l'exécution"
+      ]
+    },
+    {
+      "id": "s17",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Quel préavis pour la non-reconduction du marché ?",
+      "evidence": [
+        "au moins deux mois avant la fin de la période en cours"
+      ]
+    },
+    {
+      "id": "s18",
+      "corpus": "satt_axlr_26MAPA005",
+      "type": "factoid",
+      "query": "Que devient le délai de paiement en cas d'erreur de facture ?",
+      "evidence": [
+        "délai de paiement sera systématiquement suspendu en cas d'erreur"
+      ]
+    },
+    {
+      "id": "r01",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "query": "En combien de lots l'accord-cadre est-il décomposé ?",
+      "evidence": [
+        "décomposé en 5 lots"
+      ]
+    },
+    {
+      "id": "r02",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "query": "Quel est le montant maximum du lot études en traitement d'air ?",
+      "evidence": [
+        "traitement d'air : 750 000"
+      ]
+    },
+    {
+      "id": "r03",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "query": "Quelle est la durée de l'accord-cadre et des reconductions ?",
+      "evidence": [
+        "à trois reprises, soit une durée maximum de quatre ans"
+      ]
+    },
+    {
+      "id": "r04",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "query": "Dans quelle langue les offres doivent-elles être rédigées ?",
+      "evidence": [
+        "entièrement rédigées en langue française"
+      ]
+    },
+    {
+      "id": "r05",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "query": "Comment est évalué le critère prix ?",
+      "evidence": [
+        "Selon annexe financière proposée par les candidats"
+      ]
+    },
+    {
+      "id": "r06",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "query": "Sur quelle plateforme poser des questions pendant la consultation ?",
+      "evidence": [
+        "www.achatpublic.com"
+      ]
+    },
+    {
+      "id": "r07",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "query": "Jusqu'à quand le pouvoir adjudicateur répond-il aux questions ?",
+      "evidence": [
+        "moins de dix (10) jours calendaires avant la date limite"
+      ]
+    },
+    {
+      "id": "r08",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "query": "Combien d'attributaires maximum par lot ?",
+      "evidence": [
+        "3 attributaires"
+      ]
+    },
+    {
+      "id": "r09",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "query": "Les prix sont-ils révisables ?",
+      "evidence": [
+        "Les prix sont définitifs et fermes"
+      ]
+    },
+    {
+      "id": "r10",
+      "corpus": "cojop_26056VNI_rc",
+      "type": "factoid",
+      "query": "Peut-on candidater avec un DUME ?",
+      "evidence": [
+        "accepte que le candidat présente sa candidature sous la forme d'un document unique"
+      ]
+    },
+    {
+      "id": "k01",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "query": "Sur quel texte repose l'interdiction de la régie et du prêt de main-d'œuvre ?",
+      "evidence": [
+        "L.8241-1"
+      ]
+    },
+    {
+      "id": "k02",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "query": "Quel plafond pour les pénalités de retard dans une étude N7 ?",
+      "evidence": [
+        "plafonnées à 5 % ou 10 %"
+      ]
+    },
+    {
+      "id": "k03",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "query": "Quand la cession des droits de propriété intellectuelle devient-elle effective ?",
+      "evidence": [
+        "après le paiement intégral du solde de l'étude"
+      ]
+    },
+    {
+      "id": "k04",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "query": "Quelle est la fourchette légale du prix d'un JEH ?",
+      "evidence": [
+        "entre 80 € HT et 490 € HT"
+      ]
+    },
+    {
+      "id": "k05",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "query": "Que propose N7 à la place d'une maintenance pluriannuelle 24/7 ?",
+      "evidence": [
+        "garantie de conformité de 90 jours ouvrés"
+      ]
+    },
+    {
+      "id": "k06",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "query": "Pourquoi N7 refuse-t-il les clauses d'astreinte ?",
+      "evidence": [
+        "garantie de temps de rétablissement"
+      ]
+    },
+    {
+      "id": "k07",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "query": "Comment gérer la confidentialité pour le spatial et la défense ?",
+      "evidence": [
+        "Accord de Confidentialité (NDA) bilatéral"
+      ]
+    },
+    {
+      "id": "k08",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "query": "Comment staffer un projet mêlant capteurs physiques et IA ?",
+      "evidence": [
+        "binôme d'étudiants 3EA"
+      ]
+    },
+    {
+      "id": "k09",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "query": "Quelle filière maîtrise la CFD sous OpenFOAM ?",
+      "evidence": [
+        "CFD sous ANSYS Fluent, OpenFOAM"
+      ]
+    },
+    {
+      "id": "k10",
+      "corpus": "kb_cnje_n7",
+      "type": "staffing",
+      "query": "Quelle filière maîtrise les FPGA en VHDL ?",
+      "evidence": [
+        "cibles FPGA (VHDL, Verilog)"
+      ]
+    },
+    {
+      "id": "k11",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "query": "Quel délit risque-t-on en plaçant un étudiant en régie chez le client ?",
+      "evidence": [
+        "délit de marchandage"
+      ]
+    },
+    {
+      "id": "k12",
+      "corpus": "kb_cnje_n7",
+      "type": "legal",
+      "query": "Pourquoi une valeur pédagogique est-elle obligatoire dans une étude ?",
+      "evidence": [
+        "plus-value pédagogique directe"
+      ]
+    }
+  ]
+}
