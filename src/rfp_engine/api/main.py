@@ -58,7 +58,10 @@ async def upload_pdf(file: Annotated[UploadFile, File(...)]):
             status_code=400, detail="Seuls les fichiers PDF sont acceptés."
         )
     os.makedirs("data", exist_ok=True)
-    save_path = os.path.join("data", file.filename)
+    safe_name = Path(file.filename).name
+    if not safe_name.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Nom de fichier invalide.")
+    save_path = os.path.join("data", safe_name)
     content = await file.read()
     await asyncio.to_thread(Path(save_path).write_bytes, content)
 
@@ -75,7 +78,7 @@ async def upload_pdf(file: Annotated[UploadFile, File(...)]):
     ]
     rfp_search_engine.index_documents(docs)
     return IngestResponse(
-        status="ok", filename=file.filename, total_requirements=len(docs)
+        status="ok", filename=safe_name, total_requirements=len(docs)
     )
 
 
