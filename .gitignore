@@ -13,3 +13,8 @@ wheels/
 data/qdrant_db/
 data/*.pdf
 !data/past_studies/**
+
+# Donnees internes N7 (jamais publiques)
+data/private/
+.env
+*.bundle
