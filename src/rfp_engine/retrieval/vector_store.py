@@ -21,7 +21,7 @@ class HybridSearchEngine:
         self,
         collection_name: str = "rfp_requirements",
         embedding_model: str = "BAAI/bge-m3",
-        reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2",
+        reranker_model: str = "BAAI/bge-reranker-v2-m3",
         use_reranker: bool = True,
         db_path: str = "data/qdrant_db",
         encoder: SentenceTransformer | None = None,

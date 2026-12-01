@@ -33,7 +33,7 @@ from rfp_engine.retrieval.vector_store import HybridSearchEngine, SearchMode
 MODES: tuple[SearchMode, ...] = ("dense", "bm25", "hybrid", "hybrid_rerank")
 RETRIEVE_K = 10
 EMBEDDING_MODEL = "BAAI/bge-m3"
-RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"
 
 
 def collect_corpus(spec: dict[str, Any]) -> list[dict[str, Any]] | None:
