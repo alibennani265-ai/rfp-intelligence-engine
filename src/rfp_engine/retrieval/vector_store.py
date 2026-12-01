@@ -1,6 +1,6 @@
 import os
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 from loguru import logger
 from qdrant_client import QdrantClient
@@ -9,8 +9,11 @@ from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
 
+SearchMode = Literal["dense", "bm25", "hybrid", "hybrid_rerank"]
+
+
 class HybridSearchEngine:
-    _shared_client: QdrantClient | None = None
+    _shared_clients: dict[str, QdrantClient] = {}  # un client par chemin (Qdrant local = verrou exclusif)
 
     def __init__(
         self,
@@ -18,20 +21,30 @@ class HybridSearchEngine:
         embedding_model: str = "BAAI/bge-m3",
         reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2",
         use_reranker: bool = True,
+        db_path: str = "data/qdrant_db",
+        encoder: SentenceTransformer | None = None,
+        reranker: CrossEncoder | None = None,
     ) -> None:
+        """`db_path=":memory:"` donne une base isolée (évaluation, tests) ; `encoder` / `reranker`
+        permettent de partager des modèles déjà chargés entre plusieurs moteurs."""
         self.collection_name = collection_name
-        self.db_path = "data/qdrant_db"
-        os.makedirs(self.db_path, exist_ok=True)
+        self.db_path = db_path
 
-        if HybridSearchEngine._shared_client is None:
-            HybridSearchEngine._shared_client = QdrantClient(path=self.db_path)
-        self.client = HybridSearchEngine._shared_client
+        if db_path == ":memory:":
+            self.client = QdrantClient(":memory:")
+        else:
+            os.makedirs(db_path, exist_ok=True)
+            if db_path not in HybridSearchEngine._shared_clients:
+                HybridSearchEngine._shared_clients[db_path] = QdrantClient(path=db_path)
+            self.client = HybridSearchEngine._shared_clients[db_path]
 
-        self.encoder = SentenceTransformer(embedding_model)
+        self.encoder = encoder or SentenceTransformer(embedding_model)
         self.encoder.max_seq_length = 512
         self.vector_size: int = self.encoder.get_sentence_embedding_dimension() or 1024
         self.use_reranker = use_reranker
-        self.reranker = CrossEncoder(reranker_model) if use_reranker else None
+        self.reranker = (
+            (reranker or CrossEncoder(reranker_model)) if use_reranker else None
+        )
         self.bm25: BM25Okapi | None = None
         self.documents: list[dict[str, Any]] = []
 
@@ -109,20 +122,16 @@ class HybridSearchEngine:
         self.client.upsert(collection_name=self.collection_name, points=points)
         self._hydrate_lexical_index_from_qdrant()
 
-    def search(self, query: str, top_k: int = 5) -> list[dict[str, Any]]:
-        if not self.documents:
-            return []
-        candidate_k = max(top_k * 3, 15)
+    def _dense_hits(self, query: str, limit: int) -> list[dict[str, Any]]:
         query_vector = self.encoder.encode(query).tolist()
-
         response = self.client.query_points(
             collection_name=self.collection_name,
             query=query_vector,
-            limit=candidate_k,
+            limit=limit,
             with_payload=True,
         )
         raw_points = response.points if hasattr(response, "points") else response
-        dense_hits = [
+        return [
             {
                 "id": (res.payload or {}).get("doc_id"),
                 "section": (res.payload or {}).get("section"),
@@ -134,35 +143,52 @@ class HybridSearchEngine:
             if (res.payload or {}).get("text")
         ]
 
-        lexical_hits: list[dict[str, Any]] = []
-        if self.bm25:
-            scores = self.bm25.get_scores(query.lower().split())
-            for idx in sorted(
-                range(len(scores)), key=lambda i: scores[i], reverse=True
-            )[:candidate_k]:
-                if scores[idx] > 0:
-                    doc = self.documents[idx]
-                    lexical_hits.append({**doc, "score": float(scores[idx])})
+    def _lexical_hits(self, query: str, limit: int) -> list[dict[str, Any]]:
+        if not self.bm25:
+            return []
+        scores = self.bm25.get_scores(query.lower().split())
+        ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+        return [
+            {**self.documents[idx], "score": float(scores[idx])}
+            for idx in ranked[:limit]
+            if scores[idx] > 0
+        ]
 
+    @staticmethod
+    def _rrf_fuse(
+        dense_hits: list[dict[str, Any]], lexical_hits: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
         rrf_scores: dict[str, float] = {}
         registry: dict[str, dict[str, Any]] = {}
-        for rank, item in enumerate(dense_hits, start=1):
-            k = str(item["id"] or item["text"][:60])
-            registry[k] = item
-            rrf_scores[k] = rrf_scores.get(k, 0.0) + 1.0 / (60 + rank)
-        for rank, item in enumerate(lexical_hits, start=1):
-            k = str(item["id"] or item["text"][:60])
-            registry[k] = item
-            rrf_scores[k] = rrf_scores.get(k, 0.0) + 1.0 / (60 + rank)
+        for hits in (dense_hits, lexical_hits):
+            for rank, item in enumerate(hits, start=1):
+                k = str(item["id"] or item["text"][:60])
+                registry[k] = item
+                rrf_scores[k] = rrf_scores.get(k, 0.0) + 1.0 / (60 + rank)
+        return [
+            {**registry[k], "rrf_score": score}
+            for k, score in sorted(rrf_scores.items(), key=lambda x: x[1], reverse=True)
+        ]
 
-        fused = [
-            {**registry[k], "rrf_score": s}
-            for k, s in sorted(rrf_scores.items(), key=lambda x: x[1], reverse=True)
-        ][:candidate_k]
-        if self.use_reranker and self.reranker and fused:
+    def search(
+        self, query: str, top_k: int = 5, mode: SearchMode = "hybrid_rerank"
+    ) -> list[dict[str, Any]]:
+        """`mode` permet l'ablation : dense seul, BM25 seul, fusion RRF, fusion + cross-encoder."""
+        if not self.documents:
+            return []
+        candidate_k = max(top_k * 3, 15)
+        dense_hits = self._dense_hits(query, candidate_k) if mode != "bm25" else []
+        lexical_hits = self._lexical_hits(query, candidate_k) if mode != "dense" else []
+        if mode == "dense":
+            return dense_hits[:top_k]
+        if mode == "bm25":
+            return lexical_hits[:top_k]
+
+        fused = self._rrf_fuse(dense_hits, lexical_hits)[:candidate_k]
+        if mode == "hybrid_rerank" and self.use_reranker and self.reranker and fused:
             ce_scores = self.reranker.predict([(query, c["text"]) for c in fused])
-            for c, s in zip(fused, ce_scores, strict=True):
-                c["score"] = float(s)
+            for c, score in zip(fused, ce_scores, strict=True):
+                c["score"] = float(score)
             fused.sort(key=lambda x: x["score"], reverse=True)
         return fused[:top_k]
 

@@ -2,7 +2,7 @@ from rfp_engine.retrieval.vector_store import HybridSearchEngine
 
 
 def test_hybrid_search_indexing_and_retrieval():
-    engine = HybridSearchEngine()
+    engine = HybridSearchEngine(collection_name="test_hybrid", db_path=":memory:")
     docs = [
         {
             "id": "1",
