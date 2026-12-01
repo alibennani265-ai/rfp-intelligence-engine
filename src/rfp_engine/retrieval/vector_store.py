@@ -8,6 +8,8 @@ from qdrant_client.http.models import Distance, PointStruct, VectorParams
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
+from rfp_engine.ingestion.text_utils import tokenize_fr
+
 
 SearchMode = Literal["dense", "bm25", "hybrid", "hybrid_rerank"]
 
@@ -40,7 +42,10 @@ class HybridSearchEngine:
 
         self.encoder = encoder or SentenceTransformer(embedding_model)
         self.encoder.max_seq_length = 512
-        self.vector_size: int = self.encoder.get_sentence_embedding_dimension() or 1024
+        dimension_fn = getattr(
+            self.encoder, "get_embedding_dimension", None
+        ) or getattr(self.encoder, "get_sentence_embedding_dimension")
+        self.vector_size: int = dimension_fn() or 1024
         self.use_reranker = use_reranker
         self.reranker = (
             (reranker or CrossEncoder(reranker_model)) if use_reranker else None
@@ -87,9 +92,7 @@ class HybridSearchEngine:
             if (rec.payload or {}).get("text")
         ]
         if self.documents:
-            self.bm25 = BM25Okapi(
-                [doc["text"].lower().split() for doc in self.documents]
-            )
+            self.bm25 = BM25Okapi([tokenize_fr(doc["text"]) for doc in self.documents])
 
     def index_documents(self, docs: list[dict[str, Any]]) -> None:
         if not docs:
@@ -146,7 +149,7 @@ class HybridSearchEngine:
     def _lexical_hits(self, query: str, limit: int) -> list[dict[str, Any]]:
         if not self.bm25:
             return []
-        scores = self.bm25.get_scores(query.lower().split())
+        scores = self.bm25.get_scores(tokenize_fr(query))
         ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
         return [
             {**self.documents[idx], "score": float(scores[idx])}
