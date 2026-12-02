@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import Any
 
 from loguru import logger
-from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from rfp_engine.evaluation.metrics import (
     contains_evidence,
@@ -28,6 +27,7 @@ from rfp_engine.evaluation.metrics import (
 )
 from rfp_engine.ingestion.parser import RFPParser
 from rfp_engine.ingestion.study_ingestor import N7PastStudyIngestor
+from rfp_engine.retrieval.models import load_encoder, load_reranker
 from rfp_engine.retrieval.vector_store import HybridSearchEngine, SearchMode
 
 MODES: tuple[SearchMode, ...] = ("dense", "bm25", "hybrid", "hybrid_rerank")
@@ -104,8 +104,8 @@ def run(
 ) -> dict[str, Any]:
     dataset = json.loads(Path(dataset_path).read_text(encoding="utf-8"))
     logger.info("Chargement des modèles (une seule fois pour tous les corpus)...")
-    encoder = SentenceTransformer(EMBEDDING_MODEL)
-    reranker = CrossEncoder(reranker_model)
+    encoder = load_encoder(EMBEDDING_MODEL)
+    reranker = load_reranker(reranker_model)
 
     rows: list[dict[str, Any]] = []
     skipped_corpora: list[str] = []
@@ -161,8 +161,10 @@ def to_markdown(report: dict[str, Any], tag: str) -> str:
     lines = [f"# Évaluation du retrieval — `{tag}`", ""]
     cfg = report["config"]
     lines += [
-        f"Modèles : `{cfg['embedding_model']}` + `{cfg['reranker_model']}` · "
-        f"top-{cfg['retrieve_k']} · corpus : {cfg['corpus_sizes']}",
+        (
+            f"Modèles : `{cfg['embedding_model']}` + `{cfg['reranker_model']}` · "
+            f"top-{cfg['retrieve_k']} · corpus : {cfg['corpus_sizes']}"
+        ),
         "",
         "| Mode | Hit@1 | Hit@3 | Hit@5 | Recall@5 (preuves) | MRR@10 | nDCG@10 | Latence moy. | N |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -178,8 +180,10 @@ def to_markdown(report: dict[str, Any], tag: str) -> str:
     if report["unanswerable_question_ids"]:
         lines += [
             "",
-            "Questions exclues (preuve absente des blocs, à corriger dans le jeu de test ou le parsing) : "
-            f"{report['unanswerable_question_ids']}",
+            (
+                "Questions exclues (preuve absente des blocs, à corriger dans le jeu de test "
+                f"ou le parsing) : {report['unanswerable_question_ids']}"
+            ),
         ]
     best = "hybrid_rerank" if "hybrid_rerank" in report["by_mode"] else next(iter(report["by_mode"]))
     misses = [r for r in report["rows"] if r["mode"] == best and r["hit@5"] == 0.0]

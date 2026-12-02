@@ -1,3 +1,4 @@
+import os
 import re
 
 import pandas as pd
@@ -7,7 +8,7 @@ import streamlit as st
 from rfp_engine.synthesis.generator import N7BiddingDossier
 from rfp_engine.synthesis.pdf_exporter import generate_n7_pdf
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 st.set_page_config(
     page_title="N7 Consulting — RFP Copilot", page_icon="🔴", layout="wide"

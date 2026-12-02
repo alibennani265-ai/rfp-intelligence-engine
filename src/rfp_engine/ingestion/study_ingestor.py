@@ -1,7 +1,7 @@
 import os
 from collections.abc import Sequence
-from typing import Any
 from glob import glob
+from typing import Any
 
 from loguru import logger
 from pypdf import PdfReader

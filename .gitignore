@@ -18,3 +18,4 @@ data/*.pdf
 data/private/
 .env
 *.bundle
+data/dossiers/
