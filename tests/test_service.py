@@ -1,0 +1,93 @@
+import io
+import re
+import zipfile
+
+import pytest
+from qdrant_client import QdrantClient
+
+from rfp_engine.config import Settings
+from rfp_engine.service import DossierNotFoundError, DossierService
+from tests.conftest import write_pdf
+from tests.fakes import FakeEncoder, FakeReranker
+
+RC = "ARTICLE 5 - CRITERES\nLot 2 : valeur technique 80 %, prix 20 %.\nDelai de validite des offres : 180 jours."
+QR = "Question 3 : ponderation du lot 2 ?\nReponse : valeur technique 60 %, prix 40 %."
+FILLER = "\n".join(f"Annexe {i} : plan de la salle {i}, surface utile et acces." for i in range(40))
+
+
+@pytest.fixture
+def service(tmp_path):
+    settings = Settings(data_dir=tmp_path / "data", qdrant_path=":memory:", ocr_enabled=False)
+    replies = []
+
+    def llm(messages):
+        """Cite l'extrait qui contient réellement « 60 % », comme le ferait un bon modèle."""
+        replies.append(messages)
+        blocks = re.findall(r"\[(\d+)\] \(.*?\)\n(.*?)(?=\n\n\[\d+\] \(|\n\nQuestion :)",
+                            messages[1]["content"], re.S)
+        n = next(num for num, text in blocks if "60 %" in text)
+        return f"Pour le lot 2 : valeur technique 60 % et prix 40 % [{n}]."
+
+    svc = DossierService(
+        settings, encoder=FakeEncoder(), reranker=FakeReranker(), llm=llm, client=QdrantClient(":memory:")
+    )
+    svc.llm_calls = replies
+    return svc
+
+
+@pytest.fixture
+def files(tmp_path):
+    rc = write_pdf(tmp_path / "RC_211026.pdf", [RC, FILLER]).read_bytes()
+    qr = write_pdf(tmp_path / "Liste_QR_181126.pdf", [QR]).read_bytes()
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("annexes/Annexe_plan.txt", FILLER)
+    return [("RC_211026.pdf", rc), ("../../Liste_QR_181126.pdf", qr), ("annexes.zip", archive.getvalue())]
+
+
+def test_ingest_list_get_delete(service, files):
+    manifest = service.ingest("AO MMI Lyon", files)
+    assert manifest["dossier_id"] == "ao-mmi-lyon"
+    assert {d["doc_type"] for d in manifest["documents"]} == {"rc", "qa", "annex"}
+    assert (service.root / "ao-mmi-lyon" / "pieces" / "Liste_QR_181126.pdf").exists()
+    assert service.list()[0]["n_documents"] == 3
+    assert service.ingest("AO MMI Lyon", files)["dossier_id"] == "ao-mmi-lyon-2"
+
+    service.delete("ao-mmi-lyon")
+    with pytest.raises(DossierNotFoundError):
+        service.get("ao-mmi-lyon")
+    assert [d["dossier_id"] for d in service.list()] == ["ao-mmi-lyon-2"]
+
+
+def test_search_can_target_a_piece_type(service, files):
+    dossier_id = service.ingest("MMI", files)["dossier_id"]
+    hits = service.search(dossier_id, "délai de validité des offres", top_k=3)
+    assert hits[0]["metadata"]["doc_type"] == "rc"
+    qa_hits = service.search(dossier_id, "pondération lot 2", doc_types=["qa"])
+    assert qa_hits and all(h["metadata"]["doc_type"] == "qa" for h in qa_hits)
+
+
+def test_questions_always_see_answers_and_amendments(service, files):
+    dossier_id = service.ingest("MMI", files)["dossier_id"]
+    hits = service.retrieve_for_question(dossier_id, "délai de validité des offres", top_k=1)
+    assert [h["metadata"]["doc_type"] for h in hits] == ["rc", "qa"]
+
+    answer = service.ask(dossier_id, "Quelle pondération pour le lot 2 ?")
+    assert answer.grounded and "Liste_QR_181126.pdf" in service.llm_calls[-1][1]["content"]
+
+
+def test_unknown_or_malicious_ids_are_not_found(service):
+    for bad in ("inconnu", "../data", "A B"):
+        with pytest.raises(DossierNotFoundError):
+            service.get(bad)
+
+
+def test_empty_upload_is_rejected(service):
+    with pytest.raises(ValueError):
+        service.ingest("Vide", [])
+
+
+def test_failed_ingestion_leaves_nothing_behind(service):
+    with pytest.raises(zipfile.BadZipFile):
+        service.ingest("Cassé", [("dce.zip", b"pas un zip")])
+    assert service.list() == [] and not (service.root / "casse").exists()
