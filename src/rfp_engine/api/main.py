@@ -1,177 +1,128 @@
-import asyncio
-import os
+"""API HTTP : dossiers de consultation (dépôt, manifeste, recherche, questions citées).
+
+    uv run uvicorn rfp_engine.api.main:app --port 8000      # documentation : /docs
+"""
+
+from __future__ import annotations
+
+import threading
+import zipfile
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from loguru import logger
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
-from rfp_engine.ingestion.parser import RFPParser
-from rfp_engine.ingestion.study_ingestor import N7PastStudyIngestor
-from rfp_engine.retrieval.vector_store import HybridSearchEngine
-from rfp_engine.synthesis.generator import N7BiddingDossier, RFPSynthesizer
+from rfp_engine import __version__
+from rfp_engine.api import legacy
+from rfp_engine.config import get_settings
+from rfp_engine.ingestion.loaders import ocr_available
+from rfp_engine.retrieval.vector_store import SearchMode
+from rfp_engine.service import DossierNotFoundError, DossierService
 
-app = FastAPI(title="N7 Strategic Bidding Engine", version="1.4.0")
+app = FastAPI(
+    title="RFP Intelligence Engine",
+    version=__version__,
+    description="Analyse de dossiers d'appels d'offres pour N7 Consulting : RAG hybride cité.",
+)
+app.include_router(legacy.router)
 
-rfp_search_engine = HybridSearchEngine(collection_name="rfp_requirements")
-knowledge_engine = HybridSearchEngine(collection_name="n7_past_studies")
-if not knowledge_engine.documents and os.path.isdir("data/past_studies"):
-    N7PastStudyIngestor(
-        collection_name="n7_past_studies", engine=knowledge_engine
-    ).ingest_all()
-
-synthesizer = RFPSynthesizer()
-
-
-class IngestResponse(BaseModel):
-    status: str
-    filename: str
-    total_requirements: int
-    message: str = "Document indexé avec succès."
+_service_lock = threading.Lock()
 
 
-class ChatRequest(BaseModel):
-    question: str
-    top_k: int = 6
+def get_service(request: Request) -> DossierService:
+    """Service créé à la première requête (démarrage instantané, modèles chargés à l'usage)."""
+    with _service_lock:
+        if getattr(request.app.state, "service", None) is None:
+            request.app.state.service = DossierService(get_settings())
+    return request.app.state.service
 
 
-class ChatResponse(BaseModel):
-    question: str
-    answer: str
-    sources: list[dict[str, Any]]
+Service = Annotated[DossierService, Depends(get_service)]
+
+
+@app.exception_handler(DossierNotFoundError)
+def _not_found(_request: Request, exc: DossierNotFoundError) -> JSONResponse:
+    return JSONResponse(status_code=404, content={"detail": f"Dossier introuvable : {exc.args[0]}"})
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=1000)
+    top_k: int = Field(default=8, ge=1, le=30)
+    doc_types: list[str] | None = Field(default=None, examples=[["rc", "qa"]])
+    mode: SearchMode = "hybrid_rerank"
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=1000)
+    top_k: int | None = Field(default=None, ge=1, le=30)
+
+
+def _public(hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{k: v for k, v in h.items() if k != "embed_text"} for h in hits]
 
 
 @app.get("/health")
-def health_check() -> dict[str, Any]:
+def health(service: Service) -> dict[str, Any]:
+    s = service.settings
     return {
         "status": "ok",
-        "rfp_chunks": len(rfp_search_engine.documents),
-        "knowledge_chunks": len(knowledge_engine.documents),
+        "version": __version__,
+        "dossiers": len(service.list()),
+        "embedding_model": s.embedding_model,
+        "reranker_model": s.reranker_model if s.use_reranker else None,
+        "llm_model": s.llm_model,
+        "ocr": s.ocr_enabled and ocr_available(),
     }
 
 
-@app.post("/upload", response_model=IngestResponse)
-async def upload_pdf(file: Annotated[UploadFile, File(...)]):
-    if not file.filename or not file.filename.endswith(".pdf"):
-        raise HTTPException(
-            status_code=400, detail="Seuls les fichiers PDF sont acceptés."
-        )
-    os.makedirs("data", exist_ok=True)
-    safe_name = Path(file.filename).name
-    if not safe_name.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Nom de fichier invalide.")
-    save_path = os.path.join("data", safe_name)
-    content = await file.read()
-    await asyncio.to_thread(Path(save_path).write_bytes, content)
-
-    rfp_search_engine.reset_collection()
-    requirements = RFPParser(save_path).parse()
-    docs = [
-        {
-            "id": r.requirement_id,
-            "section": f"[CCTP CLIENT] {r.section}",
-            "text": r.text,
-            "metadata": r.metadata,
-        }
-        for r in requirements
-    ]
-    rfp_search_engine.index_documents(docs)
-    return IngestResponse(
-        status="ok", filename=safe_name, total_requirements=len(docs)
-    )
-
-
-@app.post("/ingest-past-studies")
-def ingest_past_studies() -> dict[str, Any]:
-    knowledge_engine.reset_collection()
-    count = N7PastStudyIngestor(
-        collection_name="n7_past_studies", engine=knowledge_engine
-    ).ingest_all()
-    return {
-        "status": "ok",
-        "total_chunks": count,
-        "message": f"{count} blocs CNJE & N7 indexés.",
-    }
-
-
-@app.post("/chat", response_model=ChatResponse)
-def chat_with_rfp(request: ChatRequest) -> ChatResponse:
-    rfp_docs = rfp_search_engine.search(query=request.question, top_k=request.top_k)
-
-    n7_docs = knowledge_engine.search(
-        query=f"{request.question} études réalisées N7 Consulting compétences filières ENSEEIHT SN 3EA MFEE tarif JEH",
-        top_k=4,
-    )
-    for d in n7_docs:
-        d["section"] = f"[EXPÉRIENCE & COMPÉTENCES N7] {d.get('section', 'N7')}"
-
-    legal_docs = knowledge_engine.search(
-        query=f"{request.question} cadre légal CLR CNJE régie pénalités de retard garantie propriété intellectuelle",
-        top_k=4,
-    )
-    for d in legal_docs:
-        d["section"] = f"[CADRE LÉGAL CNJE] {d.get('section', 'CLR CNJE')}"
-
-    seen: set[str] = set()
-    combined: list[dict[str, Any]] = []
-    for doc in rfp_docs + n7_docs + legal_docs:
-        key = str(doc.get("id", doc["text"][:50]))
-        if key not in seen:
-            seen.add(key)
-            combined.append(doc)
-
-    answer = synthesizer.answer_question(request.question, combined)
-    return ChatResponse(question=request.question, answer=answer, sources=combined)
-
-
-@app.get("/dossier-n7", response_model=N7BiddingDossier)
-def generate_n7_dossier() -> N7BiddingDossier:
-    if not rfp_search_engine.documents:
-        raise HTTPException(
-            status_code=400,
-            detail="Aucun document indexé. Déposez d'abord un CCTP PDF.",
-        )
-
-    all_docs = sorted(rfp_search_engine.documents, key=lambda d: str(d.get("id", "")))
-    seen: set[str] = set()
-    aggregated: list[dict[str, Any]] = []
-
-    def _add(doc: dict[str, Any]) -> None:
-        did = str(doc.get("id", doc["text"][:40]))
-        if did not in seen:
-            seen.add(did)
-            aggregated.append(doc)
-
-    # 1. Toujours inclure les premiers blocs (objet du marché, acheteur, contexte)
-    for doc in all_docs[:4]:
-        _add(doc)
-
-    # 2. Recherche ciblée sur la technique, les pénalités/indemnités, la régie et les délais
-    queries = [
-        "objet prestations missions livrables architecture développement technique",
-        "pénalités indemnités de retard déplafonnées plafond sanction mise en demeure",
-        "régie intégration équipe feuille de temps horaires sous-traitance astreinte",
-        "garantie maintenance responsabilité civile propriété intellectuelle résiliation",
-        "budget montant maximum minimum commande délais exécution durée",
-    ]
-    for q in queries:
-        for doc in rfp_search_engine.search(query=q, top_k=4):
-            _add(doc)
-
-    # 3. Inclure les derniers blocs (clauses juridiques de fin de marché)
-    for doc in all_docs[-3:]:
-        _add(doc)
-
-    n7_and_legal = knowledge_engine.search(
-        query="filières ENSEEIHT études passées N7 Consulting tarif JEH règles CNJE pénalités régie garantie PI",
-        top_k=5,
-    )
-
+@app.post("/dossiers", status_code=201)
+def create_dossier(
+    service: Service,
+    files: Annotated[list[UploadFile], File(description="Pièces du DCE et/ou archives .zip")],
+    name: Annotated[str | None, Form()] = None,
+) -> dict[str, Any]:
+    limit = service.settings.max_upload_mb * 1024 * 1024
+    payload: list[tuple[str, bytes]] = []
+    total = 0
+    for upload in files:
+        content = upload.file.read()
+        total += len(content)
+        if total > limit:
+            raise HTTPException(413, f"Dépôt limité à {service.settings.max_upload_mb} Mo.")
+        payload.append((upload.filename or "piece", content))
+    title = (name or "").strip() or Path(files[0].filename or "dossier").stem
     try:
-        return synthesizer.generate_dossier(aggregated[:22], legal_chunks=n7_and_legal)
-    except Exception as exc:
-        logger.exception("Erreur lors de la génération du dossier N7")
-        raise HTTPException(
-            status_code=500, detail=f"Erreur génération dossier : {exc}"
-        ) from exc
+        return service.ingest(title, payload)
+    except (ValueError, zipfile.BadZipFile) as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.get("/dossiers")
+def list_dossiers(service: Service) -> list[dict[str, Any]]:
+    return service.list()
+
+
+@app.get("/dossiers/{dossier_id}")
+def get_dossier(dossier_id: str, service: Service) -> dict[str, Any]:
+    return service.get(dossier_id)
+
+
+@app.delete("/dossiers/{dossier_id}", status_code=204)
+def delete_dossier(dossier_id: str, service: Service) -> Response:
+    service.delete(dossier_id)
+    return Response(status_code=204)
+
+
+@app.post("/dossiers/{dossier_id}/search")
+def search_dossier(dossier_id: str, body: SearchRequest, service: Service) -> list[dict[str, Any]]:
+    hits = service.search(
+        dossier_id, body.query, top_k=body.top_k, doc_types=body.doc_types, mode=body.mode
+    )
+    return _public(hits)
+
+
+@app.post("/dossiers/{dossier_id}/ask")
+def ask_dossier(dossier_id: str, body: AskRequest, service: Service) -> dict[str, Any]:
+    return service.ask(dossier_id, body.question, top_k=body.top_k).to_dict()
