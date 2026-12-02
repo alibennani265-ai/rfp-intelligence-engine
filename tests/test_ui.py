@@ -1,6 +1,7 @@
 """Tests de l'interface : export Markdown et rendu Streamlit (AppTest) sans API réelle."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -9,6 +10,7 @@ from rfp_engine.ui import app as ui_app
 from rfp_engine.ui.report import to_markdown
 from tests.test_presales import CHUNKS, fake_json_llm, retrieve
 
+APP = str(Path(__file__).resolve().parents[1] / "app.py")  # AppTest résout un chemin relatif depuis tests/
 MANIFEST = {
     "dossier_id": "dampierre",
     "name": "Étude hydraulique Dampierre",
@@ -65,7 +67,7 @@ def test_app_renders_a_full_analysis(report, monkeypatch):
     from streamlit.testing.v1 import AppTest
 
     monkeypatch.setattr(ui_app, "api", lambda: FakeClient(report))
-    at = AppTest.from_file("app.py", default_timeout=30).run()
+    at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
     assert report["decision"]["verdict"] in html and "Étude hydraulique Dampierre" in html
@@ -77,6 +79,6 @@ def test_app_explains_when_the_api_is_down(monkeypatch):
 
     monkeypatch.setenv("API_URL", "http://127.0.0.1:9")
     ui_app.api.clear()
-    at = AppTest.from_file("app.py", default_timeout=30).run()
+    at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
     assert any("make run-api" in e.value for e in at.error)
