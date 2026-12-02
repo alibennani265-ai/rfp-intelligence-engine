@@ -17,7 +17,23 @@ def _sources(item: dict[str, Any]) -> str:
     return f" _(source : {' ; '.join(locations)})_" if locations else ""
 
 
+def normalize(report: dict[str, Any]) -> dict[str, Any]:
+    """Complète un rapport produit par une version précédente (chiffrage sans fourchette)."""
+    pricing = report.setdefault("pricing", {})
+    report.setdefault("legacy", "piloting_jeh" not in pricing)
+    total, price = pricing.get("total_jeh", 0), pricing.get("price_ht", 0)
+    for key, default in (("jeh_low", total), ("jeh_high", total), ("price_low_ht", price),
+                         ("price_high_ht", price), ("piloting_jeh", 0)):
+        pricing.setdefault(key, default)
+    pricing.setdefault("excluded", [])
+    pricing.setdefault("packages", [])
+    for package in pricing["packages"]:
+        package.setdefault("complexity", "—")
+    return report
+
+
 def to_markdown(manifest: dict[str, Any], report: dict[str, Any]) -> str:
+    report = normalize(report)
     decision = report["decision"]
     pricing = report["pricing"]
     lines = [
@@ -59,16 +75,24 @@ def to_markdown(manifest: dict[str, Any], report: dict[str, Any]) -> str:
     lines += [
         "## Chiffrage et équipe",
         "",
-        f"{pricing['total_jeh']} JEH · {_euros(pricing['price_ht'])} HT"
-        + (f" · {pricing['consultants']} intervenant(s)" if pricing.get("consultants") else ""),
+        (
+            f"{pricing['jeh_low']} à {pricing['jeh_high']} JEH (estimation centrale {pricing['total_jeh']}) · "
+            f"{_euros(pricing['price_low_ht'])} à {_euros(pricing['price_high_ht'])} HT"
+            + (f" · {pricing['consultants']} intervenant(s)" if pricing.get("consultants") else "")
+        ),
         "",
-        "| Lot de travail | Filière | JEH | Montant HT |",
-        "|---|---|---:|---:|",
+        "| Tâche | Complexité | Filière | JEH | Montant HT |",
+        "|---|---|---|---:|---:|",
     ]
     lines += [
-        f"| {p['title']} | {p['filiere']} | {p['jeh']} | {_euros(p['jeh'] * JEH_PRICE_HT)} |"
+        f"| {p['title']} | {p['complexity']} | {p['filiere']} | {p['jeh']} | {_euros(p['jeh'] * JEH_PRICE_HT)} |"
         for p in pricing["packages"]
     ]
+    if pricing["piloting_jeh"]:
+        lines.append(
+            f"| Pilotage, rédaction et restitutions | 20 % | Chef de projet | {pricing['piloting_jeh']} | "
+            f"{_euros(pricing['piloting_jeh'] * JEH_PRICE_HT)} |"
+        )
     lines += ["", *[f"- {note}" for note in pricing["notes"]], "", "## Réponse à préparer", ""]
     lines += [f"- **{r['category']}** : {r['text']}" for r in report["recommendations"]]
     lines += ["", "## Pièces à rendre", ""]

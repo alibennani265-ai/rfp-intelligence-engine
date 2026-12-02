@@ -57,6 +57,16 @@ class ApiClient:
     def start_analysis(self, dossier_id: str, model: str | None) -> dict[str, Any]:
         return self._request("POST", f"/dossiers/{dossier_id}/analysis", json={"model": model})
 
+    def chat(
+        self,
+        question: str,
+        history: list[dict[str, str]],
+        dossier_id: str | None,
+        model: str | None,
+    ) -> dict[str, Any]:
+        payload = {"question": question, "history": history, "dossier_id": dossier_id, "model": model}
+        return self._request("POST", "/chat", json=payload)
+
     def ask(self, dossier_id: str, question: str, model: str | None) -> dict[str, Any]:
         return self._request(
             "POST", f"/dossiers/{dossier_id}/ask", json={"question": question, "model": model}
