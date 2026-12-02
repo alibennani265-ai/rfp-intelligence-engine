@@ -119,7 +119,8 @@ def build_messages(question: str, sources: Sequence[Source]) -> list[dict[str, s
 
 
 _CITATION = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
-_FIGURE = re.compile(r"\d+(?:[  .,]\d+)*")
+# « 50 000 » est un nombre, « 2026 14 » (année puis heure) en est deux.
+_FIGURE = re.compile(r"\d{1,3}(?:[  .]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?")
 
 
 def parse_citations(text: str, n_sources: int) -> tuple[list[int], list[int]]:
