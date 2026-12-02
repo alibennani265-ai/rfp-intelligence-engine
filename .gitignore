@@ -19,3 +19,4 @@ data/private/
 .env
 *.bundle
 data/dossiers/
+.DS_Store
