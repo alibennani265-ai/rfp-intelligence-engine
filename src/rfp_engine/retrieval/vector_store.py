@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import threading
 import uuid
 from collections.abc import Sequence
 from typing import Any, ClassVar, Literal
@@ -38,6 +39,7 @@ def _doc_id(doc: dict[str, Any]) -> str:
 
 class HybridSearchEngine:
     _shared_clients: ClassVar[dict[str, QdrantClient]] = {}  # un client par chemin (verrou exclusif)
+    _clients_lock: ClassVar[threading.Lock] = threading.Lock()
 
     def __init__(
         self,
@@ -74,10 +76,11 @@ class HybridSearchEngine:
     def _client_for(cls, db_path: str) -> QdrantClient:
         if db_path == ":memory:":
             return QdrantClient(":memory:")
-        if db_path not in cls._shared_clients:
-            os.makedirs(db_path, exist_ok=True)
-            cls._shared_clients[db_path] = QdrantClient(path=db_path)
-        return cls._shared_clients[db_path]
+        with cls._clients_lock:  # Qdrant local refuse un second client sur le même dossier
+            if db_path not in cls._shared_clients:
+                os.makedirs(db_path, exist_ok=True)
+                cls._shared_clients[db_path] = QdrantClient(path=db_path)
+            return cls._shared_clients[db_path]
 
     @property
     def documents(self) -> list[dict[str, Any]]:

@@ -63,6 +63,7 @@ class DossierService:
         self._jobs: dict[str, dict[str, Any]] = {}
         self._jobs_lock = threading.Lock()
         self._kb_lock = threading.Lock()
+        self._engines_lock = threading.Lock()
 
     # ---------------------------------------------------------------- internes
 
@@ -70,6 +71,10 @@ class DossierService:
         return self._collection(f"dossier_{dossier_id}", dossier_id)
 
     def _collection(self, collection: str, key: str) -> HybridSearchEngine:
+        with self._engines_lock:
+            return self._collection_locked(collection, key)
+
+    def _collection_locked(self, collection: str, key: str) -> HybridSearchEngine:
         if key not in self._engines:
             self._engines[key] = HybridSearchEngine(
                 collection_name=collection,
