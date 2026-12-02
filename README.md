@@ -1,233 +1,156 @@
 <div align="center">
 
-# 🔴 RFP Intelligence Engine — N7 Consulting
+# RFP Intelligence Engine
 
-**Moteur RAG Hybride (RRF + Cross-Encoder), Auditeur Réglementaire CNJE & Copilot d'Avant-Vente pour Junior-Entreprise (ENSEEIHT / Centrale Toulouse)**
+**Analyse de dossiers d'appels d'offres pour N7 Consulting, Junior-Entreprise de l'ENSEEIHT.**
+RAG hybride local : on dépose le dossier complet, on pose ses questions, chaque réponse cite la pièce et la page.
 
+[![CI](https://github.com/alibennani265-ai/rfp-intelligence-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/alibennani265-ai/rfp-intelligence-engine/actions/workflows/ci.yml)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
-[![Local LLM](https://img.shields.io/badge/Local%20LLM-Llama--3.1--8B-FF6F00?style=flat)](https://ollama.com/)
-[![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-000000?style=flat)](https://github.com/astral-sh/ruff)
-[![Type Checked: Mypy](https://img.shields.io/badge/Type%20Checked-Mypy-2A6DB2?style=flat)](http://mypy-lang.org/)
+[![Ruff](https://img.shields.io/badge/lint-ruff-000000?style=flat)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
-[Problématique Métier](#-vision--problématique-métier) • [Architecture](#-architecture-système-2-tier-hybrid-rag) • [Flux d'Exécution](#-pipeline-de-décision-end-to-end) • [Arbitrages Hardware](#-ingénierie-des-modèles--contraintes-apple-silicon) • [Benchmarks](#-évaluation-rag--benchmarks) • [Documentation](#-documentation-technique-approfondie) • [Quickstart](#-démarrage-rapide)
-
----
 
 </div>
 
-## 📌 Vision & Problématique Métier
+## Le problème
 
-**N7 Consulting**, la Junior-Entreprise de l'**ENSEEIHT (Centrale Toulouse)**, qualifie et chiffre chaque mois des dizaines d'appels d'offres et de Cahiers des Charges (CCTP / CCAP) dans l'aéronautique, le spatial, l'énergie et le numérique.
+Un dossier de consultation (DCE) n'est pas un PDF : c'est un règlement (RC), des cahiers des
+clauses (CCTP, CCAP), un acte d'engagement, un bordereau de prix, des formulaires DC1/DC4, des
+annexes, et souvent une liste de questions/réponses ou une modification publiée en cours de
+consultation, qui **change les règles du règlement initial**. Rater une de ces corrections
+(pondération des critères, date limite, pièce exigée) suffit à perdre l'appel d'offres.
 
-La rédaction d'une proposition commerciale conforme exige de croiser **trois référentiels critiques** sous contrainte de temps :
+## Ce que fait le moteur
 
-1. **Audit de Conformité Légale CNJE (Confédération Nationale des Junior-Entreprises) :**
-   * **Obligation de Valeur Pédagogique :** Chaque étude doit prolonger les enseignements dispensés à l'ENSEEIHT.
-   * **Interdiction Stricte de la Régie Pure :** Toute mise à disposition horaire de personnel sans obligation de résultat ou de livrable défini est illégale.
-   * **Exclusion des Astreintes & Maintenances 24/7 :** Une Junior-Entreprise ne peut pas signer d'engagement de support opérationnel pluriannuel post-diplôme.
-2. **Matching d'Équipe sur les 3 Filières de l'ENSEEIHT :**
-   * **SN (Sciences du Numérique) :** Intelligence Artificielle, Data Engineering, Génie Logiciel, Cloud Native, Cybersécurité, Réseaux.
-   * **3EA (Électronique, Énergie Électrique, Automatique) :** Systèmes Embarqués, FPGA, Traitement du Signal, Contrôle-Commande.
-   * **MFEE (Mécanique des Fluides, Énergie & Environnement) :** Simulation Numérique CFD, Thermique, Hydraulique.
-3. **Calibrage Financier & Avant-Vente :**
-   * Estimation de la charge en **Jours-Étude Homme (JEH)** calibrée sur l'historique des 40 dernières études signées par N7 Consulting (prix moyen historique : **442 € HT / JEH**), identification des clauses à renégocier et export d'un **Dossier Décisionnel Exécutif PDF**.
+- **Ingestion d'un dossier entier** : pièces isolées ou archives `.zip` (imbriquées comprises),
+  PDF, DOCX, XLSX, DOC Word 97, TXT/MD ; OCR Tesseract des pages scannées ; doublons détectés.
+- **Classement des pièces** (RC, CCTP, CCAP, AE, DPGF/BPU, Q&R, modification du DCE,
+  formulaires, annexes) et **priorité des sources** : une Q&R ou un avenant l'emporte sur le RC.
+- **Recherche hybride** : `bge-m3` (dense) + BM25 français, fusion RRF, reranking
+  `bge-reranker-v2-m3`, filtrable par type de pièce.
+- **Réponses citées et contrôlées** : chaque affirmation renvoie à `[n]` = pièce + page ; les
+  citations hors liste et les **chiffres absents des extraits cités** sont signalés ; si le
+  dossier ne contient pas l'information, le moteur le dit au lieu d'inventer.
+- **Manifeste** : ce qui a été lu, ce qui manque (page scannée, format non pris en charge) et pourquoi.
+- **100 % local possible** (Ollama), API FastAPI, image Docker, CI.
 
----
+## Résultats mesurés (retrieval)
 
-## 🚀 Architecture Système (2-Tier Hybrid RAG)
+40 questions annotées sur 3 corpus (CCTP + CCAP d'un marché de développement, RC d'un marché
+public, base de connaissances CNJE / N7), preuve textuelle vérifiée pour chaque question.
+Détails et protocole : [`docs/EVALUATION.md`](docs/EVALUATION.md).
 
-Pourquoi un **RAG Hybride** plutôt qu'un modèle *Fine-Tuné* ?  
-Les cahiers des charges changent à chaque client et les règles de la CNJE évoluent annuellement. Un modèle fine-tuné mélangerait les clauses entre projets et souffrirait d'hallucinations paramétriques. L'architecture sépare strictement le **raisonnement structurel (LLM)** de la **mémoire documentaire dynamique (Qdrant + BM25)**.
+| Mode | Hit@1 | Hit@3 | MRR@10 | nDCG@10 | Latence (MacBook Air) |
+|---|---:|---:|---:|---:|---:|
+| Dense (`bge-m3`) | 0.75 | 0.90 | 0.84 | 0.86 | 140 ms |
+| BM25 français | 0.72 | 0.97 | 0.83 | 0.86 | < 1 ms |
+| Hybride (RRF) | 0.78 | 0.97 | 0.88 | 0.90 | 27 ms |
+| **Hybride + `bge-reranker-v2-m3`** | **0.88** | **1.00** | **0.93** | **0.95** | 4.4 s |
 
-```mermaid
-flowchart TD
-    subgraph Ingestion["1. Ingestion & Double Indexation"]
-        A["CCTP / CCAP Client (PDF)"] --> B["RFP Parser & Chunking"]
-        C["Synthèse 40 Études N7 (MD / PDF)"] --> D["Past Study Ingestor"]
-        B --> E["Dense Encoder: BAAI/bge-m3<br/>1024 dimensions"]
-        D --> E
-        B --> F["Lexical Tokenizer: BM25Okapi"]
-        D --> F
-        E --> G[("Qdrant Vector DB<br/>Persistance Locale")]
-        F --> H[("Index Lexical BM25<br/>Hydraté au démarrage")]
-    end
+Le reranker anglais `ms-marco-MiniLM` utilisé auparavant faisait **moins bien que l'hybride
+seul** (Hit@1 0.72) : rapport d'ablation dans [`reports/`](reports/).
 
-    subgraph Retrieval["2. Hybrid Retrieval & Cross-Encoder Reranking"]
-        G --> I["Top-15 Dense Candidates"]
-        H --> J["Top-15 Lexical Candidates"]
-        I --> K["Reciprocal Rank Fusion (RRF)"]
-        J --> K
-        K --> L["Cross-Encoder Reranker<br/>ms-marco-MiniLM-L-6-v2"]
-        L --> M["Top-5 Chunks Haute Précision"]
-    end
-
-    subgraph Synthesis["3. Domain Injection & Génération Structurée"]
-        M --> N["Domain Context Injector<br/>Règles CNJE + Filières ENSEEIHT"]
-        N --> O["LLM Local: Llama-3.1-8B<br/>via Ollama & LiteLLM"]
-        O --> P{"Validation Schéma Pydantic v2"}
-        P --> Q["API REST FastAPI"]
-        Q --> R["Dashboard Décisionnel Streamlit"]
-        Q --> S["Export Rapport Exécutif PDF"]
-    end
-```
-
----
-
-## 🔄 Pipeline de Décision End-to-End
+## Architecture
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor VP as VP Commercial N7
-    participant UI as Streamlit Dashboard
-    participant API as FastAPI Backend
-    participant RAG as Hybrid Engine (Qdrant + BM25 + CE)
-    participant LLM as Ollama (Llama-3.1-8B)
-    participant PDF as FPDF2 Exporter
-
-    VP->>UI: Upload CCTP Client (.pdf)
-    UI->>API: POST /upload (multipart/form-data)
-    API->>RAG: Chunking + Vectorisation BGE-M3 + Index BM25
-    RAG-->>API: Confirmation d'indexation (N chunks)
-    VP->>UI: Clic "Générer le Dossier Décisionnel N7"
-    UI->>API: GET /dossier-n7
-    API->>RAG: Requête multi-critères (Top-25 RRF + Rerank)
-    RAG-->>API: Extraits techniques & clauses contractuelles
-    API->>LLM: Prompt augmenté (Référentiel CNJE + ENSEEIHT)
-    LLM-->>API: JSON structuré validé par Pydantic v2
-    API-->>UI: Affichage Go/No-Go, Staffing, JEH & Risques
-    VP->>UI: Télécharger le Rapport Exécutif
-    UI->>PDF: Génération mise en page N7 Consulting
-    PDF-->>VP: Dossier_Avant_Vente_N7.pdf
+flowchart LR
+    subgraph Ingestion
+        Z["Dossier .zip / pièces"] --> X["Extraction sûre<br/>(zip slip, bombes, doublons)"]
+        X --> L["Lecteurs PDF · DOCX · XLSX · DOC<br/>OCR des pages scannées"]
+        L --> C["Classement des pièces<br/>type · date · priorité"]
+        C --> K["Découpage par article<br/>+ en-tête contextuel"]
+    end
+    subgraph Index["Index par dossier"]
+        K --> D[("Qdrant<br/>bge-m3")]
+        K --> B[("BM25<br/>français")]
+    end
+    subgraph Question
+        Q["Question"] --> R["RRF + reranker"]
+        D --> R
+        B --> R
+        R --> O["+ meilleurs extraits Q&R / avenants"]
+        O --> G["LLM (Ollama / LiteLLM)"]
+        G --> V["Contrôles : citations,<br/>chiffres, abstention"]
+    end
+    V --> API["API FastAPI"]
 ```
 
----
+Choix d'ingénierie détaillés : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## 🧠 Ingénierie des Modèles & Contraintes Hardware (Apple Silicon)
+## Démarrage
 
-Ce système a été conçu et optimisé pour s'exécuter **100 % en local et hors-ligne** (garantissant la confidentialité absolue des cahiers des charges clients sous NDA) sur un **MacBook Air Apple Silicon** (architecture à mémoire unifiée partagée CPU/GPU, refroidissement passif).
-
-### Arbitrage d'Ingénierie sous la barre des 10B Paramètres
-
-Sur une machine portable à mémoire unifiée limitée, l'exécution de modèles de 30B à 70B paramètres (20 à 45 Go de RAM en quantification 4-bit) déclenche du *memory swapping* disque et un bridage thermique sévère (moins de 2 tokens/s). La stack retenue se positionne sur la **frontière de Pareto optimale sous 10 milliards de paramètres** :
-
-| Composant | Modèle Retenu | Empreinte RAM | Justification Technique |
-| :--- | :--- | :---: | :--- |
-| **Génération & Structuration** | **`llama3.1:8b`** (Q4_K_M) | ~4.9 Go | Meilleur modèle open-weights sous 10B pour le raisonnement juridique en français et le respect strict des schémas JSON (`Pydantic`). |
-| **Embeddings Denses** | **`BAAI/bge-m3`** (568M) | ~2.2 Go | Modèle multilingue SOTA (1024D, fenêtre 8192 tokens), nettement supérieur aux encodeurs anglophones sur la terminologie technique française. |
-| **Cross-Encoder Reranker** | **`ms-marco-MiniLM-L-6-v2`** (22M) | ~90 Mo | Architecture ultra-légère ré-ordonnant 25 passages candidats en moins de 80 ms sans saturer la bande passante mémoire. |
-| **Recherche Lexicale** | **`BM25Okapi`** (Algorithmique) | ~10 Mo | Indispensable pour capturer les acronymes exacts (`CNJE`, `JEH`, `3EA`, `MFEE`, `CCTP`) que la recherche dense peut lisser. |
-
----
-
-## 📊 Évaluation
-
-Le harnais actuel (`rfp_engine.evaluation`) ne mesure que 10 requêtes sur 31 blocs de connaissances, avec une correspondance par mots-clés : il est **saturé et ne prouve pas la qualité du RAG**. Les anciens scores (HitRate/MRR ≈ 1.0) ont été retirés du README.
-
-Le protocole est en refonte : jeu de vérité terrain étiqueté par passage sur de vrais appels d'offres, recall@k / nDCG / MRR calculés sur les identifiants de chunks, et évaluation de la fidélité des réponses.
-
----
-
-## 📚 Documentation Technique Approfondie
-
-Pour éviter d'alourdir ce README, l'ingénierie détaillée est découpée dans le répertoire [`docs/`](docs/) :
-
-* 📐 **[Architecture & Choix Techniques (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** : Mathématiques de la fusion RRF, persistance Qdrant vs pgvector, hydratation lexicale BM25 et injection de contexte domaine.
-* 🧪 **[Protocole d'Évaluation RAG (`docs/EVALUATION.md`)](docs/EVALUATION.md)** : Méthodologie de test, métriques de retrieval vs génération, et analyse d'erreurs.
-
----
-
-## 📁 Structure du Repository
-
-```text
-rfp-intelligence-engine/
-├── docs/
-│   ├── ARCHITECTURE.md             # Spécifications d'architecture & algorithmes RRF
-│   └── EVALUATION.md               # Protocole scientifique d'évaluation RAG
-├── scripts/
-│   ├── generate_sample_rfp.py      # Générateur de CCTP de test avec pièges CNJE
-│   └── verify_e2e.py               # Script d'audit automatisé de bout en bout
-├── src/
-│   └── rfp_engine/
-│       ├── api/
-│       │   └── main.py             # Endpoints REST FastAPI (/health, /upload, /chat, /dossier-n7)
-│       ├── domain/
-│       │   └── enseeiht_context.py # Référentiel des filières (SN, 3EA, MFEE) & règles CNJE
-│       ├── evaluation/
-│       │   ├── evaluator.py        # Orchestrateur du benchmark d'évaluation
-│       │   └── metrics.py          # Implémentation mathématique HitRate@K, MRR, Coverage
-│       ├── ingestion/
-│       │   ├── parser.py           # Extraction PDF et chunking des Cahiers des Charges
-│       │   └── study_ingestor.py   # Ingestion multi-format de l'historique N7
-│       ├── retrieval/
-│       │   ├── reranker.py         # Cross-Encoder Reranking
-│       │   └── vector_store.py     # Moteur Hybride Qdrant + BM25 (Fusion RRF)
-│       └── synthesis/
-│           ├── generator.py        # Inférence Ollama + validation Pydantic N7BiddingDossier
-│           └── pdf_exporter.py     # Génération de rapport d'avant-vente exécutif PDF
-├── tests/
-│   └── test_ingestion.py
-├── .env.example                    # Variables d'environnement documentées
-├── .pre-commit-config.yaml         # Hooks Git locaux (Ruff, Mypy, Trailing Whitespace)
-├── app.py                          # Dashboard Exécutif Streamlit (Thème N7 Consulting)
-├── CONTRIBUTING.md                 # Standards de contribution & workflow Git PR
-├── LICENSE                         # Licence MIT
-├── Makefile                        # Automatisation des commandes (install, test, lint, eval)
-└── pyproject.toml                  # Dépendances et configuration uv / Ruff / Mypy
-```
-
----
-
-## ⚡ Démarrage Rapide
-
-### 1. Installation via `uv` et `Makefile`
+### En local
 
 ```bash
 git clone https://github.com/alibennani265-ai/rfp-intelligence-engine.git
 cd rfp-intelligence-engine
-
-cp .env.example .env
-make install
+uv sync                                  # dépendances figées par uv.lock
+ollama pull llama3.1:8b                  # LLM local (https://ollama.com)
+uv run uvicorn rfp_engine.api.main:app --port 8000
 ```
 
-*(Prérequis : avoir [Ollama](https://ollama.com/) actif en local avec le modèle téléchargé via `ollama pull llama3.1:8b`).*
+Optionnel : `brew install tesseract tesseract-lang poppler` (OCR des pages scannées).
 
-### 2. Lancement des Services
+### Avec Docker
 
 ```bash
-# Terminal 1 — API Backend FastAPI (http://localhost:8000/docs)
-make run-api
-
-# Terminal 2 — Interface Décisionnelle Streamlit (http://localhost:8501)
-make run-ui
+docker compose up --build -d
+docker compose exec ollama ollama pull llama3.1:8b
 ```
 
-### 3. Commandes d'Ingénierie Disponibles (`Makefile`)
+### Utilisation
 
-| Commande | Action Exécutée |
-| :--- | :--- |
-| `make install` | Crée l'environnement virtuel `uv` et installe le package + outils dev (`ruff`, `mypy`, `pytest`). |
-| `make lint` | Exécute `ruff check src/ tests/` et `mypy src/ --ignore-missing-imports`. |
-| `make test` | Lance la suite de tests unitaires et d'intégration avec `pytest`. |
-| `make eval` | Exécute le benchmark d'évaluation RAG (`HitRate@5`, `MRR`, `Coverage`). |
-| `make e2e` | Génère un CCTP de test et vérifie le pipeline complet de bout en bout. |
+```bash
+# Déposer un dossier (archive du DCE ou pièces une par une)
+curl -F "name=Etude hydraulique Dampierre" -F "files=@DCE.zip" localhost:8000/dossiers
 
----
+# Voir les pièces reconnues
+curl localhost:8000/dossiers/etude-hydraulique-dampierre
 
-## 📡 Spécifications de l'API REST
+# Poser une question
+curl -H "Content-Type: application/json" \
+     -d '{"question": "Quels sont les critères de jugement et leur pondération ?"}' \
+     localhost:8000/dossiers/etude-hydraulique-dampierre/ask
+```
 
-| Méthode | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/health` | Sonde de santé. |
-| `POST` | `/upload` | Ingère un appel d'offres PDF, le découpe et l'indexe dans Qdrant + BM25. |
-| `POST` | `/ingest-past-studies` | Indexe la base documentaire des études passées dans Qdrant. |
-| `POST` | `/chat` | Interroge le cahier des charges via recherche hybride RRF + Reranking. |
-| `GET` | `/dossier-n7` | Génère l'objet structuré `N7BiddingDossier` (Audit CNJE, Staffing, Chiffrage JEH, Risques). |
+Documentation interactive de l'API : http://localhost:8000/docs
 
----
+| Méthode | Route | Rôle |
+|---|---|---|
+| `GET` | `/health` | État, modèles configurés, OCR disponible |
+| `POST` | `/dossiers` | Dépôt de pièces et/ou d'archives zip → manifeste |
+| `GET` | `/dossiers` · `/dossiers/{id}` | Liste des dossiers · manifeste d'un dossier |
+| `DELETE` | `/dossiers/{id}` | Suppression (fichiers + index) |
+| `POST` | `/dossiers/{id}/search` | Recherche, filtrable par type de pièce (`["rc", "qa"]`) |
+| `POST` | `/dossiers/{id}/ask` | Réponse citée + contrôles (`grounded`, `unverified_figures`) |
 
-## 📄 Licence
+## Développement
 
-Projet conçu et développé pour **N7 Consulting** (Junior-Entreprise de l'**ENSEEIHT — Centrale Toulouse**).  
-Distribué sous licence [MIT](LICENSE).
+```bash
+uv run pytest -q                 # tests rapides : modèles factices, aucun téléchargement
+uv run ruff check src tests
+make eval TAG=mon-essai          # évaluation du retrieval (modèles réels)
+```
+
+```text
+src/rfp_engine/
+├── ingestion/   loaders (formats, OCR) · doc_types (classement) · chunking · dossier (zip, manifeste)
+├── retrieval/   vector_store (Qdrant + BM25 + RRF + reranker) · models (chargement unique)
+├── synthesis/   answering (citations, contrôles) · llm (LiteLLM) · generator (fiche go/no-go)
+├── evaluation/  metrics · evaluator (ablation dense / BM25 / hybride / reranker)
+├── service.py   dossiers : ingestion, recherche, questions
+└── api/         main (routes /dossiers) · legacy (anciennes routes de l'interface Streamlit)
+```
+
+## Limites connues et suite
+
+- L'interface Streamlit utilise encore les anciennes routes « un PDF à la fois » ; elle sera
+  refaite autour des dossiers.
+- L'évaluation porte sur le retrieval ; l'évaluation des réponses (fidélité aux sources) et un
+  jeu de questions sur des dossiers complets sont en cours.
+- Un LLM 8B local reste limité pour les raisonnements longs ; tout modèle LiteLLM peut être
+  configuré (`LLM_MODEL`), au prix de la confidentialité si le modèle est distant.
+
+## Licence
+
+[MIT](LICENSE). Projet développé pour N7 Consulting (Junior-Entreprise de l'ENSEEIHT).
