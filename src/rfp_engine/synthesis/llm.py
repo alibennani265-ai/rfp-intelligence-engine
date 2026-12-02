@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable
 
@@ -20,7 +21,19 @@ TRANSIENT_ERRORS = frozenset(
         "ServiceUnavailableError",
     }
 )
-RETRY_DELAYS_S = (2.0, 6.0, 15.0)
+RETRY_DELAYS_S = (2.0, 6.0, 15.0, 30.0)
+MAX_WAIT_S = 60.0
+_RETRY_AFTER = re.compile(r"try again in (?:(\d+)m)?([\d.]+)(ms|s)", re.IGNORECASE)
+
+
+def retry_after(message: str) -> float | None:
+    """Délai demandé par le fournisseur (« Please try again in 7.66s », « 1m2.5s », « 450ms »)."""
+    match = _RETRY_AFTER.search(message)
+    if not match:
+        return None
+    minutes, value, unit = match.groups()
+    seconds = float(value) / 1000 if unit.lower() == "ms" else float(value)
+    return min(MAX_WAIT_S, seconds + 60 * int(minutes or 0) + 0.5)
 
 
 class LLMError(RuntimeError):
@@ -36,8 +49,9 @@ def with_retries(call: Callable[[], str], delays: tuple[float, ...] = RETRY_DELA
             name = type(exc).__name__
             if name not in TRANSIENT_ERRORS or attempt == len(delays):
                 raise LLMError(f"{name} : {str(exc)[:300]}") from exc
-            logger.warning(f"{name}, nouvel essai dans {delays[attempt]:g} s")
-            time.sleep(delays[attempt])
+            wait = retry_after(str(exc)) or delays[attempt]
+            logger.warning(f"{name}, nouvel essai dans {wait:g} s")
+            time.sleep(wait)
     raise LLMError("Aucune réponse du modèle")  # pragma: no cover
 
 

@@ -14,6 +14,7 @@ from rfp_engine.synthesis.answering import (
     LLM,
     Answer,
     Source,
+    normalize_citations,
     parse_citations,
     to_sources,
     unverified_figures,
@@ -78,7 +79,7 @@ def chat(
     llm: LLM,
 ) -> Answer:
     sources = to_sources(hits)
-    text = llm(build_chat_messages(question, history, sources)).strip()
+    text = normalize_citations(llm(build_chat_messages(question, history, sources)).strip())
     cited, invalid = parse_citations(text, len(sources))
     cited_sources = [s for s in sources if s.n in cited]
     abstained = "INFORMATION ABSENTE" in text.upper()

@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from rfp_engine.synthesis.llm import LLMError, litellm_chat, with_retries
+from rfp_engine.synthesis.llm import LLMError, litellm_chat, retry_after, with_retries
 
 
 @pytest.fixture
@@ -65,3 +65,10 @@ def test_retries_are_bounded():
 
     with pytest.raises(LLMError, match="RateLimitError"):
         with_retries(always_limited, delays=(0.0, 0.0))
+
+
+def test_provider_retry_delay_is_honoured():
+    assert retry_after("Rate limit reached. Please try again in 7.66s.") == pytest.approx(8.16)
+    assert retry_after("Please try again in 1m2.5s") == pytest.approx(60.0)  # plafonné
+    assert retry_after("try again in 450ms") == pytest.approx(0.95)
+    assert retry_after("quota dépassé") is None
