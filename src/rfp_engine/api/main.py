@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 from typing import Annotated, Any
 
+from dotenv import load_dotenv
 from fastapi import (
     Depends,
     FastAPI,
@@ -29,6 +30,8 @@ from rfp_engine.config import get_settings
 from rfp_engine.ingestion.loaders import ocr_available
 from rfp_engine.retrieval.vector_store import SearchMode
 from rfp_engine.service import DossierNotFoundError, DossierService
+
+load_dotenv()  # clés d'API éventuelles (MISTRAL_API_KEY...) lues par LiteLLM
 
 app = FastAPI(
     title="RFP Intelligence Engine",
@@ -66,6 +69,11 @@ class SearchRequest(BaseModel):
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
     top_k: int | None = Field(default=None, ge=1, le=30)
+    model: str | None = None
+
+
+class AnalysisRequest(BaseModel):
+    model: str | None = None
 
 
 def _public(hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -134,4 +142,28 @@ def search_dossier(dossier_id: str, body: SearchRequest, service: Service) -> li
 
 @app.post("/dossiers/{dossier_id}/ask")
 def ask_dossier(dossier_id: str, body: AskRequest, service: Service) -> dict[str, Any]:
-    return service.ask(dossier_id, body.question, top_k=body.top_k).to_dict()
+    try:
+        answer = service.ask(dossier_id, body.question, top_k=body.top_k, model=body.model)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return answer.to_dict()
+
+
+@app.get("/models")
+def list_models(service: Service) -> list[dict[str, Any]]:
+    return service.available_models()
+
+
+@app.post("/dossiers/{dossier_id}/analysis", status_code=202)
+def start_analysis(dossier_id: str, body: AnalysisRequest, service: Service) -> dict[str, Any]:
+    """Lance l'analyse d'avant-vente (fiche, risques, chiffrage, go / no-go) en arrière-plan."""
+    try:
+        return service.start_analysis(dossier_id, model=body.model)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.get("/dossiers/{dossier_id}/analysis")
+def get_analysis(dossier_id: str, service: Service) -> dict[str, Any]:
+    """Progression de l'analyse en cours et dernier rapport disponible."""
+    return service.analysis(dossier_id)

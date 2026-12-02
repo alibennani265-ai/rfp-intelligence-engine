@@ -8,14 +8,17 @@ et partagés entre dossiers.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from loguru import logger
 
+from rfp_engine.analysis.presales import run_analysis
 from rfp_engine.config import Settings
 from rfp_engine.ingestion.dossier import load_dossier, slugify
 from rfp_engine.retrieval.vector_store import HybridSearchEngine, SearchMode
@@ -23,6 +26,12 @@ from rfp_engine.synthesis.answering import LLM, Answer, answer_question
 
 DOSSIER_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,59}$")
 OVERRIDE_TYPES = ("qa", "amendment")
+PROVIDER_KEYS = {
+    "mistral": "MISTRAL_API_KEY",
+    "anthropic": "ANTHROPIC_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "gemini": "GEMINI_API_KEY",
+}
 
 
 class DossierNotFoundError(KeyError):
@@ -44,6 +53,9 @@ class DossierService:
         self.root.mkdir(parents=True, exist_ok=True)
         self._encoder, self._reranker, self._llm, self._client = encoder, reranker, llm, client
         self._engines: dict[str, HybridSearchEngine] = {}
+        self._llms: dict[tuple[str, bool], LLM] = {}
+        self._jobs: dict[str, dict[str, Any]] = {}
+        self._jobs_lock = threading.Lock()
 
     # ---------------------------------------------------------------- internes
 
@@ -61,16 +73,43 @@ class DossierService:
             )
         return self._engines[dossier_id]
 
-    def _llm_client(self) -> LLM:
-        if self._llm is None:
+    def available_models(self) -> list[dict[str, Any]]:
+        """Modèle local, puis modèle par API s'il est configuré (disponible si sa clé est présente)."""
+        s = self.settings
+        models = [{"id": s.llm_model, "label": f"Local · {s.llm_model.split('/', 1)[-1]}", "local": True, "available": True}]
+        if s.api_llm_model:
+            key = PROVIDER_KEYS.get(s.api_llm_model.split("/", 1)[0])
+            models.append(
+                {
+                    "id": s.api_llm_model,
+                    "label": f"API · {s.api_llm_model.split('/', 1)[-1]}",
+                    "local": False,
+                    "available": bool(key and os.environ.get(key)),
+                }
+            )
+        return models
+
+    def resolve_model(self, model: str | None) -> str:
+        if model is None:
+            return self.settings.llm_model
+        if model not in {m["id"] for m in self.available_models() if m["available"]}:
+            raise ValueError(f"Modèle indisponible : {model}")
+        return model
+
+    def _llm_client(self, model: str | None = None, *, json_mode: bool = False) -> LLM:
+        if self._llm is not None:  # modèle injecté (tests)
+            return self._llm
+        model = self.resolve_model(model)
+        if (model, json_mode) not in self._llms:
             from rfp_engine.synthesis.llm import litellm_chat
 
-            self._llm = litellm_chat(
-                self.settings.llm_model,
+            self._llms[(model, json_mode)] = litellm_chat(
+                model,
                 api_base=self.settings.ollama_base_url,
                 timeout_s=self.settings.llm_timeout_s,
+                json_mode=json_mode,
             )
-        return self._llm
+        return self._llms[(model, json_mode)]
 
     def _dir(self, dossier_id: str) -> Path:
         if not DOSSIER_ID.match(dossier_id):
@@ -167,6 +206,65 @@ class DossierService:
             hits += [h for h in overrides if h["id"] not in seen]
         return hits
 
-    def ask(self, dossier_id: str, question: str, top_k: int | None = None) -> Answer:
+    def ask(
+        self, dossier_id: str, question: str, top_k: int | None = None, model: str | None = None
+    ) -> Answer:
+        llm = self._llm_client(model)
         hits = self.retrieve_for_question(dossier_id, question, top_k)
-        return answer_question(question, hits, self._llm_client())
+        return answer_question(question, hits, llm)
+
+    # ------------------------------------------------------- analyse avant-vente
+
+    def start_analysis(self, dossier_id: str, model: str | None = None) -> dict[str, Any]:
+        """Lance l'analyse en arrière-plan (plusieurs minutes avec un LLM local)."""
+        self.get(dossier_id)
+        model_id = self.resolve_model(model) if self._llm is None else (model or "injecté")
+        with self._jobs_lock:
+            job = self._jobs.get(dossier_id)
+            if job and job["status"] == "running":
+                return dict(job)
+            job = {"status": "running", "step": "Démarrage", "progress": 0.0, "model": model_id, "error": None}
+            self._jobs[dossier_id] = job
+        threading.Thread(target=self._run_analysis, args=(dossier_id, model_id), daemon=True).start()
+        return dict(job)
+
+    def _run_analysis(self, dossier_id: str, model: str) -> None:
+        job = self._jobs[dossier_id]
+
+        def progress(label: str, value: float) -> None:
+            job.update(step=label, progress=round(value, 2))
+
+        try:
+            report = run_analysis(
+                dossier_id,
+                chunks=self._engine(dossier_id).documents,
+                manifest=self.get(dossier_id),
+                retrieve=lambda q: self.retrieve_for_question(dossier_id, q, self.settings.analysis_k),
+                llm_json=self._llm_client(model if self._llm is None else None, json_mode=True),
+                llm_text=self._llm_client(model if self._llm is None else None),
+                model=model,
+                progress=progress,
+            )
+            (self._dir(dossier_id) / "analysis.json").write_text(
+                json.dumps(report.to_dict(), ensure_ascii=False, indent=2, default=str), encoding="utf-8"
+            )
+            job.update(status="done", step="Terminé", progress=1.0)
+        except Exception as exc:  # noqa: BLE001 - l'erreur est rendue à l'interface
+            logger.exception(f"Analyse de '{dossier_id}' en échec")
+            job.update(status="error", error=str(exc))
+
+    def analysis(self, dossier_id: str) -> dict[str, Any]:
+        """État de l'analyse et, si elle existe, le dernier rapport."""
+        self.get(dossier_id)
+        path = self._dir(dossier_id) / "analysis.json"
+        report = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        job = dict(self._jobs.get(dossier_id) or {})
+        status = job.get("status") or ("done" if report else "absent")
+        return {
+            "status": status,
+            "step": job.get("step"),
+            "progress": job.get("progress", 1.0 if report else 0.0),
+            "model": job.get("model") or (report or {}).get("model"),
+            "error": job.get("error"),
+            "report": report,
+        }
