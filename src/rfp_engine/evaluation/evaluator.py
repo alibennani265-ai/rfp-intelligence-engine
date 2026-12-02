@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import Any
 
 from loguru import logger
-from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from rfp_engine.evaluation.metrics import (
     contains_evidence,
@@ -28,6 +27,7 @@ from rfp_engine.evaluation.metrics import (
 )
 from rfp_engine.ingestion.parser import RFPParser
 from rfp_engine.ingestion.study_ingestor import N7PastStudyIngestor
+from rfp_engine.retrieval.models import load_encoder, load_reranker
 from rfp_engine.retrieval.vector_store import HybridSearchEngine, SearchMode
 
 MODES: tuple[SearchMode, ...] = ("dense", "bm25", "hybrid", "hybrid_rerank")
@@ -104,8 +104,8 @@ def run(
 ) -> dict[str, Any]:
     dataset = json.loads(Path(dataset_path).read_text(encoding="utf-8"))
     logger.info("Chargement des modèles (une seule fois pour tous les corpus)...")
-    encoder = SentenceTransformer(EMBEDDING_MODEL)
-    reranker = CrossEncoder(reranker_model)
+    encoder = load_encoder(EMBEDDING_MODEL)
+    reranker = load_reranker(reranker_model)
 
     rows: list[dict[str, Any]] = []
     skipped_corpora: list[str] = []
