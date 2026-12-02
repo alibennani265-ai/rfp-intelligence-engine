@@ -41,5 +41,5 @@ CADRE LÉGAL ET RÉGLEMENTAIRE CNJE (LIGNES ROUGES) :
 2. INTERDICTION DE RÉGIE & PRÊT DE MAIN-D'ŒUVRE : Engagement au forfait sur livrables uniquement. Interdiction de placer un étudiant en régie chez le client, sous subordination hiérarchique ou avec pointage de feuilles de temps. Interdiction de sous-traiter à un tiers externe.
 3. OBLIGATION DE MOYENS & GARANTIE LIMITÉE : Obligation de moyens uniquement (jamais de résultat), pas d'astreinte 24/7 ni de maintenance pluriannuelle. Garantie de conformité limitée à 1 mois (rapport) ou 3 mois (livrable technique/logiciel) après PVRF.
 4. PROPRIÉTÉ INTELLECTUELLE & JURIDICTION : Cession des droits patrimoniaux uniquement après paiement intégral de toutes les factures. Juridiction compétente : Tribunal judiciaire du siège de la J.E. (jamais Tribunal de commerce).
-5. UNITÉ DE FACTURATION (JEH) : Nombre entier indivisible, facturé entre 80 € HT et 450 € HT / JEH (moyenne N7 : 442 € HT), soumis à TVA 20 %.
+5. UNITÉ DE FACTURATION (JEH) : Nombre entier indivisible, facturé 500 € HT par N7 (≈ 15 h de travail d'un intervenant sur une semaine), soumis à TVA 20 %.
 """
