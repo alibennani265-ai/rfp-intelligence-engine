@@ -3,8 +3,8 @@ from datetime import date
 
 from rfp_engine.analysis.facts import GROUPS, Fact, coerce, parse_json_object
 from rfp_engine.analysis.presales import run_analysis
-from rfp_engine.analysis.risks import RiskFinding
 from rfp_engine.analysis.pricing import Task, build_pricing
+from rfp_engine.analysis.risks import RiskFinding
 from rfp_engine.analysis.scoring import decide, plausible_budget
 
 

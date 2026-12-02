@@ -1,5 +1,5 @@
-from rfp_engine.synthesis.assistant import build_chat_messages, chat, retrieval_query
 from rfp_engine.synthesis.answering import to_sources
+from rfp_engine.synthesis.assistant import build_chat_messages, chat, retrieval_query
 
 HITS = [
     {"id": "d/rc#1", "text": "Date limite : 15 décembre 2026 à 14 h.", "section": "Article 3",
