@@ -1,6 +1,7 @@
 """Doublures déterministes des modèles : les tests du moteur tournent sans télécharger
 bge-m3 ni le reranker (CI rapide, résultats reproductibles)."""
 
+import re
 import zlib
 
 import numpy as np
@@ -38,3 +39,22 @@ class FakeReranker:
             q, p = set(tokenize_fr(query)), set(tokenize_fr(passage))
             scores.append(len(q & p) / (len(q) or 1))
         return np.array(scores)
+
+
+def citing_llm(needle: str, template: str):
+    """Faux LLM qui cite l'extrait contenant `needle`, comme le ferait un bon modèle :
+    le numéro d'un extrait dépend du classement, un test ne doit pas le deviner."""
+    calls: list = []
+
+    def llm(messages):
+        calls.append(messages)
+        blocks = re.findall(
+            r"\[(\d+)\] \(.*?\)\n(.*?)(?=\n\n\[\d+\] \(|\n\nQuestion :)",
+            messages[1]["content"],
+            re.S,
+        )
+        n = next((num for num, text in blocks if needle in text), "1")
+        return template.format(n=n)
+
+    llm.calls = calls
+    return llm

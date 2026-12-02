@@ -1,5 +1,4 @@
 import io
-import re
 import zipfile
 
 import pytest
@@ -8,7 +7,7 @@ from qdrant_client import QdrantClient
 from rfp_engine.config import Settings
 from rfp_engine.service import DossierNotFoundError, DossierService
 from tests.conftest import write_pdf
-from tests.fakes import FakeEncoder, FakeReranker
+from tests.fakes import FakeEncoder, FakeReranker, citing_llm
 
 RC = "ARTICLE 5 - CRITERES\nLot 2 : valeur technique 80 %, prix 20 %.\nDelai de validite des offres : 180 jours."
 QR = "Question 3 : ponderation du lot 2 ?\nReponse : valeur technique 60 %, prix 40 %."
@@ -18,20 +17,12 @@ FILLER = "\n".join(f"Annexe {i} : plan de la salle {i}, surface utile et acces."
 @pytest.fixture
 def service(tmp_path):
     settings = Settings(data_dir=tmp_path / "data", qdrant_path=":memory:", ocr_enabled=False)
-    replies = []
-
-    def llm(messages):
-        """Cite l'extrait qui contient réellement « 60 % », comme le ferait un bon modèle."""
-        replies.append(messages)
-        blocks = re.findall(r"\[(\d+)\] \(.*?\)\n(.*?)(?=\n\n\[\d+\] \(|\n\nQuestion :)",
-                            messages[1]["content"], re.S)
-        n = next(num for num, text in blocks if "60 %" in text)
-        return f"Pour le lot 2 : valeur technique 60 % et prix 40 % [{n}]."
+    llm = citing_llm("60 %", "Pour le lot 2 : valeur technique 60 % et prix 40 % [{n}].")
 
     svc = DossierService(
         settings, encoder=FakeEncoder(), reranker=FakeReranker(), llm=llm, client=QdrantClient(":memory:")
     )
-    svc.llm_calls = replies
+    svc.llm_calls = llm.calls
     return svc
 
 

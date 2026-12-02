@@ -6,7 +6,7 @@ from rfp_engine.api.main import app, get_service
 from rfp_engine.config import Settings
 from rfp_engine.service import DossierService
 from tests.conftest import write_pdf
-from tests.fakes import FakeEncoder, FakeReranker
+from tests.fakes import FakeEncoder, FakeReranker, citing_llm
 
 RC = "ARTICLE 5 - CRITERES\nValeur technique 60 %, prix 40 %.\nDate limite : 15 decembre 2026 a 14 h."
 FILLER = "\n".join(f"Annexe {i} : plan de la salle {i}, surface utile et acces." for i in range(40))
@@ -18,7 +18,7 @@ def client(tmp_path):
         Settings(data_dir=tmp_path, qdrant_path=":memory:", ocr_enabled=False, max_upload_mb=1),
         encoder=FakeEncoder(),
         reranker=FakeReranker(),
-        llm=lambda messages: "Valeur technique 60 % et prix 40 % [1].",
+        llm=citing_llm("60 %", "Valeur technique 60 % et prix 40 % [{n}]."),
         client=QdrantClient(":memory:"),
     )
     app.dependency_overrides[get_service] = lambda: service
