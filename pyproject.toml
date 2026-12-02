@@ -1,6 +1,6 @@
 [project]
 name = "rfp-intelligence-engine"
-version = "0.1.0"
+version = "0.2.0"
 description = "Moteur d'analyse d'appels d'offres, recherche hybride & synthèse LLM"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -21,8 +21,21 @@ dependencies = [
     "rank-bm25>=0.2.2",
     "sentence-transformers>=6.2.0",
     "streamlit>=1.67.0",
+    "torch>=2.4",
     "uvicorn>=0.54.0",
 ]
+
+# torch CPU sous Linux (CI, Docker) : évite plusieurs Go de bibliothèques CUDA inutiles.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]

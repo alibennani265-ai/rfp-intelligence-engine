@@ -1,0 +1,37 @@
+# docker compose up --build -d     puis : make ollama-pull (une seule fois)
+# Sur Mac, Ollama dans Docker n'a pas accès au GPU : lancer plutôt Ollama en natif et
+# remplacer OLLAMA_BASE_URL par http://host.docker.internal:11434.
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+
+  api:
+    build: .
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      LLM_MODEL: ${LLM_MODEL:-ollama/llama3.1:8b}
+    volumes:
+      - ./data:/app/data
+      - models:/models
+    ports:
+      - "8000:8000"
+    depends_on:
+      - ollama
+
+  ui:
+    build: .
+    command: ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+
+volumes:
+  ollama:
+  models:
