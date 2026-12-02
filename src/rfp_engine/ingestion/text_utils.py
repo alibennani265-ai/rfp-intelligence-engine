@@ -8,10 +8,16 @@ from collections import Counter
 _TOC_LINE = re.compile(r"(\.{4,}|…{2,})\s*\d*\s*$")
 
 _STOPWORDS = frozenset(
-    """a au aux avec ce ces cette dans de des du elle elles en est et il ils je la le les leur leurs
-    lui ma mais me mes moi mon ne nos notre nous on ou par pas pour qu que qui sa se ses si son sont
-    sur ta te tes toi ton tu un une vos votre vous y ont etre avoir ete sans sous entre vers chez
-    comme plus ainsi dont ci cela ceci aussi tout tous toute toutes""".split()
+    {
+        "a", "au", "aux", "avec", "ce", "ces", "cette", "dans", "de", "des", "du", "elle",
+        "elles", "en", "est", "et", "il", "ils", "je", "la", "le", "les", "leur", "leurs",
+        "lui", "ma", "mais", "me", "mes", "moi", "mon", "ne", "nos", "notre", "nous", "on",
+        "ou", "par", "pas", "pour", "qu", "que", "qui", "sa", "se", "ses", "si", "son", "sont",
+        "sur", "ta", "te", "tes", "toi", "ton", "tu", "un", "une", "vos", "votre", "vous", "y",
+        "ont", "etre", "avoir", "ete", "sans", "sous", "entre", "vers", "chez", "comme",
+        "plus", "ainsi", "dont", "ci", "cela", "ceci", "aussi", "tout", "tous", "toute",
+        "toutes",
+    }
 )
 _TOKEN = re.compile(r"[a-z0-9]+")
 

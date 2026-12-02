@@ -161,8 +161,10 @@ def to_markdown(report: dict[str, Any], tag: str) -> str:
     lines = [f"# Évaluation du retrieval — `{tag}`", ""]
     cfg = report["config"]
     lines += [
-        f"Modèles : `{cfg['embedding_model']}` + `{cfg['reranker_model']}` · "
-        f"top-{cfg['retrieve_k']} · corpus : {cfg['corpus_sizes']}",
+        (
+            f"Modèles : `{cfg['embedding_model']}` + `{cfg['reranker_model']}` · "
+            f"top-{cfg['retrieve_k']} · corpus : {cfg['corpus_sizes']}"
+        ),
         "",
         "| Mode | Hit@1 | Hit@3 | Hit@5 | Recall@5 (preuves) | MRR@10 | nDCG@10 | Latence moy. | N |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -178,8 +180,10 @@ def to_markdown(report: dict[str, Any], tag: str) -> str:
     if report["unanswerable_question_ids"]:
         lines += [
             "",
-            "Questions exclues (preuve absente des blocs, à corriger dans le jeu de test ou le parsing) : "
-            f"{report['unanswerable_question_ids']}",
+            (
+                "Questions exclues (preuve absente des blocs, à corriger dans le jeu de test "
+                f"ou le parsing) : {report['unanswerable_question_ids']}"
+            ),
         ]
     best = "hybrid_rerank" if "hybrid_rerank" in report["by_mode"] else next(iter(report["by_mode"]))
     misses = [r for r in report["rows"] if r["mode"] == best and r["hit@5"] == 0.0]

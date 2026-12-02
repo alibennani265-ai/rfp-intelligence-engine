@@ -13,7 +13,7 @@ import hashlib
 import os
 import uuid
 from collections.abc import Sequence
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal
 
 from loguru import logger
 from qdrant_client import QdrantClient
@@ -37,7 +37,7 @@ def _doc_id(doc: dict[str, Any]) -> str:
 
 
 class HybridSearchEngine:
-    _shared_clients: dict[str, QdrantClient] = {}  # un client par chemin (verrou exclusif)
+    _shared_clients: ClassVar[dict[str, QdrantClient]] = {}  # un client par chemin (verrou exclusif)
 
     def __init__(
         self,

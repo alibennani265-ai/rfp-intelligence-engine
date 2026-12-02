@@ -90,8 +90,8 @@ def load_pdf(path: Path, *, ocr: bool = True, ocr_lang: str = "fra") -> LoadedDo
             if len(text.strip()) < MIN_PAGE_CHARS:
                 try:  # certains PDF ne livrent leur texte qu'en mode « layout »
                     text = page.extract_text(extraction_mode="layout") or text
-                except Exception:  # noqa: BLE001
-                    pass
+                except Exception as exc:  # noqa: BLE001
+                    logger.debug(f"{path.name} : extraction « layout » impossible ({exc})")
             raw_pages.append(text)
     except Exception as exc:  # noqa: BLE001 - PDF corrompu ou chiffré
         doc.warnings.append(f"PDF illisible : {exc}")

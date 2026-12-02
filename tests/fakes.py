@@ -51,7 +51,7 @@ def citing_llm(needle: str, template: str):
         blocks = re.findall(
             r"\[(\d+)\] \(.*?\)\n(.*?)(?=\n\n\[\d+\] \(|\n\nQuestion :)",
             messages[1]["content"],
-            re.S,
+            re.DOTALL,
         )
         n = next((num for num, text in blocks if needle in text), "1")
         return template.format(n=n)
