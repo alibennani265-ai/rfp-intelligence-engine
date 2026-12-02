@@ -40,7 +40,7 @@ def api() -> ApiClient:
     return ApiClient(os.getenv("API_URL", "http://127.0.0.1:8000"))
 
 
-def euros(value: float | int) -> str:
+def euros(value: float) -> str:
     return f"{value:,.0f} €".replace(",", " ")
 
 

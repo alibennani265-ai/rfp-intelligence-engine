@@ -8,7 +8,7 @@ from rfp_engine.analysis.facts import INTERNAL_KEYS
 from rfp_engine.domain.n7 import JEH_PRICE_HT
 
 
-def _euros(value: float | int) -> str:
+def _euros(value: float) -> str:
     return f"{value:,.0f} €".replace(",", " ")
 
 
@@ -23,8 +23,10 @@ def to_markdown(manifest: dict[str, Any], report: dict[str, Any]) -> str:
     lines = [
         f"# Dossier d'avant-vente : {manifest.get('name', report['dossier_id'])}",
         "",
-        f"Analyse du {report['generated_at'][:10]} · modèle `{report['model']}` · "
-        f"{manifest.get('n_documents', '?')} pièces lues",
+        (
+            f"Analyse du {report['generated_at'][:10]} · modèle `{report['model']}` · "
+            f"{manifest.get('n_documents', '?')} pièces lues"
+        ),
         "",
         f"## Décision : {decision['verdict']} ({decision['overall']}/100)",
         "",
