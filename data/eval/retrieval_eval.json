@@ -305,9 +305,9 @@
       "id": "k04",
       "corpus": "kb_cnje_n7",
       "type": "legal",
-      "query": "Quelle est la fourchette légale du prix d'un JEH ?",
+      "query": "Quel est le prix d'un JEH chez N7 Consulting ?",
       "evidence": [
-        "entre 80 € HT et 490 € HT"
+        "facture le JEH 500 € HT"
       ]
     },
     {

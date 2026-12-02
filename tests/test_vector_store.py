@@ -94,3 +94,21 @@ def test_drop_collection():
     engine.drop_collection()
     assert engine.count() == 0 and not engine.client.collection_exists("test")
     assert engine.search("prix") == []
+
+
+def test_concurrent_engines_share_one_local_client(tmp_path):
+    import threading
+
+    path = str(tmp_path / "qdrant")
+    clients = []
+
+    def open_engine():
+        engine = HybridSearchEngine(collection_name="c", db_path=path, encoder=FakeEncoder(), use_reranker=False)
+        clients.append(engine.client)
+
+    threads = [threading.Thread(target=open_engine) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(clients) == 4 and len({id(c) for c in clients}) == 1

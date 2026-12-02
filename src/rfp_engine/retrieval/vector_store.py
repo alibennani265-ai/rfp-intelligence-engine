@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import threading
 import uuid
 from collections.abc import Sequence
 from typing import Any, ClassVar, Literal
@@ -38,6 +39,10 @@ def _doc_id(doc: dict[str, Any]) -> str:
 
 class HybridSearchEngine:
     _shared_clients: ClassVar[dict[str, QdrantClient]] = {}  # un client par chemin (verrou exclusif)
+    _clients_lock: ClassVar[threading.Lock] = threading.Lock()
+    # Qdrant local n'est pas sûr entre fils pour les écritures (meta.json réécrit à chaque
+    # création de collection) : créations, suppressions et insertions sont sérialisées.
+    _write_lock: ClassVar[threading.RLock] = threading.RLock()
 
     def __init__(
         self,
@@ -74,10 +79,11 @@ class HybridSearchEngine:
     def _client_for(cls, db_path: str) -> QdrantClient:
         if db_path == ":memory:":
             return QdrantClient(":memory:")
-        if db_path not in cls._shared_clients:
-            os.makedirs(db_path, exist_ok=True)
-            cls._shared_clients[db_path] = QdrantClient(path=db_path)
-        return cls._shared_clients[db_path]
+        with cls._clients_lock:  # Qdrant local refuse un second client sur le même dossier
+            if db_path not in cls._shared_clients:
+                os.makedirs(db_path, exist_ok=True)
+                cls._shared_clients[db_path] = QdrantClient(path=db_path)
+            return cls._shared_clients[db_path]
 
     @property
     def documents(self) -> list[dict[str, Any]]:
@@ -87,7 +93,9 @@ class HybridSearchEngine:
         return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{self.collection_name}/{doc_id}"))
 
     def _ensure_collection_exists(self) -> None:
-        if not self.client.collection_exists(self.collection_name):
+        with self._write_lock:
+            if self.client.collection_exists(self.collection_name):
+                return
             self.client.create_collection(
                 collection_name=self.collection_name,
                 vectors_config=qm.VectorParams(size=self.vector_size, distance=qm.Distance.COSINE),
@@ -98,8 +106,9 @@ class HybridSearchEngine:
         self._ensure_collection_exists()
 
     def drop_collection(self) -> None:
-        if self.client.collection_exists(self.collection_name):
-            self.client.delete_collection(collection_name=self.collection_name)
+        with self._write_lock:
+            if self.client.collection_exists(self.collection_name):
+                self.client.delete_collection(collection_name=self.collection_name)
         self._docs, self._order, self.bm25 = {}, [], None
 
     def _hydrate_from_qdrant(self) -> None:
@@ -174,8 +183,9 @@ class HybridSearchEngine:
             )
             for doc, vector in zip(normalized, vectors, strict=True)
         ]
-        for start in range(0, len(points), 256):
-            self.client.upsert(collection_name=self.collection_name, points=points[start : start + 256])
+        with self._write_lock:
+            for start in range(0, len(points), 256):
+                self.client.upsert(collection_name=self.collection_name, points=points[start : start + 256])
         for doc in normalized:
             self._remember(doc)
         self._rebuild_bm25()

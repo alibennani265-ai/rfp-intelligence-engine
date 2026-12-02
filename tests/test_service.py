@@ -1,4 +1,5 @@
 import io
+import time
 import zipfile
 
 import pytest
@@ -82,3 +83,47 @@ def test_failed_ingestion_leaves_nothing_behind(service):
     with pytest.raises(zipfile.BadZipFile):
         service.ingest("Cassé", [("dce.zip", b"pas un zip")])
     assert service.list() == [] and not (service.root / "casse").exists()
+
+
+def test_background_analysis_produces_a_saved_report(service, files):
+    dossier_id = service.ingest("MMI", files)["dossier_id"]
+    assert service.analysis(dossier_id)["status"] == "absent"
+    job = service.start_analysis(dossier_id)
+    assert job["status"] == "running"
+    for _ in range(100):
+        state = service.analysis(dossier_id)
+        if state["status"] != "running":
+            break
+        time.sleep(0.05)
+    assert state["status"] == "done", state["error"]
+    report = state["report"]
+    assert report["dossier_id"] == dossier_id and report["decision"]["verdict"]
+    assert (service.root / dossier_id / "analysis.json").exists()
+    summary = next(d for d in service.list() if d["dossier_id"] == dossier_id)
+    assert summary["verdict"] == report["decision"]["verdict"] and "days_left" in summary
+
+
+def test_api_model_is_listed_but_unavailable_without_key(tmp_path, monkeypatch):
+    monkeypatch.delenv("MISTRAL_API_KEY", raising=False)
+    settings = Settings(data_dir=tmp_path, qdrant_path=":memory:", api_llm_model="mistral/mistral-large-latest")
+    svc = DossierService(settings, encoder=FakeEncoder(), reranker=FakeReranker(), client=QdrantClient(":memory:"))
+    models = svc.available_models()
+    assert [m["available"] for m in models] == [True, False]
+    with pytest.raises(ValueError):
+        svc.resolve_model("mistral/mistral-large-latest")
+    monkeypatch.setenv("MISTRAL_API_KEY", "factice")
+    assert svc.resolve_model("mistral/mistral-large-latest") == "mistral/mistral-large-latest"
+
+
+def test_chat_uses_the_dossier_and_the_n7_knowledge_base(service, files):
+    kb = service.settings.data_dir / "past_studies"
+    kb.mkdir(parents=True)
+    (kb / "CATALOGUE.md").write_text(
+        "# Filières\n\nLa filière MF2E couvre l'hydraulique, la thermique et la simulation des écoulements.\n",
+        encoding="utf-8",
+    )
+    dossier_id = service.ingest("MMI", files)["dossier_id"]
+    answer = service.chat("Quelle pondération pour le lot 2 ?", [], dossier_id=dossier_id)
+    labels = {s.type_label for s in answer.sources}
+    assert "Base de connaissances N7" in labels and answer.grounded
+    assert service.chat("Bonjour", []).sources  # sans dossier : base N7 seule

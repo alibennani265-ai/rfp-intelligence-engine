@@ -15,12 +15,14 @@ class Settings(BaseSettings):
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
     use_reranker: bool = True
     llm_model: str = "ollama/llama3.1:8b"
+    api_llm_model: str | None = None  # ex. mistral/mistral-large-latest (clé dans .env)
     ollama_base_url: str = "http://localhost:11434"
     llm_timeout_s: int = 180
     ocr_enabled: bool = True
     max_upload_mb: int = 200
     retrieve_k: int = 8
     override_k: int = 2  # extraits Q&R / avenants ajoutés à chaque question
+    analysis_k: int = 3  # extraits par requête lors de l'analyse d'avant-vente
     log_level: str = "INFO"
 
     @property

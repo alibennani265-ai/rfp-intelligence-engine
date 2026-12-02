@@ -67,6 +67,7 @@ class Answer:
     invalid_citations: list[int] = field(default_factory=list)
     unverified_figures: list[str] = field(default_factory=list)
     abstained: bool = False
+    general: bool = False  # réponse de culture générale, volontairement sans citation
 
     @property
     def grounded(self) -> bool:
@@ -119,7 +120,14 @@ def build_messages(question: str, sources: Sequence[Source]) -> list[dict[str, s
 
 
 _CITATION = re.compile(r"\[(\d+(?:\s*[,;]\s*\d+)*)\]")
-_FIGURE = re.compile(r"\d+(?:[  .,]\d+)*")
+# Certains modèles (GPT-OSS) citent « 【1】 » ou « 【1†source】 » : ramené à « [1] ».
+_ALT_CITATION = re.compile(r"[【〔［]\s*(\d+(?:\s*[,;]\s*\d+)*)[^】〕］]*[】〕］]")
+
+
+def normalize_citations(text: str) -> str:
+    return _ALT_CITATION.sub(r"[\1]", text)
+# « 50 000 » est un nombre, « 2026 14 » (année puis heure) en est deux.
+_FIGURE = re.compile(r"\d{1,3}(?:[  .]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?")
 
 
 def parse_citations(text: str, n_sources: int) -> tuple[list[int], list[int]]:
@@ -158,7 +166,7 @@ def answer_question(question: str, hits: Sequence[dict[str, Any]], llm: LLM) -> 
             sources=[],
             abstained=True,
         )
-    text = llm(build_messages(question, sources)).strip()
+    text = normalize_citations(llm(build_messages(question, sources)).strip())
     cited, invalid = parse_citations(text, len(sources))
     abstained = _is_abstention(text)
     cited_sources = [s for s in sources if s.n in cited]

@@ -2,6 +2,7 @@ from rfp_engine.synthesis.answering import (
     ABSTAIN_MARKER,
     answer_question,
     build_messages,
+    normalize_citations,
     parse_citations,
     to_sources,
     unverified_figures,
@@ -71,3 +72,16 @@ def test_no_hit_abstains_without_calling_the_model():
 
 def test_citation_lists():
     assert parse_citations("Oui [1, 3] et [2;4] mais [9]", 4) == ([1, 2, 3, 4], [9])
+
+
+def test_year_and_hour_are_two_figures_but_thousands_are_one():
+    sources = to_sources([{**HITS[0], "text": "Remise le mardi 15 décembre 2026 à 14 h ; avance de 50 000 €."}])
+    assert unverified_figures("Remise le 15 décembre 2026 14 heures [1].", sources) == []
+    assert unverified_figures("Avance de 50 000 € [1].", sources) == []
+    assert unverified_figures("Avance de 60 000 € [1].", sources) == ["60 000"]
+
+
+def test_alternative_citation_brackets_are_understood():
+    assert normalize_citations("Soixante jours【1】 et【2†source】.") == "Soixante jours[1] et[2]."
+    answer = answer_question("Validité ?", HITS, fake_llm("Le prix compte pour 40 %【2】."))
+    assert answer.cited == [2] and answer.grounded

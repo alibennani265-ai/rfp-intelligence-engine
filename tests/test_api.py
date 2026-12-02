@@ -66,3 +66,12 @@ def test_upload_limits_and_errors(client):
     assert broken.status_code == 400
     assert client.post("/dossiers/inconnu/ask", json={"question": "Date limite ?"}).status_code == 404
     assert client.post("/dossiers/x/search", json={"query": "a"}).status_code == 422
+
+
+def test_models_and_analysis_routes(client, rc_pdf):
+    assert client.get("/models").json()[0]["local"] is True
+    dossier_id = client.post(
+        "/dossiers", files=[("files", ("RC_Dampierre.pdf", rc_pdf, "application/pdf"))]
+    ).json()["dossier_id"]
+    assert client.post(f"/dossiers/{dossier_id}/analysis", json={}).status_code == 202
+    assert client.get(f"/dossiers/{dossier_id}/analysis").json()["status"] in {"running", "done"}
