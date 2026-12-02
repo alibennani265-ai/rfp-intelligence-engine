@@ -72,6 +72,8 @@ def test_full_analysis_on_a_small_dossier():
     assert report.filieres[0].code == "MF2E"
 
     assert report.decision.days_left == 13
+    profitability = next(a for a in report.decision.axes if a.name == "Rentabilité")
+    assert not any("Budget" in f.label for f in profitability.factors)  # chiffre non vérifié ignoré
     assert report.decision.verdict in {"GO", "GO sous conditions"}
     texts = " ".join(r.text for r in report.recommendations)
     assert "CV nominatifs" in texts and "délai est noté" in texts and "Variantes interdites" in texts

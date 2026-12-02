@@ -21,7 +21,9 @@ from rfp_engine.synthesis.answering import LLM, Source, to_sources, unverified_f
 
 Kind = Literal["text", "list", "number", "date"]
 Retriever = Callable[[str], list[dict[str, Any]]]
-MAX_SOURCES = 10
+# Versions chiffrées de champs déjà affichés en clair : utiles au calcul, pas à la lecture.
+INTERNAL_KEYS = frozenset({"date_limite_iso", "poids_prix", "delai_semaines", "budget_ht"})
+MAX_SOURCES = 8  # au-delà, le prompt d'un modèle local devient lent sans gain net
 
 
 @dataclass(frozen=True)

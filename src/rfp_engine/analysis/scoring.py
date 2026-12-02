@@ -67,7 +67,11 @@ class Decision:
 
 
 def _number(fact: Fact | None) -> float | None:
-    return fact.value if fact and isinstance(fact.value, float) else None
+    """Valeur chiffrée d'un champ, ignorée si le chiffre est introuvable dans ses sources :
+    un chiffre non vérifié ne doit jamais peser dans la décision."""
+    if fact is None or fact.unverified or not isinstance(fact.value, float):
+        return None
+    return fact.value
 
 
 def _clamp(value: int) -> int:

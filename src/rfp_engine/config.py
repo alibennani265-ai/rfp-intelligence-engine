@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     max_upload_mb: int = 200
     retrieve_k: int = 8
     override_k: int = 2  # extraits Q&R / avenants ajoutés à chaque question
-    analysis_k: int = 4  # extraits par requête lors de l'analyse d'avant-vente
+    analysis_k: int = 3  # extraits par requête lors de l'analyse d'avant-vente
     log_level: str = "INFO"
 
     @property
