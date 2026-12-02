@@ -45,7 +45,7 @@ def with_retries(call: Callable[[], str], delays: tuple[float, ...] = RETRY_DELA
     for attempt in range(len(delays) + 1):
         try:
             return call()
-        except Exception as exc:  # noqa: BLE001 - classées par nom pour ne pas dépendre de LiteLLM
+        except Exception as exc:  # classées par nom : pas de dépendance aux classes de LiteLLM
             name = type(exc).__name__
             if name not in TRANSIENT_ERRORS or attempt == len(delays):
                 raise LLMError(f"{name} : {str(exc)[:300]}") from exc
