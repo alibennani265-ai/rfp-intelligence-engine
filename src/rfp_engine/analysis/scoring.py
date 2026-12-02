@@ -19,6 +19,7 @@ from rfp_engine.domain import n7
 
 Verdict = Literal["GO", "GO sous conditions", "NO-GO"]
 SEVERITY_PENALTY = {"bloquant": 50, "majeur": 15, "mineur": 5}
+MIN_PLAUSIBLE_BUDGET = 1000  # € HT
 
 
 @dataclass(frozen=True)
@@ -82,6 +83,8 @@ def build_pricing(packages: Sequence[WorkPackage], facts: dict[str, Fact]) -> Pr
     total = sum(p.jeh for p in packages)
     weeks = _number(facts.get("delai_semaines"))
     budget = _number(facts.get("budget_ht"))
+    if budget is not None and budget < MIN_PLAUSIBLE_BUDGET:
+        budget = None  # « 1 » lu dans un bordereau vide n'est pas un budget
     consultants = n7.consultants_needed(total, weeks) if total else None
     team: dict[str, int] = {}
     for p in packages:

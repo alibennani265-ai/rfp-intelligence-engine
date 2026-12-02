@@ -107,3 +107,15 @@ def test_json_and_value_parsing():
     assert coerce("15/12/2026", "date") is None
     assert coerce("null", "text") is None
     assert coerce("DC1", "list") == ["DC1"]
+
+
+def test_implausible_budget_is_ignored():
+    budget = Fact("budget_ht", "Budget", "financier", 1.0)
+    assert build_pricing([WorkPackage("Étude", "MF2E", 10)], {"budget_ht": budget}).budget_ht is None
+
+
+def test_capacity_hint_bounds_the_estimate():
+    from rfp_engine.analysis.presales import capacity_hint
+
+    assert "entre 16 et 24 JEH" in capacity_hint(8.0)
+    assert "5 à 30 JEH" in capacity_hint(None)

@@ -43,13 +43,25 @@ WORK_QUERIES = (
     "livrables attendus phases de l'étude",
 )
 WORK_PROMPT = f"""Tu prépares le chiffrage d'une étude pour N7 Consulting, Junior-Entreprise de l'ENSEEIHT.
-Découpe la mission décrite dans les extraits en 3 à 8 lots de travail. Pour chaque lot, donne la
-filière d'ingénieurs la plus adaptée (SN : numérique, logiciel, data ; 3EA : électronique,
-automatique, énergie électrique ; MF2E : fluides, hydraulique, thermique, environnement) et une
-charge en JEH (1 JEH ≈ {n7.HOURS_PER_JEH} h de travail d'un étudiant). Sois réaliste : une étude
-de Junior-Entreprise compte en général entre 5 et 40 JEH.
-Réponds uniquement par un objet JSON :
+Découpe la mission décrite dans les extraits en 3 à 6 lots de travail techniques. La rédaction des
+rapports, les présentations et les réunions font partie des lots techniques : ce ne sont pas des
+lots à part. Pour chaque lot, donne la filière de la compétence principale (SN : numérique,
+logiciel, data ; 3EA : électronique, automatique, énergie électrique ; MF2E : fluides,
+hydraulique, thermique, environnement, SIG) et une charge en JEH entière (1 JEH ≈
+{n7.HOURS_PER_JEH} h de travail d'un étudiant, soit environ une semaine à temps partiel).
+Réponds uniquement par un objet JSON, intitulés courts :
 {{"lots": [{{"intitule": "...", "filiere": "SN|3EA|MF2E", "jeh": 3, "sources": [1]}}]}}"""
+
+
+def capacity_hint(weeks: float | None) -> str:
+    """Borne donnée au modèle : ce qu'une équipe de JE peut fournir dans le délai."""
+    if not weeks:
+        return "Délai non précisé : une étude de Junior-Entreprise compte en général 5 à 30 JEH."
+    low, high = int(weeks * 2), int(weeks * 3)
+    return (
+        f"Délai d'exécution : {weeks:g} semaines. Une équipe de 2 à 3 étudiants fournit environ "
+        f"1 JEH par semaine chacun : vise un total entre {low} et {high} JEH."
+    )
 
 
 @dataclass
@@ -92,7 +104,7 @@ class PresalesReport:
 # ------------------------------------------------------------------ chiffrage
 
 
-def estimate_work(retrieve: Retriever, llm: LLM) -> list[WorkPackage]:
+def estimate_work(retrieve: Retriever, llm: LLM, weeks: float | None = None) -> list[WorkPackage]:
     hits = gather_sources(retrieve, WORK_QUERIES)
     if not hits:
         return []
@@ -100,7 +112,7 @@ def estimate_work(retrieve: Retriever, llm: LLM) -> list[WorkPackage]:
     blocks = "\n\n".join(f"[{s.n}] ({s.location})\n{s.text}" for s in sources)
     messages = [
         {"role": "system", "content": WORK_PROMPT},
-        {"role": "user", "content": f"Extraits du dossier :\n\n{blocks}"},
+        {"role": "user", "content": f"Extraits du dossier :\n\n{blocks}\n\n{capacity_hint(weeks)}"},
     ]
     try:
         data = parse_json_object(llm(messages))
@@ -249,7 +261,8 @@ def summarize(report: PresalesReport, llm: LLM) -> str:
         {"role": "system", "content": SUMMARY_PROMPT},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]
-    return llm(messages).strip()
+    lines = [ln for ln in llm(messages).strip().splitlines() if not ln.lstrip().startswith("#")]
+    return "\n".join(lines).strip()
 
 
 def run_analysis(
@@ -280,7 +293,9 @@ def run_analysis(
     filieres = n7.match_filieres(corpus or " ".join(c["text"] for c in chunks))
 
     step("Chiffrage et équipe", (len(GROUPS) + 1) / total_steps)
-    pricing = build_pricing(estimate_work(retrieve, llm_json), by_key)
+    weeks = by_key["delai_semaines"].value if by_key.get("delai_semaines") else None
+    weeks = weeks if isinstance(weeks, float) and not by_key["delai_semaines"].unverified else None
+    pricing = build_pricing(estimate_work(retrieve, llm_json, weeks), by_key)
     decision = decide(by_key, risks, filieres, pricing, today)
 
     report = PresalesReport(

@@ -160,6 +160,7 @@ Réponds uniquement par un objet JSON. Pour chaque champ demandé, donne
 {"valeur": ..., "sources": [numéros des extraits utilisés]}.
 - valeur = null si l'information n'est pas dans les extraits. N'invente rien.
 - Recopie chiffres, montants, dates et pourcentages exactement comme dans les extraits.
+- Sois bref : une valeur fait au plus 25 mots, une liste au plus 8 éléments courts.
 - Si des extraits se contredisent, la pièce de plus haute priorité l'emporte (questions/réponses et
   modifications du DCE, puis règlement de la consultation, puis cahiers des clauses) ; à priorité
   égale, la plus récente."""

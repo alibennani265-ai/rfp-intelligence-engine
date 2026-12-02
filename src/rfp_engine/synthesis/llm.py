@@ -19,7 +19,7 @@ def litellm_chat(
 
     La longueur de la réponse est toujours bornée : en mode JSON, un modèle local peut
     sinon produire des blancs jusqu'à remplir la fenêtre (plus de dix minutes par appel)."""
-    limit = max_tokens or (900 if json_mode else 700)
+    limit = max_tokens or (700 if json_mode else 500)
 
     def call(messages: list[dict[str, str]]) -> str:
         from litellm import completion
