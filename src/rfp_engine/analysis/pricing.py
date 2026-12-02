@@ -78,8 +78,12 @@ def is_support_task(title: str) -> bool:
 
 
 def assign_filiere(title: str, default: str) -> str:
-    matches = n7.match_filieres(title)
-    return matches[0].code if matches else default
+    """Filière dont le vocabulaire domine la tâche ; à égalité, celle du dossier l'emporte."""
+    scores = {m.code: m.score for m in n7.match_filieres(title)}
+    if not scores:
+        return default
+    best = max(scores, key=lambda code: (scores[code], code == default))
+    return default if scores.get(default, 0) >= scores[best] else best
 
 
 def parse_complexity(value: Any) -> Complexity:

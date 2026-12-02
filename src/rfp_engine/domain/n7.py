@@ -40,7 +40,7 @@ FILIERES: dict[str, Filiere] = {
         nom="Sciences du Numérique",
         profil="Développement logiciel et web, data, IA, cloud, cybersécurité, réseaux",
         keywords=(
-            "logiciel", "application", "web", "site", "api", "base de donnees", "donnees",
+            "logiciel", "application", "web", "site web", "site internet", "api", "base de donnees", "donnees",
             "data", "intelligence artificielle", "ia", "machine learning", "algorithme",
             "cloud", "cybersecurite", "reseau", "numerique", "developpement", "interface",
             "mobile", "jeu", "tableau de bord", "informatique", "serveur", "code",
@@ -53,7 +53,7 @@ FILIERES: dict[str, Filiere] = {
         keywords=(
             "electronique", "embarque", "automatique", "capteur", "signal", "puissance",
             "fpga", "robot", "drone", "iot", "commande", "electrique", "instrumentation",
-            "microcontroleur", "carte", "batterie", "moteur", "automate",
+            "microcontroleur", "carte electronique", "batterie", "moteur", "automate",
         ),
     ),
     "MF2E": Filiere(

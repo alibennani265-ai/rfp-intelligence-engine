@@ -107,7 +107,11 @@ GROUPS: tuple[FactGroup, ...] = (
     FactGroup(
         "criteres",
         "Critères de jugement",
-        ("critères de jugement des offres et pondération", "valeur technique prix sous-critères notation"),
+        (
+            "critères de jugement des offres et pondération",
+            "valeur technique prix sous-critères notation",
+            "variantes options négociation",
+        ),
         (
             FieldSpec(
                 "criteres",

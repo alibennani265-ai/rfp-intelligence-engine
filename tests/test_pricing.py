@@ -20,6 +20,10 @@ def test_filiere_comes_from_the_task_vocabulary():
     assert assign_filiere("Simulation des écoulements et des crues", "SN") == "MF2E"
     assert assign_filiere("Développement de l'application web", "MF2E") == "SN"
     assert assign_filiere("Cartographie des parcelles", "MF2E") == "MF2E"  # défaut : filière du dossier
+    # mots ambigus : une carte QGIS n'est pas une carte électronique, un site pas un site web
+    assert assign_filiere("Production des cartes et graphiques des résultats sous QGIS", "MF2E") == "MF2E"
+    assert assign_filiere("Analyse des zones de ruissellement et des sites à aménager", "MF2E") == "MF2E"
+    assert assign_filiere("Conception de la carte électronique du capteur", "MF2E") == "3EA"
 
 
 def test_complexity_parsing_is_tolerant():
