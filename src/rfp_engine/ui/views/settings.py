@@ -21,7 +21,7 @@ def render() -> None:
             st.markdown(f"{icon} **{model['label']}** · {kind}")
         st.caption(
             "Pour un modèle bien plus fort et rapide, gratuit : créez une clé sur console.groq.com, puis "
-            "ajoutez dans le fichier .env `API_LLM_MODEL=groq/llama-3.3-70b-versatile` et "
+            "ajoutez dans le fichier .env `API_LLM_MODEL=groq/openai/gpt-oss-120b` et "
             "`GROQ_API_KEY=…`, et relancez l'API."
         )
     with right, st.container(border=True):
