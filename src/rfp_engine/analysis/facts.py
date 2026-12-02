@@ -24,6 +24,8 @@ Retriever = Callable[[str], list[dict[str, Any]]]
 # Versions chiffrées de champs déjà affichés en clair : utiles au calcul, pas à la lecture.
 INTERNAL_KEYS = frozenset({"date_limite_iso", "poids_prix", "delai_semaines", "budget_ht"})
 MAX_SOURCES = 8  # au-delà, le prompt d'un modèle local devient lent sans gain net
+# ~3 000 tokens d'extraits : tient dans le quota par minute des offres gratuites (Groq : 8 000).
+MAX_PROMPT_CHARS = 10_000
 
 
 @dataclass(frozen=True)
@@ -167,15 +169,23 @@ Réponds uniquement par un objet JSON. Pour chaque champ demandé, donne
 
 
 def gather_sources(retrieve: Retriever, queries: Sequence[str]) -> list[dict[str, Any]]:
-    """Extraits des différentes requêtes d'un thème, sans doublon, plafonnés."""
+    """Extraits des requêtes d'un thème, sans doublon, en alternant les requêtes pour que
+    chacune soit représentée, plafonnés en nombre et en taille totale."""
+    rankings = [retrieve(query) for query in queries]
     hits: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for query in queries:
-        for hit in retrieve(query):
-            if hit["id"] not in seen:
-                seen.add(hit["id"])
-                hits.append(hit)
-    return hits[:MAX_SOURCES]
+    budget = MAX_PROMPT_CHARS
+    for rank in range(max((len(r) for r in rankings), default=0)):
+        for ranking in rankings:
+            if rank >= len(ranking) or ranking[rank]["id"] in seen or len(hits) >= MAX_SOURCES:
+                continue
+            hit = ranking[rank]
+            if len(hit["text"]) > budget:
+                continue
+            seen.add(hit["id"])
+            hits.append(hit)
+            budget -= len(hit["text"])
+    return hits
 
 
 def _kind_hint(kind: Kind) -> str:
@@ -257,7 +267,10 @@ def parse_group(group: FactGroup, data: dict[str, Any], sources: Sequence[Source
     return facts
 
 
-def extract_group(group: FactGroup, retrieve: Retriever, llm: LLM) -> list[Fact]:
+def extract_group(
+    group: FactGroup, retrieve: Retriever, llm: LLM, errors: list[str] | None = None
+) -> list[Fact]:
+    """Champs d'un thème ; un échec du modèle est noté dans `errors` sans arrêter l'analyse."""
     hits = gather_sources(retrieve, group.queries)
     if not hits:
         return [Fact(f.key, f.label, group.key, None) for f in group.fields]
@@ -266,6 +279,8 @@ def extract_group(group: FactGroup, retrieve: Retriever, llm: LLM) -> list[Fact]
         data = parse_json_object(llm(build_messages(group, sources)))
     except Exception as exc:  # noqa: BLE001 - un thème raté ne doit pas faire échouer l'analyse
         logger.warning(f"Extraction « {group.title} » impossible : {exc}")
+        if errors is not None:
+            errors.append(f"{group.title} : {str(exc)[:160]}")
         data = {}
     return parse_group(group, data, sources)
 

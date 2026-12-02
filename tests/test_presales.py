@@ -116,3 +116,27 @@ def test_json_and_value_parsing():
 def test_implausible_budget_is_ignored():
     assert plausible_budget({"budget_ht": Fact("budget_ht", "Budget", "financier", 1.0)}) is None
     assert plausible_budget({"budget_ht": Fact("budget_ht", "Budget", "financier", 25000.0)}) == 25000.0
+
+
+def test_sources_alternate_between_queries_and_respect_the_size_budget():
+    from rfp_engine.analysis.facts import MAX_PROMPT_CHARS, gather_sources
+
+    long_text = "x" * (MAX_PROMPT_CHARS // 2)
+    rankings = {
+        "q1": [hit("a#1", long_text), hit("a#2", long_text), hit("a#3", "court")],
+        "q2": [hit("b#1", "réponse courte"), hit("a#1", long_text)],
+    }
+    hits = gather_sources(lambda q: rankings[q], ["q1", "q2"])
+    assert [h["id"] for h in hits][:2] == ["a#1", "b#1"]  # chaque requête est représentée
+    assert sum(len(h["text"]) for h in hits) <= MAX_PROMPT_CHARS
+
+
+def test_a_failing_theme_is_reported_not_hidden():
+    def failing_llm(messages):
+        if "Pièces à fournir" in messages[1]["content"]:
+            raise RuntimeError("Request too large")
+        return fake_json_llm(messages)
+
+    report = run_analysis("d", chunks=CHUNKS, manifest={"documents": []}, retrieve=retrieve,
+                          llm_json=failing_llm, llm_text=lambda m: "", model="fake", today=date(2026, 12, 2))
+    assert any("Pièces à fournir : Request too large" in w for w in report.warnings)

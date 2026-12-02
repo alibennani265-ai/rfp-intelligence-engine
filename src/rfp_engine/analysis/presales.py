@@ -271,9 +271,10 @@ def run_analysis(
     total_steps = len(GROUPS) + 3
 
     facts: list[Fact] = []
+    errors: list[str] = []
     for i, group in enumerate(GROUPS):
         step(f"Fiche : {group.title.lower()}", i / total_steps)
-        facts.extend(extract_group(group, retrieve, llm_json))
+        facts.extend(extract_group(group, retrieve, llm_json, errors))
     by_key = facts_by_key(facts)
 
     step("Risques CNJE et juridiques", len(GROUPS) / total_steps)
@@ -303,6 +304,8 @@ def run_analysis(
         recommendations=recommend(by_key, risks, pricing, decision),
         checklist=build_checklist(by_key, manifest),
     )
+    if errors:
+        report.warnings.append("Le modèle n'a pas pu traiter : " + " ; ".join(errors))
     missing = [f.label for f in facts if not f.found]
     if missing:
         report.warnings.append(f"Non trouvé dans le dossier : {', '.join(missing)}.")
