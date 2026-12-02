@@ -4,7 +4,8 @@ from datetime import date
 from rfp_engine.analysis.facts import GROUPS, Fact, coerce, parse_json_object
 from rfp_engine.analysis.presales import run_analysis
 from rfp_engine.analysis.risks import RiskFinding
-from rfp_engine.analysis.scoring import WorkPackage, build_pricing, decide
+from rfp_engine.analysis.pricing import Task, build_pricing
+from rfp_engine.analysis.scoring import decide, plausible_budget
 
 
 def hit(cid, text, doc_type="rc", page=1):
@@ -35,12 +36,12 @@ FIELDS = {
 
 def fake_json_llm(messages):
     user = messages[1]["content"]
-    if "lots de travail" in messages[0]["content"]:
-        return json.dumps({"lots": [
-            {"intitule": "Modèle hydraulique", "filiere": "MF2E", "jeh": 8, "sources": [1]},
-            {"intitule": "Calage sur la crue de 2016", "filiere": "MFEE", "jeh": 6, "sources": [1]},
-            {"intitule": "Hors sujet", "filiere": "MARKETING", "jeh": 4},
-            {"intitule": "Restitution", "filiere": "SN", "jeh": "2,5"},
+    if "tâches techniques" in messages[0]["content"]:
+        return json.dumps({"taches": [
+            {"intitule": "Modèle hydraulique du bassin versant", "complexite": "complexe", "sources": [3]},
+            {"intitule": "Calage sur la crue de mai 2016", "complexite": "moyenne", "sources": [3]},
+            {"intitule": "Tableau de bord des résultats", "complexite": "simple"},
+            {"intitule": "Rédaction du rapport final", "complexite": "moyenne"},
         ]})
     wanted = [f.key for g in GROUPS for f in g.fields if f'"{f.key}"' in user]
     return "Voici le JSON :\n```json\n" + json.dumps({k: FIELDS[k] for k in wanted if k in FIELDS}) + "\n```"
@@ -65,10 +66,12 @@ def test_full_analysis_on_a_small_dossier():
     assert facts["budget_ht"].unverified == ["99999"]
     assert not facts["lots"].found
 
-    # MFEE est rattaché à MF2E, la filière inconnue est écartée, 2,5 JEH arrondi à 3
-    assert [(p.filiere, p.jeh) for p in report.pricing.packages] == [("MF2E", 8), ("MF2E", 6), ("SN", 3)]
-    assert report.pricing.total_jeh == 17 and report.pricing.price_ht == 8500
-    assert report.pricing.consultants == 3  # 17 JEH en 8 semaines à 1 JEH par semaine
+    # JEH par complexité, filière par vocabulaire, rédaction comptée dans le pilotage
+    assert [(p.filiere, p.jeh) for p in report.pricing.packages] == [("MF2E", 4), ("MF2E", 2), ("SN", 1)]
+    assert report.pricing.excluded == ["Rédaction du rapport final"]
+    assert report.pricing.piloting_jeh == 1 and report.pricing.total_jeh == 8
+    assert (report.pricing.jeh_low, report.pricing.jeh_high) == (6, 11)
+    assert report.pricing.team == {"MF2E": 1, "SN": 1}
     assert report.filieres[0].code == "MF2E"
 
     assert report.decision.days_left == 13
@@ -87,7 +90,7 @@ def test_full_analysis_on_a_small_dossier():
 
 
 def test_blocking_risk_forces_no_go():
-    pricing = build_pricing([WorkPackage("Dev", "SN", 10)], {})
+    pricing = build_pricing([Task("Développement web", "complexe")], weeks=None, budget_ht=None, main_filiere="SN")
     risk = RiskFinding("regie", "Prestation en régie", "bloquant", "", "")
     decision = decide({}, [risk], [], pricing, date(2026, 12, 1))
     assert decision.verdict == "NO-GO" and decision.blocking == ["Prestation en régie"]
@@ -95,7 +98,8 @@ def test_blocking_risk_forces_no_go():
 
 def test_passed_deadline_is_blocking():
     deadline = Fact("date_limite_iso", "Date", "calendrier", "2026-11-01")
-    decision = decide({"date_limite_iso": deadline}, [], [], build_pricing([], {}), date(2026, 12, 1))
+    pricing = build_pricing([], weeks=None, budget_ht=None, main_filiere="SN")
+    decision = decide({"date_limite_iso": deadline}, [], [], pricing, date(2026, 12, 1))
     assert decision.verdict == "NO-GO" and decision.days_left < 0
 
 
@@ -110,12 +114,5 @@ def test_json_and_value_parsing():
 
 
 def test_implausible_budget_is_ignored():
-    budget = Fact("budget_ht", "Budget", "financier", 1.0)
-    assert build_pricing([WorkPackage("Étude", "MF2E", 10)], {"budget_ht": budget}).budget_ht is None
-
-
-def test_capacity_hint_bounds_the_estimate():
-    from rfp_engine.analysis.presales import capacity_hint
-
-    assert "entre 16 et 24 JEH" in capacity_hint(8.0)
-    assert "5 à 30 JEH" in capacity_hint(None)
+    assert plausible_budget({"budget_ht": Fact("budget_ht", "Budget", "financier", 1.0)}) is None
+    assert plausible_budget({"budget_ht": Fact("budget_ht", "Budget", "financier", 25000.0)}) == 25000.0

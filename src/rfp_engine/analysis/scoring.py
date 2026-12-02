@@ -1,4 +1,4 @@
-"""Chiffrage et décision go / no-go, sans LLM : chaque point du score est justifié.
+"""Décision go / no-go, sans LLM : chaque point du score est justifié.
 
 Trois axes, choisis par le bureau de N7 : risques CNJE et juridiques, chances de gagner,
 rentabilité. Un risque bloquant impose un no-go tant qu'il n'est pas levé.
@@ -6,40 +6,20 @@ rentabilité. Un risque bloquant impose un no-go tant qu'il n'est pas levé.
 
 from __future__ import annotations
 
-import math
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
 from rfp_engine.analysis.facts import Fact
+from rfp_engine.analysis.pricing import Pricing
 from rfp_engine.analysis.risks import RiskFinding
 from rfp_engine.domain import n7
 
 Verdict = Literal["GO", "GO sous conditions", "NO-GO"]
 SEVERITY_PENALTY = {"bloquant": 50, "majeur": 15, "mineur": 5}
 MIN_PLAUSIBLE_BUDGET = 1000  # € HT
-
-
-@dataclass(frozen=True)
-class WorkPackage:
-    title: str
-    filiere: str
-    jeh: int
-    sources: tuple[str, ...] = ()
-
-
-@dataclass
-class Pricing:
-    packages: list[WorkPackage]
-    total_jeh: int
-    price_ht: int
-    weeks: float | None
-    consultants: int | None
-    team: dict[str, int]
-    budget_ht: float | None
-    notes: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -79,38 +59,15 @@ def _clamp(value: int) -> int:
     return max(0, min(100, value))
 
 
-def build_pricing(packages: Sequence[WorkPackage], facts: dict[str, Fact]) -> Pricing:
-    total = sum(p.jeh for p in packages)
-    weeks = _number(facts.get("delai_semaines"))
+def plausible_budget(facts: dict[str, Fact]) -> float | None:
     budget = _number(facts.get("budget_ht"))
     if budget is not None and budget < MIN_PLAUSIBLE_BUDGET:
-        budget = None  # « 1 » lu dans un bordereau vide n'est pas un budget
-    consultants = n7.consultants_needed(total, weeks) if total else None
-    team: dict[str, int] = {}
-    for p in packages:
-        team[p.filiere] = team.get(p.filiere, 0) + p.jeh
-    # répartition des intervenants au prorata de la charge de chaque filière
-    staffing = {
-        f: max(1, round((consultants or 1) * jeh / total)) for f, jeh in team.items()
-    } if total else {}
-    notes = []
-    if weeks:
-        notes.append(
-            f"Capacité : {consultants} intervenant(s) × {weeks:g} semaine(s) × "
-            f"{n7.JEH_PER_CONSULTANT_WEEK} JEH/semaine ≥ {total} JEH."
-        )
-    else:
-        notes.append("Délai d'exécution non trouvé : le nombre d'intervenants n'est pas calculé.")
-    return Pricing(
-        packages=list(packages),
-        total_jeh=total,
-        price_ht=n7.price_ht(total),
-        weeks=weeks,
-        consultants=consultants,
-        team=staffing,
-        budget_ht=budget,
-        notes=notes,
-    )
+        return None  # « 1 » lu dans un bordereau vide n'est pas un budget
+    return budget
+
+
+def weeks_of(facts: dict[str, Fact]) -> float | None:
+    return _number(facts.get("delai_semaines"))
 
 
 def days_until(fact: Fact | None, today: date) -> int | None:
@@ -209,12 +166,3 @@ def decide(
     else:
         verdict = "NO-GO"
     return Decision(verdict=verdict, axes=axes, blocking=blocking, days_left=days_left)
-
-
-def clamp_jeh(value: object) -> int:
-    """JEH d'un lot de travail proposé par le LLM, borné à une valeur plausible."""
-    try:
-        jeh = math.ceil(float(str(value).replace(",", ".")))
-    except ValueError:
-        return 0
-    return max(0, min(jeh, 60))

@@ -24,15 +24,9 @@ from rfp_engine.analysis.facts import (
     gather_sources,
     parse_json_object,
 )
+from rfp_engine.analysis.pricing import Pricing, Task, build_pricing, parse_complexity
 from rfp_engine.analysis.risks import RiskFinding, detect_risks
-from rfp_engine.analysis.scoring import (
-    Decision,
-    Pricing,
-    WorkPackage,
-    build_pricing,
-    clamp_jeh,
-    decide,
-)
+from rfp_engine.analysis.scoring import Decision, decide, plausible_budget, weeks_of
 from rfp_engine.domain import n7
 from rfp_engine.synthesis.answering import LLM, to_sources
 
@@ -42,26 +36,15 @@ WORK_QUERIES = (
     "prestations attendues contenu de la mission actions à réaliser",
     "livrables attendus phases de l'étude",
 )
-WORK_PROMPT = f"""Tu prépares le chiffrage d'une étude pour N7 Consulting, Junior-Entreprise de l'ENSEEIHT.
-Découpe la mission décrite dans les extraits en 3 à 6 lots de travail techniques. La rédaction des
-rapports, les présentations et les réunions font partie des lots techniques : ce ne sont pas des
-lots à part. Pour chaque lot, donne la filière de la compétence principale (SN : numérique,
-logiciel, data ; 3EA : électronique, automatique, énergie électrique ; MF2E : fluides,
-hydraulique, thermique, environnement, SIG) et une charge en JEH entière (1 JEH ≈
-{n7.HOURS_PER_JEH} h de travail d'un étudiant, soit environ une semaine à temps partiel).
-Réponds uniquement par un objet JSON, intitulés courts :
-{{"lots": [{{"intitule": "...", "filiere": "SN|3EA|MF2E", "jeh": 3, "sources": [1]}}]}}"""
-
-
-def capacity_hint(weeks: float | None) -> str:
-    """Borne donnée au modèle : ce qu'une équipe de JE peut fournir dans le délai."""
-    if not weeks:
-        return "Délai non précisé : une étude de Junior-Entreprise compte en général 5 à 30 JEH."
-    low, high = int(weeks * 2), int(weeks * 3)
-    return (
-        f"Délai d'exécution : {weeks:g} semaines. Une équipe de 2 à 3 étudiants fournit environ "
-        f"1 JEH par semaine chacun : vise un total entre {low} et {high} JEH."
-    )
+TASKS_PROMPT = """Tu prépares le chiffrage d'une étude pour N7 Consulting, Junior-Entreprise d'ingénieurs.
+Liste les tâches techniques demandées par le cahier des charges (3 à 8 tâches). N'inclus pas la
+rédaction des rapports, les présentations, les réunions ni les restitutions : elles sont comptées
+à part. Pour chaque tâche, indique sa complexité pour des étudiants ingénieurs :
+- simple : quelques heures à une journée de travail (collecte, mise en forme de données) ;
+- moyenne : une à deux semaines à temps partiel (analyse, calcul, modèle standard) ;
+- complexe : plusieurs semaines (modélisation complète, développement, calage, optimisation).
+Réponds uniquement par un objet JSON, intitulés courts (moins de 12 mots) :
+{"taches": [{"intitule": "...", "complexite": "simple|moyenne|complexe", "sources": [1]}]}"""
 
 
 @dataclass
@@ -95,6 +78,8 @@ class PresalesReport:
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["decision"]["overall"] = self.decision.overall
+        data["pricing"]["price_low_ht"] = self.pricing.price_low_ht
+        data["pricing"]["price_high_ht"] = self.pricing.price_high_ht
         for fact, raw in zip(self.facts, data["facts"], strict=True):
             raw["display"] = fact.display
             raw["found"] = fact.found
@@ -104,36 +89,35 @@ class PresalesReport:
 # ------------------------------------------------------------------ chiffrage
 
 
-def estimate_work(retrieve: Retriever, llm: LLM, weeks: float | None = None) -> list[WorkPackage]:
+def list_tasks(retrieve: Retriever, llm: LLM) -> list[Task]:
+    """Tâches techniques du cahier des charges et leur complexité (seul rôle du LLM ici)."""
     hits = gather_sources(retrieve, WORK_QUERIES)
     if not hits:
         return []
     sources = to_sources(hits)
     blocks = "\n\n".join(f"[{s.n}] ({s.location})\n{s.text}" for s in sources)
     messages = [
-        {"role": "system", "content": WORK_PROMPT},
-        {"role": "user", "content": f"Extraits du dossier :\n\n{blocks}\n\n{capacity_hint(weeks)}"},
+        {"role": "system", "content": TASKS_PROMPT},
+        {"role": "user", "content": f"Extraits du cahier des charges :\n\n{blocks}"},
     ]
     try:
         data = parse_json_object(llm(messages))
     except Exception as exc:  # noqa: BLE001
-        logger.warning(f"Découpage de la mission impossible : {exc}")
+        logger.warning(f"Liste des tâches impossible : {exc}")
         return []
     by_number = {s.n: s for s in sources}
-    packages = []
-    for item in data.get("lots") or []:
+    tasks = []
+    for item in (data.get("taches") or data.get("lots") or [])[:10]:
         if not isinstance(item, dict):
             continue
-        filiere = str(item.get("filiere", "")).upper().replace("MFEE", "MF2E")
-        jeh = clamp_jeh(item.get("jeh", 0))
         title = str(item.get("intitule") or "").strip()
-        if not title or jeh == 0 or filiere not in n7.FILIERES:
+        if not title:
             continue
         refs = tuple(
             by_number[n].location for n in item.get("sources") or [] if isinstance(n, int) and n in by_number
         )
-        packages.append(WorkPackage(title=title, filiere=filiere, jeh=jeh, sources=refs))
-    return packages
+        tasks.append(Task(title=title[:120], complexity=parse_complexity(item.get("complexite")), sources=refs))
+    return tasks
 
 
 # ----------------------------------------------------------- recommandations
@@ -195,11 +179,12 @@ def recommend(
         ))
     if pricing.total_jeh:
         team = ", ".join(f"{count} {code}" for code, count in pricing.team.items())
+        price = f"{pricing.price_low_ht:,} à {pricing.price_high_ht:,} € HT".replace(",", " ")
         recs.append(Recommendation(
             "Chiffrage",
-            f"Chiffrage indicatif : {pricing.total_jeh} JEH × {n7.JEH_PRICE_HT} € = {pricing.price_ht:,} € HT ".replace(",", " ")
-            + f"(équipe proposée : {team}). Reportez exactement le même total dans l'acte d'engagement "
-            "et le bordereau de prix.",
+            f"Chiffrage indicatif : {pricing.jeh_low} à {pricing.jeh_high} JEH, soit {price} "
+            f"(équipe : {team}). Validez-le avec le chef de projet, puis reportez exactement le même "
+            "total dans l'acte d'engagement et le bordereau de prix.",
             2,
         ))
     variantes = _text(facts.get("variantes")).lower()
@@ -254,7 +239,10 @@ def summarize(report: PresalesReport, llm: LLM) -> str:
         "bloquants": report.decision.blocking,
         "fiche": {f.label: f.display for f in report.facts if f.found},
         "risques": [f"{r.title} ({r.severity})" for r in report.risks],
-        "chiffrage": {"jeh": report.pricing.total_jeh, "prix_ht": report.pricing.price_ht},
+        "chiffrage": {
+            "jeh": f"{report.pricing.jeh_low} à {report.pricing.jeh_high}",
+            "prix_ht": f"{report.pricing.price_low_ht} à {report.pricing.price_high_ht}",
+        },
         "priorites": [r.text for r in report.recommendations[:3]],
     }
     messages = [
@@ -276,6 +264,7 @@ def run_analysis(
     model: str,
     today: date | None = None,
     progress: Progress | None = None,
+    history: dict[str, Any] | None = None,
 ) -> PresalesReport:
     today = today or date.today()
     step = progress or (lambda _label, _value: None)
@@ -293,9 +282,13 @@ def run_analysis(
     filieres = n7.match_filieres(corpus or " ".join(c["text"] for c in chunks))
 
     step("Chiffrage et équipe", (len(GROUPS) + 1) / total_steps)
-    weeks = by_key["delai_semaines"].value if by_key.get("delai_semaines") else None
-    weeks = weeks if isinstance(weeks, float) and not by_key["delai_semaines"].unverified else None
-    pricing = build_pricing(estimate_work(retrieve, llm_json, weeks), by_key)
+    pricing = build_pricing(
+        list_tasks(retrieve, llm_json),
+        weeks=weeks_of(by_key),
+        budget_ht=plausible_budget(by_key),
+        main_filiere=filieres[0].code if filieres else "SN",
+        history=history,
+    )
     decision = decide(by_key, risks, filieres, pricing, today)
 
     report = PresalesReport(
