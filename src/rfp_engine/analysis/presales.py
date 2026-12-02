@@ -306,6 +306,8 @@ def run_analysis(
     )
     if errors:
         report.warnings.append("Le modèle n'a pas pu traiter : " + " ; ".join(errors))
+    if not pricing.packages:
+        report.warnings.append("Tâches du cahier des charges non identifiées : chiffrage impossible.")
     missing = [f.label for f in facts if not f.found]
     if missing:
         report.warnings.append(f"Non trouvé dans le dossier : {', '.join(missing)}.")

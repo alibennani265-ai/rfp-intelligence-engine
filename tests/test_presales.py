@@ -140,3 +140,11 @@ def test_a_failing_theme_is_reported_not_hidden():
     report = run_analysis("d", chunks=CHUNKS, manifest={"documents": []}, retrieve=retrieve,
                           llm_json=failing_llm, llm_text=lambda m: "", model="fake", today=date(2026, 12, 2))
     assert any("Pièces à fournir : Request too large" in w for w in report.warnings)
+
+
+def test_unreadable_answers_and_missing_tasks_are_reported():
+    report = run_analysis("d", chunks=CHUNKS, manifest={"documents": []}, retrieve=retrieve,
+                          llm_json=lambda m: "Je réfléchis encore…", llm_text=lambda m: "", model="fake",
+                          today=date(2026, 12, 2))
+    assert any("réponse du modèle illisible" in w for w in report.warnings)
+    assert any("chiffrage impossible" in w for w in report.warnings)

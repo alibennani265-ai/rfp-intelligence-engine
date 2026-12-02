@@ -276,7 +276,10 @@ def extract_group(
         return [Fact(f.key, f.label, group.key, None) for f in group.fields]
     sources = to_sources(hits)
     try:
-        data = parse_json_object(llm(build_messages(group, sources)))
+        reply = llm(build_messages(group, sources))
+        data = parse_json_object(reply)
+        if not data and errors is not None:
+            errors.append(f"{group.title} : réponse du modèle illisible ({reply[:80]!r})")
     except Exception as exc:  # noqa: BLE001 - un thème raté ne doit pas faire échouer l'analyse
         logger.warning(f"Extraction « {group.title} » impossible : {exc}")
         if errors is not None:

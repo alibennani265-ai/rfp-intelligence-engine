@@ -69,16 +69,23 @@ def litellm_chat(
 
     La longueur de la réponse est toujours bornée : en mode JSON, un modèle local peut
     sinon produire des blancs jusqu'à remplir la fenêtre (plus de dix minutes par appel)."""
-    limit = max_tokens or (700 if json_mode else 500)
+    local = model.startswith("ollama")
+    # Un modèle par API est rapide : on lui laisse de la marge, d'autant que les modèles qui
+    # raisonnent (GPT-OSS) consomment une partie du budget avant d'écrire leur réponse.
+    limit = max_tokens or ((700 if json_mode else 500) if local else (3000 if json_mode else 2000))
 
     def call(messages: list[dict[str, str]]) -> str:
         from litellm import completion
 
         kwargs: dict[str, object] = {}
-        if model.startswith("ollama"):
+        if local:
             kwargs["num_ctx"] = context_tokens
             if api_base:
                 kwargs["api_base"] = api_base
+        else:
+            kwargs["drop_params"] = True  # paramètre non géré par un fournisseur : ignoré
+            if "gpt-oss" in model:
+                kwargs["reasoning_effort"] = "low"  # réflexion courte : extraction, pas énigme
 
         def once(json_format: bool) -> str:
             extra = {"response_format": {"type": "json_object"}} if json_format else {}

@@ -48,10 +48,13 @@ def test_json_rejected_by_the_provider_is_requested_again_without_format(monkeyp
     assert reply == '{"a": 1}' and calls == [True, False]
 
 
-def test_api_models_get_no_ollama_options(captured):
-    litellm_chat("mistral/mistral-large-latest", api_base="http://ollama:11434")([{"role": "user", "content": "x"}])
+def test_api_models_get_room_and_short_reasoning(captured):
+    litellm_chat("groq/openai/gpt-oss-120b", api_base="http://ollama:11434", json_mode=True)(
+        [{"role": "user", "content": "x"}]
+    )
     assert "num_ctx" not in captured and "api_base" not in captured
-    assert captured["max_tokens"] <= 1000
+    assert captured["max_tokens"] >= 2000 and captured["reasoning_effort"] == "low"
+    assert captured["drop_params"] is True
 
 
 class RateLimitError(Exception):
