@@ -1,0 +1,108 @@
+import json
+from datetime import date
+
+from rfp_engine.analysis.facts import GROUPS, coerce, parse_json_object
+from rfp_engine.analysis.presales import run_analysis
+from rfp_engine.analysis.risks import RiskFinding
+from rfp_engine.analysis.scoring import WorkPackage, build_pricing, decide
+from rfp_engine.analysis.facts import Fact
+
+
+def hit(cid, text, doc_type="rc", page=1):
+    return {"id": cid, "text": text, "section": "", "score": 1.0,
+            "metadata": {"source_file": f"{doc_type}.pdf", "doc_type": doc_type, "type_label": doc_type.upper(),
+                         "page_start": page, "page_end": page, "precedence": 4}}
+
+
+CHUNKS = [
+    hit("d/rc#1", "Date limite de réception des offres : 15 décembre 2026 à 14 h. Variantes interdites."),
+    hit("d/rc#2", "Critères : valeur technique 30 %, prix 30 %, équipe 20 %, délai 20 %. Négociation possible."),
+    hit("d/cctp#1", "Étude hydraulique du ruissellement et des crues sur un bassin de 405 ha, simulation des écoulements.", "cctp"),
+    hit("d/rc#3", "Tranche ferme de 8 semaines maximum. Pièces : DC1, DC2, mémoire technique, DPGF."),
+]
+FIELDS = {
+    "acheteur": {"valeur": "Parc naturel régional", "sources": [1]},
+    "date_limite": {"valeur": "15 décembre 2026 à 14 h", "sources": [1]},
+    "date_limite_iso": {"valeur": "2026-12-15", "sources": [1]},
+    "criteres": {"valeur": ["Valeur technique : 30 %", "Prix : 30 %", "Équipe : 20 %", "Délai : 20 %"], "sources": [2]},
+    "poids_prix": {"valeur": "30 %", "sources": [2]},
+    "negociation": {"valeur": "Négociation possible", "sources": [2]},
+    "variantes": {"valeur": "Variantes interdites", "sources": [1]},
+    "delai_semaines": {"valeur": 8, "sources": [4]},
+    "pieces_offre": {"valeur": ["Mémoire technique", "DPGF"], "sources": [4]},
+    "budget_ht": {"valeur": "99 999", "sources": [3]},  # chiffre absent des extraits : doit être signalé
+}
+
+
+def fake_json_llm(messages):
+    user = messages[1]["content"]
+    if "lots de travail" in messages[0]["content"]:
+        return json.dumps({"lots": [
+            {"intitule": "Modèle hydraulique", "filiere": "MF2E", "jeh": 8, "sources": [1]},
+            {"intitule": "Calage sur la crue de 2016", "filiere": "MFEE", "jeh": 6, "sources": [1]},
+            {"intitule": "Hors sujet", "filiere": "MARKETING", "jeh": 4},
+            {"intitule": "Restitution", "filiere": "SN", "jeh": "2,5"},
+        ]})
+    wanted = [f.key for g in GROUPS for f in g.fields if f'"{f.key}"' in user]
+    return "Voici le JSON :\n```json\n" + json.dumps({k: FIELDS[k] for k in wanted if k in FIELDS}) + "\n```"
+
+
+def retrieve(_query):
+    return CHUNKS
+
+
+def test_full_analysis_on_a_small_dossier():
+    steps = []
+    report = run_analysis(
+        "dampierre", chunks=CHUNKS, manifest={"documents": [
+            {"candidate_form": True, "status": "ok", "type_label": "Acte d'engagement (AE)", "filename": "1_AE.pdf"}]},
+        retrieve=retrieve, llm_json=fake_json_llm, llm_text=lambda m: "Synthèse.", model="fake",
+        today=date(2026, 12, 2), progress=lambda label, value: steps.append((label, value)),
+    )
+    facts = {f.key: f for f in report.facts}
+    assert facts["date_limite_iso"].value == "2026-12-15"
+    assert facts["poids_prix"].value == 30.0
+    assert facts["criteres"].sources[0].location == "rc.pdf, p. 1"
+    assert facts["budget_ht"].unverified == ["99999"]
+    assert not facts["lots"].found
+
+    # MFEE est rattaché à MF2E, la filière inconnue est écartée, 2,5 JEH arrondi à 3
+    assert [(p.filiere, p.jeh) for p in report.pricing.packages] == [("MF2E", 8), ("MF2E", 6), ("SN", 3)]
+    assert report.pricing.total_jeh == 17 and report.pricing.price_ht == 8500
+    assert report.pricing.consultants == 3  # 17 JEH en 8 semaines à 1 JEH par semaine
+    assert report.filieres[0].code == "MF2E"
+
+    assert report.decision.days_left == 13
+    assert report.decision.verdict in {"GO", "GO sous conditions"}
+    texts = " ".join(r.text for r in report.recommendations)
+    assert "CV nominatifs" in texts and "délai est noté" in texts and "Variantes interdites" in texts
+    assert [c.piece for c in report.checklist][:2] == ["Mémoire technique", "DPGF"]
+    assert any("Acte d'engagement" in c.piece for c in report.checklist)
+    assert report.summary == "Synthèse." and steps[-1] == ("Terminé", 1.0)
+
+    data = report.to_dict()
+    json.dumps(data, default=str)
+    assert data["decision"]["overall"] == report.decision.overall
+
+
+def test_blocking_risk_forces_no_go():
+    pricing = build_pricing([WorkPackage("Dev", "SN", 10)], {})
+    risk = RiskFinding("regie", "Prestation en régie", "bloquant", "", "")
+    decision = decide({}, [risk], [], pricing, date(2026, 12, 1))
+    assert decision.verdict == "NO-GO" and decision.blocking == ["Prestation en régie"]
+
+
+def test_passed_deadline_is_blocking():
+    deadline = Fact("date_limite_iso", "Date", "calendrier", "2026-11-01")
+    decision = decide({"date_limite_iso": deadline}, [], [], build_pricing([], {}), date(2026, 12, 1))
+    assert decision.verdict == "NO-GO" and decision.days_left < 0
+
+
+def test_json_and_value_parsing():
+    assert parse_json_object('blabla {"a": 1} fin') == {"a": 1}
+    assert parse_json_object("pas de json") == {}
+    assert coerce("50 000 € HT", "number") == 50000.0
+    assert coerce("8,5 semaines", "number") == 8.5
+    assert coerce("15/12/2026", "date") is None
+    assert coerce("null", "text") is None
+    assert coerce("DC1", "list") == ["DC1"]
