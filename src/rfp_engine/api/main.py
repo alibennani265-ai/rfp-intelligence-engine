@@ -25,7 +25,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from rfp_engine import __version__
-from rfp_engine.api import legacy
 from rfp_engine.config import get_settings
 from rfp_engine.ingestion.loaders import ocr_available
 from rfp_engine.retrieval.vector_store import SearchMode
@@ -38,7 +37,6 @@ app = FastAPI(
     version=__version__,
     description="Analyse de dossiers d'appels d'offres pour N7 Consulting : RAG hybride cité.",
 )
-app.include_router(legacy.router)
 
 _service_lock = threading.Lock()
 
