@@ -31,6 +31,21 @@ class DocType(StrEnum):
     UNKNOWN = "unknown"
 
 
+DOC_TYPE_LABELS: dict[DocType, str] = {
+    DocType.RC: "Règlement de la consultation (RC)",
+    DocType.CCTP: "Clauses techniques (CCTP)",
+    DocType.CCAP: "Clauses administratives (CCAP)",
+    DocType.CCP: "Clauses particulières (CCP)",
+    DocType.AE: "Acte d'engagement (AE)",
+    DocType.PRICE_FORM: "Bordereau de prix (DPGF/BPU/DQE)",
+    DocType.QA: "Questions / réponses",
+    DocType.AMENDMENT: "Modification du DCE",
+    DocType.CANDIDATURE_FORM: "Formulaire de candidature",
+    DocType.DECLARATION: "Attestation / déclaration",
+    DocType.ANNEX: "Annexe",
+    DocType.UNKNOWN: "Pièce non identifiée",
+}
+
 # (type, motifs sur le nom de fichier replié : minuscules, sans accents, séparateurs → espaces)
 _FILENAME_RULES: list[tuple[DocType, tuple[str, ...]]] = [
     (DocType.AMENDMENT, (r"\bavenant", r"\bmodif", r"\berratum", r"\brectificatif")),
