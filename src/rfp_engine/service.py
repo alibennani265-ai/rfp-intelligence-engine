@@ -62,6 +62,7 @@ class DossierService:
         self._llms: dict[tuple[str, bool], LLM] = {}
         self._jobs: dict[str, dict[str, Any]] = {}
         self._jobs_lock = threading.Lock()
+        self._kb_lock = threading.Lock()
 
     # ---------------------------------------------------------------- internes
 
@@ -85,6 +86,10 @@ class DossierService:
     def knowledge(self) -> HybridSearchEngine:
         """Base de connaissances N7 (catalogue des filières, règles CNJE, études passées),
         indexée à la première utilisation depuis data/past_studies et data/private."""
+        with self._kb_lock:
+            return self._knowledge_locked()
+
+    def _knowledge_locked(self) -> HybridSearchEngine:
         engine = self._collection(KNOWLEDGE_COLLECTION, f"_{KNOWLEDGE_COLLECTION}")
         if engine.count() == 0:
             folders = [str(self.settings.data_dir / "past_studies"), str(self.settings.data_dir / "private")]
@@ -96,6 +101,14 @@ class DossierService:
                 meta.setdefault("source_file", doc.get("section", "Base N7"))
             engine.index_documents(docs)
         return engine
+
+    def warm_up(self) -> None:
+        """Charge les modèles et indexe la base N7 au démarrage, pour que la première
+        question ne paie pas ce coût (appelé dans un fil d'exécution séparé)."""
+        try:
+            self.knowledge()
+        except Exception as exc:  # noqa: BLE001 - le service reste utilisable sans base N7
+            logger.warning(f"Préchargement incomplet : {exc}")
 
     def history(self) -> dict[str, Any] | None:
         """Repères chiffrés des études passées (fichier privé, jamais versionné)."""

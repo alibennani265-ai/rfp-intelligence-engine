@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from rfp_engine.synthesis.llm import litellm_chat
+from rfp_engine.synthesis.llm import LLMError, litellm_chat, with_retries
 
 
 @pytest.fixture
@@ -33,3 +33,35 @@ def test_api_models_get_no_ollama_options(captured):
     litellm_chat("mistral/mistral-large-latest", api_base="http://ollama:11434")([{"role": "user", "content": "x"}])
     assert "num_ctx" not in captured and "api_base" not in captured
     assert captured["max_tokens"] <= 1000
+
+
+class RateLimitError(Exception):
+    """Même nom que l'erreur de quota de LiteLLM."""
+
+
+def test_transient_errors_are_retried_then_succeed():
+    attempts = []
+
+    def flaky():
+        attempts.append(1)
+        if len(attempts) < 2:
+            raise RateLimitError("quota par minute atteint")
+        return "ok"
+
+    assert with_retries(flaky, delays=(0.0, 0.0)) == "ok" and len(attempts) == 2
+
+
+def test_other_errors_fail_fast_with_a_readable_message():
+    def broken():
+        raise ValueError("clé invalide")
+
+    with pytest.raises(LLMError, match="ValueError : clé invalide"):
+        with_retries(broken, delays=(0.0,))
+
+
+def test_retries_are_bounded():
+    def always_limited():
+        raise RateLimitError("toujours")
+
+    with pytest.raises(LLMError, match="RateLimitError"):
+        with_retries(always_limited, delays=(0.0, 0.0))

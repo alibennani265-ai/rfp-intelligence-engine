@@ -29,6 +29,7 @@ from rfp_engine.config import get_settings
 from rfp_engine.ingestion.loaders import ocr_available
 from rfp_engine.retrieval.vector_store import SearchMode
 from rfp_engine.service import DossierNotFoundError, DossierService
+from rfp_engine.synthesis.llm import LLMError
 
 load_dotenv()  # clés d'API éventuelles (MISTRAL_API_KEY...) lues par LiteLLM
 
@@ -45,7 +46,9 @@ def get_service(request: Request) -> DossierService:
     """Service créé à la première requête (démarrage instantané, modèles chargés à l'usage)."""
     with _service_lock:
         if getattr(request.app.state, "service", None) is None:
-            request.app.state.service = DossierService(get_settings())
+            service = DossierService(get_settings())
+            request.app.state.service = service
+            threading.Thread(target=service.warm_up, daemon=True).start()
     return request.app.state.service
 
 
@@ -55,6 +58,11 @@ Service = Annotated[DossierService, Depends(get_service)]
 @app.exception_handler(DossierNotFoundError)
 def _not_found(_request: Request, exc: DossierNotFoundError) -> JSONResponse:
     return JSONResponse(status_code=404, content={"detail": f"Dossier introuvable : {exc.args[0]}"})
+
+
+@app.exception_handler(LLMError)
+def _llm_failed(_request: Request, exc: LLMError) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": f"Le modèle n'a pas répondu : {exc}"})
 
 
 class SearchRequest(BaseModel):
