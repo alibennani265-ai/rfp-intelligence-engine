@@ -75,14 +75,13 @@ def litellm_chat(
         from litellm import completion
 
         kwargs: dict[str, object] = {}
-        if json_mode:
-            kwargs["response_format"] = {"type": "json_object"}
         if model.startswith("ollama"):
             kwargs["num_ctx"] = context_tokens
             if api_base:
                 kwargs["api_base"] = api_base
 
-        def once() -> str:
+        def once(json_format: bool) -> str:
+            extra = {"response_format": {"type": "json_object"}} if json_format else {}
             response = completion(
                 model=model,
                 messages=messages,
@@ -90,9 +89,18 @@ def litellm_chat(
                 timeout=timeout_s,
                 max_tokens=limit,
                 **kwargs,
+                **extra,
             )
             return response.choices[0].message.content or ""
 
-        return with_retries(once)
+        try:
+            return with_retries(lambda: once(json_mode))
+        except LLMError as exc:
+            # Groq rejette toute la réponse si le JSON généré est imparfait : on redemande sans
+            # contrainte de format, l'appelant extrait le JSON de façon tolérante.
+            if json_mode and "validate json" in str(exc).lower():
+                logger.warning("JSON refusé par le fournisseur, nouvel essai sans contrainte de format")
+                return with_retries(lambda: once(False))
+            raise
 
     return call

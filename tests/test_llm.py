@@ -29,6 +29,25 @@ def test_local_json_calls_are_bounded_and_get_a_large_window(captured):
     assert captured["max_tokens"] <= 1000
 
 
+def test_json_rejected_by_the_provider_is_requested_again_without_format(monkeypatch):
+    monkeypatch.setenv("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+    litellm = pytest.importorskip("litellm")
+    calls = []
+
+    class BadRequestError(Exception):
+        pass
+
+    def fake_completion(**kwargs):
+        calls.append("response_format" in kwargs)
+        if "response_format" in kwargs:
+            raise BadRequestError("Failed to validate JSON. Please adjust your prompt.")
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='{"a": 1}'))])
+
+    monkeypatch.setattr(litellm, "completion", fake_completion)
+    reply = litellm_chat("groq/openai/gpt-oss-120b", json_mode=True)([{"role": "user", "content": "x"}])
+    assert reply == '{"a": 1}' and calls == [True, False]
+
+
 def test_api_models_get_no_ollama_options(captured):
     litellm_chat("mistral/mistral-large-latest", api_base="http://ollama:11434")([{"role": "user", "content": "x"}])
     assert "num_ctx" not in captured and "api_base" not in captured
