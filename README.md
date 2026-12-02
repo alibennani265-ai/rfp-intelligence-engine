@@ -42,8 +42,10 @@ d'avant-vente**, puis on pose ses questions au dossier.
   dossier d'avant-vente.
 - **Questions citées** : recherche hybride `bge-m3` + BM25 + reranker `bge-reranker-v2-m3` ;
   citations contrôlées, chiffres vérifiés, abstention si le dossier ne contient pas l'information.
+- **Assistant IA** : toute question, sur un dossier, sur N7 (base de connaissances : filières,
+  règles CNJE, études passées) ou en général, avec la mémoire de la conversation.
 - **Modèle au choix** : LLM local via Ollama (rien ne sort de la machine) ou modèle par API
-  (Mistral, Claude…) pour les DCE publics. API FastAPI, image Docker, CI.
+  pour les DCE publics, par exemple GPT-OSS 120B gratuit sur Groq. API FastAPI, Docker, CI.
 
 ## Résultats mesurés (retrieval)
 
@@ -99,6 +101,14 @@ uv sync                                  # dépendances figées par uv.lock
 ollama pull llama3.1:8b                  # LLM local (https://ollama.com)
 make run-api                             # API : http://localhost:8000/docs
 uv run streamlit run app.py              # interface : http://localhost:8501
+```
+
+Modèle plus fort et plus rapide, gratuit : créez une clé sur [console.groq.com](https://console.groq.com),
+puis dans `.env` (copié depuis `.env.example`) :
+
+```
+API_LLM_MODEL=groq/openai/gpt-oss-120b,groq/openai/gpt-oss-20b
+GROQ_API_KEY=...
 ```
 
 Optionnel : `brew install tesseract tesseract-lang poppler` (OCR des pages scannées).
@@ -163,12 +173,12 @@ src/rfp_engine/
 
 ## Limites connues et suite
 
-- Avec `llama3.1:8b` en local sur un MacBook Air, l'analyse complète d'un dossier prend une
-  quinzaine de minutes (huit appels au modèle) ; un modèle par API la ramène à environ une minute.
+- Analyse complète du dossier Dampierre (5 pièces, 189 extraits) : environ 16 minutes avec
+  `llama3.1:8b` en local sur un MacBook Air, 1 min 40 s avec GPT-OSS 120B sur Groq.
 - L'évaluation porte sur le retrieval ; l'évaluation des fiches et des réponses (fidélité aux
   sources) sur des dossiers complets est la prochaine étape.
-- Le chiffrage est une estimation du modèle bornée par des règles : il se valide avec le chef de
-  projet avant d'être reporté dans l'acte d'engagement.
+- Le chiffrage est calculé à partir des tâches que le modèle repère et de leur complexité : une
+  estimation à valider avec le chef de projet avant de la reporter dans l'acte d'engagement.
 
 ## Licence
 
