@@ -21,13 +21,19 @@ from loguru import logger
 from rfp_engine.analysis.presales import run_analysis
 from rfp_engine.config import Settings
 from rfp_engine.ingestion.dossier import load_dossier, slugify
+from rfp_engine.ingestion.study_ingestor import N7PastStudyIngestor
 from rfp_engine.retrieval.vector_store import HybridSearchEngine, SearchMode
+from rfp_engine.synthesis import assistant
 from rfp_engine.synthesis.answering import LLM, Answer, answer_question
 
 DOSSIER_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,59}$")
 OVERRIDE_TYPES = ("qa", "amendment")
+KNOWLEDGE_COLLECTION = "n7_knowledge"
 PROVIDER_KEYS = {
+    "groq": "GROQ_API_KEY",
     "mistral": "MISTRAL_API_KEY",
+    "cerebras": "CEREBRAS_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
     "openai": "OPENAI_API_KEY",
     "gemini": "GEMINI_API_KEY",
@@ -60,9 +66,12 @@ class DossierService:
     # ---------------------------------------------------------------- internes
 
     def _engine(self, dossier_id: str) -> HybridSearchEngine:
-        if dossier_id not in self._engines:
-            self._engines[dossier_id] = HybridSearchEngine(
-                collection_name=f"dossier_{dossier_id}",
+        return self._collection(f"dossier_{dossier_id}", dossier_id)
+
+    def _collection(self, collection: str, key: str) -> HybridSearchEngine:
+        if key not in self._engines:
+            self._engines[key] = HybridSearchEngine(
+                collection_name=collection,
                 embedding_model=self.settings.embedding_model,
                 reranker_model=self.settings.reranker_model,
                 use_reranker=self.settings.use_reranker,
@@ -71,18 +80,40 @@ class DossierService:
                 reranker=self._reranker,
                 client=self._client,
             )
-        return self._engines[dossier_id]
+        return self._engines[key]
+
+    def knowledge(self) -> HybridSearchEngine:
+        """Base de connaissances N7 (catalogue des filières, règles CNJE, études passées),
+        indexée à la première utilisation depuis data/past_studies et data/private."""
+        engine = self._collection(KNOWLEDGE_COLLECTION, f"_{KNOWLEDGE_COLLECTION}")
+        if engine.count() == 0:
+            folders = [str(self.settings.data_dir / "past_studies"), str(self.settings.data_dir / "private")]
+            docs = N7PastStudyIngestor.collect_documents(folders)
+            for doc in docs:
+                meta = doc.setdefault("metadata", {})
+                meta.setdefault("type_label", "Base de connaissances N7")
+                meta.setdefault("doc_type", "n7")
+                meta.setdefault("source_file", doc.get("section", "Base N7"))
+            engine.index_documents(docs)
+        return engine
+
+    def history(self) -> dict[str, Any] | None:
+        """Repères chiffrés des études passées (fichier privé, jamais versionné)."""
+        path = self.settings.data_dir / "private" / "n7_history.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
     def available_models(self) -> list[dict[str, Any]]:
         """Modèle local, puis modèle par API s'il est configuré (disponible si sa clé est présente)."""
         s = self.settings
-        models = [{"id": s.llm_model, "label": f"Local · {s.llm_model.split('/', 1)[-1]}", "local": True, "available": True}]
-        if s.api_llm_model:
-            key = PROVIDER_KEYS.get(s.api_llm_model.split("/", 1)[0])
+        local = s.llm_model.split("/", 1)[-1]
+        models = [{"id": s.llm_model, "label": f"Local · {local}", "local": True, "available": True}]
+        for api_model in [m.strip() for m in (s.api_llm_model or "").split(",") if m.strip()]:
+            provider, _, name = api_model.partition("/")
+            key = PROVIDER_KEYS.get(provider)
             models.append(
                 {
-                    "id": s.api_llm_model,
-                    "label": f"API · {s.api_llm_model.split('/', 1)[-1]}",
+                    "id": api_model,
+                    "label": f"{provider.capitalize()} · {name}",
                     "local": False,
                     "available": bool(key and os.environ.get(key)),
                 }
@@ -158,13 +189,33 @@ class DossierService:
         return manifest
 
     def list(self) -> list[dict[str, Any]]:
+        """Dossiers avec, s'il existe, le résumé de leur dernière analyse (pour les cartes)."""
         summaries = []
         for path in sorted(self.root.glob("*/manifest.json")):
             m = json.loads(path.read_text(encoding="utf-8"))
-            summaries.append(
-                {k: m.get(k) for k in ("dossier_id", "name", "n_documents", "n_chunks", "by_status", "created_at")}
-            )
+            item = {k: m.get(k) for k in ("dossier_id", "name", "n_documents", "n_chunks", "by_status", "created_at")}
+            item.update(self._analysis_summary(path.parent / "analysis.json"))
+            summaries.append(item)
         return summaries
+
+    @staticmethod
+    def _analysis_summary(path: Path) -> dict[str, Any]:
+        if not path.exists():
+            return {"verdict": None, "score": None, "deadline": None, "days_left": None}
+        report = json.loads(path.read_text(encoding="utf-8"))
+        facts = {f["key"]: f for f in report.get("facts", [])}
+        deadline_iso = (facts.get("date_limite_iso") or {}).get("value")
+        try:
+            days_left = (datetime.fromisoformat(deadline_iso).date() - datetime.now(UTC).date()).days
+        except (TypeError, ValueError):
+            days_left = None
+        return {
+            "verdict": report["decision"]["verdict"],
+            "score": report["decision"].get("overall"),
+            "deadline": (facts.get("date_limite") or {}).get("value"),
+            "days_left": days_left,
+            "objet": (facts.get("objet") or {}).get("value"),
+        }
 
     def get(self, dossier_id: str) -> dict[str, Any]:
         path = self._dir(dossier_id) / "manifest.json"
@@ -213,6 +264,27 @@ class DossierService:
         hits = self.retrieve_for_question(dossier_id, question, top_k)
         return answer_question(question, hits, llm)
 
+    def chat(
+        self,
+        question: str,
+        history: list[dict[str, str]] | None = None,
+        *,
+        dossier_id: str | None = None,
+        model: str | None = None,
+    ) -> Answer:
+        """Assistant : extraits du dossier choisi et de la base N7, mémoire de la conversation."""
+        history = history or []
+        llm = self._llm_client(model)
+        query = assistant.retrieval_query(question, history)
+        hits: list[dict[str, Any]] = []
+        if dossier_id:
+            hits += self.retrieve_for_question(dossier_id, query, top_k=5)
+        try:
+            hits += self.knowledge().search(query, top_k=3)
+        except Exception as exc:  # noqa: BLE001 - la base N7 est un plus, pas une condition
+            logger.warning(f"Base de connaissances N7 indisponible : {exc}")
+        return assistant.chat(question, history, hits, llm)
+
     # ------------------------------------------------------- analyse avant-vente
 
     def start_analysis(self, dossier_id: str, model: str | None = None) -> dict[str, Any]:
@@ -244,6 +316,7 @@ class DossierService:
                 llm_text=self._llm_client(model if self._llm is None else None),
                 model=model,
                 progress=progress,
+                history=self.history(),
             )
             (self._dir(dossier_id) / "analysis.json").write_text(
                 json.dumps(report.to_dict(), ensure_ascii=False, indent=2, default=str), encoding="utf-8"

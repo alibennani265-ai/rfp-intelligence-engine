@@ -37,6 +37,7 @@ def litellm_chat(
             temperature=temperature,
             timeout=timeout_s,
             max_tokens=limit,
+            num_retries=3,  # limites par minute des offres gratuites (Groq, Gemini…)
             **kwargs,
         )
         return response.choices[0].message.content or ""

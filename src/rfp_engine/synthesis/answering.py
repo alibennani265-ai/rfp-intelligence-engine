@@ -67,6 +67,7 @@ class Answer:
     invalid_citations: list[int] = field(default_factory=list)
     unverified_figures: list[str] = field(default_factory=list)
     abstained: bool = False
+    general: bool = False  # réponse de culture générale, volontairement sans citation
 
     @property
     def grounded(self) -> bool:

@@ -74,6 +74,18 @@ class AnalysisRequest(BaseModel):
     model: str | None = None
 
 
+class ChatTurn(BaseModel):
+    role: str = Field(pattern="^(user|assistant)$")
+    content: str = Field(max_length=8000)
+
+
+class ChatRequest(BaseModel):
+    question: str = Field(min_length=2, max_length=2000)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=20)
+    dossier_id: str | None = None
+    model: str | None = None
+
+
 def _public(hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{k: v for k, v in h.items() if k != "embed_text"} for h in hits]
 
@@ -142,6 +154,21 @@ def search_dossier(dossier_id: str, body: SearchRequest, service: Service) -> li
 def ask_dossier(dossier_id: str, body: AskRequest, service: Service) -> dict[str, Any]:
     try:
         answer = service.ask(dossier_id, body.question, top_k=body.top_k, model=body.model)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return answer.to_dict()
+
+
+@app.post("/chat")
+def chat(body: ChatRequest, service: Service) -> dict[str, Any]:
+    """Assistant : toute question, sur un dossier (optionnel), sur N7 ou en général."""
+    try:
+        answer = service.chat(
+            body.question,
+            [turn.model_dump() for turn in body.history],
+            dossier_id=body.dossier_id,
+            model=body.model,
+        )
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     return answer.to_dict()

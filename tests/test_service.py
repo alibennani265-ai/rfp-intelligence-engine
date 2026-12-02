@@ -99,6 +99,8 @@ def test_background_analysis_produces_a_saved_report(service, files):
     report = state["report"]
     assert report["dossier_id"] == dossier_id and report["decision"]["verdict"]
     assert (service.root / dossier_id / "analysis.json").exists()
+    summary = next(d for d in service.list() if d["dossier_id"] == dossier_id)
+    assert summary["verdict"] == report["decision"]["verdict"] and "days_left" in summary
 
 
 def test_api_model_is_listed_but_unavailable_without_key(tmp_path, monkeypatch):
@@ -111,3 +113,17 @@ def test_api_model_is_listed_but_unavailable_without_key(tmp_path, monkeypatch):
         svc.resolve_model("mistral/mistral-large-latest")
     monkeypatch.setenv("MISTRAL_API_KEY", "factice")
     assert svc.resolve_model("mistral/mistral-large-latest") == "mistral/mistral-large-latest"
+
+
+def test_chat_uses_the_dossier_and_the_n7_knowledge_base(service, files):
+    kb = service.settings.data_dir / "past_studies"
+    kb.mkdir(parents=True)
+    (kb / "CATALOGUE.md").write_text(
+        "# Filières\n\nLa filière MF2E couvre l'hydraulique, la thermique et la simulation des écoulements.\n",
+        encoding="utf-8",
+    )
+    dossier_id = service.ingest("MMI", files)["dossier_id"]
+    answer = service.chat("Quelle pondération pour le lot 2 ?", [], dossier_id=dossier_id)
+    labels = {s.type_label for s in answer.sources}
+    assert "Base de connaissances N7" in labels and answer.grounded
+    assert service.chat("Bonjour", []).sources  # sans dossier : base N7 seule
