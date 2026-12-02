@@ -20,19 +20,30 @@ annexes, et souvent une liste de questions/réponses ou une modification publié
 consultation, qui **change les règles du règlement initial**. Rater une de ces corrections
 (pondération des critères, date limite, pièce exigée) suffit à perdre l'appel d'offres.
 
-## Ce que fait le moteur
+## Ce que fait l'outil
+
+Une interface aux couleurs de N7 Consulting : on dépose n'importe quel appel d'offres (un PDF ou
+le zip complet du DCE), on obtient une **décision go / no-go argumentée** et un **dossier
+d'avant-vente**, puis on pose ses questions au dossier.
 
 - **Ingestion d'un dossier entier** : pièces isolées ou archives `.zip` (imbriquées comprises),
   PDF, DOCX, XLSX, DOC Word 97, TXT/MD ; OCR Tesseract des pages scannées ; doublons détectés.
 - **Classement des pièces** (RC, CCTP, CCAP, AE, DPGF/BPU, Q&R, modification du DCE,
   formulaires, annexes) et **priorité des sources** : une Q&R ou un avenant l'emporte sur le RC.
-- **Recherche hybride** : `bge-m3` (dense) + BM25 français, fusion RRF, reranking
-  `bge-reranker-v2-m3`, filtrable par type de pièce.
-- **Réponses citées et contrôlées** : chaque affirmation renvoie à `[n]` = pièce + page ; les
-  citations hors liste et les **chiffres absents des extraits cités** sont signalés ; si le
-  dossier ne contient pas l'information, le moteur le dit au lieu d'inventer.
-- **Manifeste** : ce qui a été lu, ce qui manque (page scannée, format non pris en charge) et pourquoi.
-- **100 % local possible** (Ollama), API FastAPI, image Docker, CI.
+- **Fiche du marché citée** : acheteur, dates, critères et pondérations, tranches, prix, pièces
+  à fournir ; chaque valeur renvoie à la pièce et à la page, chaque chiffre est vérifié.
+- **Risques pour une Junior-Entreprise**, détectés par règles avec l'extrait exact : régie,
+  astreinte, pénalités non plafonnées, cession de PI, garantie longue, CA minimum, habilitation…
+- **Chiffrage et équipe** : découpage de la mission en lots, JEH à 500 € HT, nombre
+  d'intervenants nécessaire pour tenir le délai, filières SN / 3EA / MF2E.
+- **Décision explicable** sur trois axes (risques CNJE et juridiques, chances de gagner,
+  rentabilité) : chaque point du score est justifié ; un risque bloquant impose un no-go.
+- **Réponse à préparer** : recommandations priorisées et liste des pièces à rendre ; export du
+  dossier d'avant-vente.
+- **Questions citées** : recherche hybride `bge-m3` + BM25 + reranker `bge-reranker-v2-m3` ;
+  citations contrôlées, chiffres vérifiés, abstention si le dossier ne contient pas l'information.
+- **Modèle au choix** : LLM local via Ollama (rien ne sort de la machine) ou modèle par API
+  (Mistral, Claude…) pour les DCE publics. API FastAPI, image Docker, CI.
 
 ## Résultats mesurés (retrieval)
 
@@ -86,7 +97,8 @@ git clone https://github.com/alibennani265-ai/rfp-intelligence-engine.git
 cd rfp-intelligence-engine
 uv sync                                  # dépendances figées par uv.lock
 ollama pull llama3.1:8b                  # LLM local (https://ollama.com)
-uv run uvicorn rfp_engine.api.main:app --port 8000
+make run-api                             # API : http://localhost:8000/docs
+uv run streamlit run app.py              # interface : http://localhost:8501
 ```
 
 Optionnel : `brew install tesseract tesseract-lang poppler` (OCR des pages scannées).
@@ -96,6 +108,7 @@ Optionnel : `brew install tesseract tesseract-lang poppler` (OCR des pages scann
 ```bash
 docker compose up --build -d
 docker compose exec ollama ollama pull llama3.1:8b
+# interface : http://localhost:8501 · API : http://localhost:8000/docs
 ```
 
 ### Utilisation
@@ -123,6 +136,9 @@ Documentation interactive de l'API : http://localhost:8000/docs
 | `DELETE` | `/dossiers/{id}` | Suppression (fichiers + index) |
 | `POST` | `/dossiers/{id}/search` | Recherche, filtrable par type de pièce (`["rc", "qa"]`) |
 | `POST` | `/dossiers/{id}/ask` | Réponse citée + contrôles (`grounded`, `unverified_figures`) |
+| `POST` | `/dossiers/{id}/analysis` | Lance l'analyse d'avant-vente en arrière-plan |
+| `GET` | `/dossiers/{id}/analysis` | Progression et rapport (fiche, risques, chiffrage, décision) |
+| `GET` | `/models` | Modèles disponibles (local, API si la clé est configurée) |
 
 ## Développement
 
@@ -136,20 +152,23 @@ make eval TAG=mon-essai          # évaluation du retrieval (modèles réels)
 src/rfp_engine/
 ├── ingestion/   loaders (formats, OCR) · doc_types (classement) · chunking · dossier (zip, manifeste)
 ├── retrieval/   vector_store (Qdrant + BM25 + RRF + reranker) · models (chargement unique)
-├── synthesis/   answering (citations, contrôles) · llm (LiteLLM) · generator (fiche go/no-go)
+├── analysis/    facts (fiche citée) · risks (règles CNJE) · scoring (chiffrage, go / no-go) · presales
+├── synthesis/   answering (citations, contrôles) · llm (LiteLLM)
+├── domain/      n7 (tarif, capacité, filières, Business Units)
 ├── evaluation/  metrics · evaluator (ablation dense / BM25 / hybride / reranker)
-├── service.py   dossiers : ingestion, recherche, questions
-└── api/         main (routes /dossiers) · legacy (anciennes routes de l'interface Streamlit)
+├── ui/          app (Streamlit) · theme (charte N7) · client (API) · report (export)
+├── service.py   dossiers : ingestion, recherche, questions, analyse en arrière-plan
+└── api/         main (routes FastAPI)
 ```
 
 ## Limites connues et suite
 
-- L'interface Streamlit utilise encore les anciennes routes « un PDF à la fois » ; elle sera
-  refaite autour des dossiers.
-- L'évaluation porte sur le retrieval ; l'évaluation des réponses (fidélité aux sources) et un
-  jeu de questions sur des dossiers complets sont en cours.
-- Un LLM 8B local reste limité pour les raisonnements longs ; tout modèle LiteLLM peut être
-  configuré (`LLM_MODEL`), au prix de la confidentialité si le modèle est distant.
+- Avec `llama3.1:8b` en local sur un MacBook Air, l'analyse complète d'un dossier prend une
+  quinzaine de minutes (huit appels au modèle) ; un modèle par API la ramène à environ une minute.
+- L'évaluation porte sur le retrieval ; l'évaluation des fiches et des réponses (fidélité aux
+  sources) sur des dossiers complets est la prochaine étape.
+- Le chiffrage est une estimation du modèle bornée par des règles : il se valide avec le chef de
+  projet avant d'être reporté dans l'acte d'engagement.
 
 ## Licence
 
