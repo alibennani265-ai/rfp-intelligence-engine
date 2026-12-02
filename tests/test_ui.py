@@ -48,8 +48,8 @@ def test_reports_from_a_previous_version_are_upgraded(report):
     from rfp_engine.ui.report import normalize
 
     old = json.loads(json.dumps(report))
-    for key in ("piloting_jeh", "jeh_low", "jeh_high", "price_low_ht", "price_high_ht", "excluded"):
-        old["pricing"].pop(key)
+    for key in ("piloting_jeh", "jeh_low", "jeh_high", "price_low_ht", "price_high_ht", "excluded", "legacy"):
+        (old if key == "legacy" else old["pricing"]).pop(key, None)
     upgraded = normalize(old)
     assert upgraded["legacy"] and upgraded["pricing"]["jeh_low"] == report["pricing"]["total_jeh"]
     assert "## Chiffrage et équipe" in to_markdown(MANIFEST, old)
@@ -120,8 +120,11 @@ def test_analysis_page_shows_decision_pricing_and_risks(fake, report):
 
 
 def _assistant_page():
+    import streamlit as st
+
     from rfp_engine.ui.views import assistant
 
+    st.session_state.setdefault("chat_context", "dampierre")
     assistant.render()
 
 

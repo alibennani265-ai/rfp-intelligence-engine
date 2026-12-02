@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 from rfp_engine.analysis.facts import INTERNAL_KEYS
@@ -33,7 +34,7 @@ def normalize(report: dict[str, Any]) -> dict[str, Any]:
 
 
 def to_markdown(manifest: dict[str, Any], report: dict[str, Any]) -> str:
-    report = normalize(report)
+    report = normalize(copy.deepcopy(report))  # l'export ne modifie pas le rapport reçu
     decision = report["decision"]
     pricing = report["pricing"]
     lines = [
