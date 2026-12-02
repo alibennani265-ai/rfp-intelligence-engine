@@ -1,4 +1,9 @@
-from rfp_engine.domain.n7 import business_units_for, consultants_needed, match_filieres, price_ht
+from rfp_engine.domain.n7 import (
+    business_units_for,
+    consultants_needed,
+    match_filieres,
+    price_ht,
+)
 
 
 def test_filieres_are_matched_on_vocabulary():

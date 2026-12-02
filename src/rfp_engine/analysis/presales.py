@@ -25,7 +25,14 @@ from rfp_engine.analysis.facts import (
     parse_json_object,
 )
 from rfp_engine.analysis.risks import RiskFinding, detect_risks
-from rfp_engine.analysis.scoring import Decision, Pricing, WorkPackage, build_pricing, clamp_jeh, decide
+from rfp_engine.analysis.scoring import (
+    Decision,
+    Pricing,
+    WorkPackage,
+    build_pricing,
+    clamp_jeh,
+    decide,
+)
 from rfp_engine.domain import n7
 from rfp_engine.synthesis.answering import LLM, to_sources
 

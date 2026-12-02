@@ -1,11 +1,10 @@
 import json
 from datetime import date
 
-from rfp_engine.analysis.facts import GROUPS, coerce, parse_json_object
+from rfp_engine.analysis.facts import GROUPS, Fact, coerce, parse_json_object
 from rfp_engine.analysis.presales import run_analysis
 from rfp_engine.analysis.risks import RiskFinding
 from rfp_engine.analysis.scoring import WorkPackage, build_pricing, decide
-from rfp_engine.analysis.facts import Fact
 
 
 def hit(cid, text, doc_type="rc", page=1):
