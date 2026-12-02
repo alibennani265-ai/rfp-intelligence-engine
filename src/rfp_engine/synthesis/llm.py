@@ -12,9 +12,14 @@ def litellm_chat(
     temperature: float = 0.0,
     context_tokens: int = 8192,
     json_mode: bool = False,
+    max_tokens: int | None = None,
 ) -> LLM:
     """Ollama tronque silencieusement au-delà de sa fenêtre par défaut (2 à 4 k tokens) :
-    la fenêtre est fixée explicitement pour que les dix extraits tiennent dans le prompt."""
+    la fenêtre est fixée explicitement pour que les extraits tiennent dans le prompt.
+
+    La longueur de la réponse est toujours bornée : en mode JSON, un modèle local peut
+    sinon produire des blancs jusqu'à remplir la fenêtre (plus de dix minutes par appel)."""
+    limit = max_tokens or (900 if json_mode else 700)
 
     def call(messages: list[dict[str, str]]) -> str:
         from litellm import completion
@@ -31,6 +36,7 @@ def litellm_chat(
             messages=messages,
             temperature=temperature,
             timeout=timeout_s,
+            max_tokens=limit,
             **kwargs,
         )
         return response.choices[0].message.content or ""
