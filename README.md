@@ -99,9 +99,11 @@ git clone https://github.com/alibennani265-ai/rfp-intelligence-engine.git
 cd rfp-intelligence-engine
 uv sync                                  # dépendances figées par uv.lock
 ollama pull llama3.1:8b                  # LLM local (https://ollama.com)
-make run-api                             # API : http://localhost:8000/docs
-uv run streamlit run app.py              # interface : http://localhost:8501
+./scripts/start.sh                       # API + interface : http://localhost:8501
 ```
+
+Tout se fait ensuite dans l'interface : déposer un PDF ou un zip, lire l'analyse, poser des
+questions. Pour lancer les deux séparément : `make run-api` puis `uv run streamlit run app.py`.
 
 Modèle plus fort et plus rapide, gratuit : créez une clé sur [console.groq.com](https://console.groq.com),
 puis dans `.env` (copié depuis `.env.example`) :
