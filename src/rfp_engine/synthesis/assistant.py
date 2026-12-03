@@ -7,6 +7,7 @@ une réponse de culture générale est permise mais signalée comme telle, sans 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 from typing import Any
 
 from rfp_engine.domain import n7
@@ -21,6 +22,10 @@ from rfp_engine.synthesis.answering import (
 )
 
 MAX_HISTORY_MESSAGES = 6
+# Taille de l'invite bornée pour tenir dans les quotas par minute des API gratuites (≈ 5 000 jetons).
+MAX_SOURCE_CHARS = 9_000
+SOURCE_CHARS_RANGE = (600, 1_600)
+MAX_HISTORY_CHARS = 1_200
 
 ASSISTANT_PROMPT = f"""Tu es l'assistant du pôle commercial de N7 Consulting, Junior-Entreprise de
 l'ENSEEIHT (filières SN, 3EA et MF2E ; le JEH est facturé {n7.JEH_PRICE_HT} € HT, soit environ
@@ -39,6 +44,21 @@ Règles :
 4. Si la question porte sur le dossier et que les extraits ne contiennent pas la réponse,
    écris « INFORMATION ABSENTE DU DOSSIER » et dis ce qu'il faudrait vérifier ou demander.
 5. Réponds en français, de façon structurée et concise."""
+
+
+def _clip(text: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0] + " …"
+
+
+def fit_sources(sources: Sequence[Source], budget: int = MAX_SOURCE_CHARS) -> list[Source]:
+    """Raccourcit chaque extrait pour que l'ensemble tienne dans le budget, sans en retirer aucun."""
+    if not sources:
+        return []
+    low, high = SOURCE_CHARS_RANGE
+    cap = max(low, min(high, budget // len(sources)))
+    return [replace(s, text=_clip(s.text, cap)) for s in sources]
 
 
 def _sources_block(sources: Sequence[Source]) -> str:
@@ -61,7 +81,7 @@ def build_chat_messages(
     ]
     for turn in list(history)[-MAX_HISTORY_MESSAGES:]:
         if turn.get("role") in {"user", "assistant"} and turn.get("content"):
-            messages.append({"role": turn["role"], "content": str(turn["content"])[:4000]})
+            messages.append({"role": turn["role"], "content": _clip(str(turn["content"]), MAX_HISTORY_CHARS)})
     messages.append({"role": "user", "content": question})
     return messages
 
@@ -78,7 +98,7 @@ def chat(
     hits: Sequence[dict[str, Any]],
     llm: LLM,
 ) -> Answer:
-    sources = to_sources(hits)
+    sources = fit_sources(to_sources(hits))
     text = normalize_citations(llm(build_chat_messages(question, history, sources)).strip())
     cited, invalid = parse_citations(text, len(sources))
     cited_sources = [s for s in sources if s.n in cited]

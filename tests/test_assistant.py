@@ -1,5 +1,10 @@
 from rfp_engine.synthesis.answering import to_sources
-from rfp_engine.synthesis.assistant import build_chat_messages, chat, retrieval_query
+from rfp_engine.synthesis.assistant import (
+    MAX_SOURCE_CHARS,
+    build_chat_messages,
+    chat,
+    retrieval_query,
+)
 
 HITS = [
     {"id": "d/rc#1", "text": "Date limite : 15 décembre 2026 à 14 h.", "section": "Article 3",
@@ -34,3 +39,15 @@ def test_cited_general_and_absent_answers():
     assert general.general and general.unverified_figures == []
     absent = chat("Visite obligatoire ?", [], HITS, lambda m: "INFORMATION ABSENTE DU DOSSIER.")
     assert absent.abstained and not absent.general
+
+
+def test_prompt_stays_within_free_api_quotas():
+    long_text = "Le titulaire remet un rapport détaillé de la campagne de mesures. " * 60
+    hits = [{"id": f"d#{i}", "text": long_text, "metadata": {"source_file": f"P{i}.pdf"}} for i in range(10)]
+    history = [{"role": "assistant", "content": long_text}] * 6
+    seen = []
+    chat("Que contient le rapport ?", history, hits, lambda m: seen.append(m) or "Un rapport [10].")
+    system, *turns = seen[0]
+    assert all(f"[{n}] (" in system["content"] for n in range(1, 11))  # aucun extrait retiré
+    assert len(system["content"]) < MAX_SOURCE_CHARS + 3_000
+    assert sum(len(t["content"]) for t in turns) < 9_000
