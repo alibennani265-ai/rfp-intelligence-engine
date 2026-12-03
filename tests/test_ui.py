@@ -131,10 +131,10 @@ def test_analysis_page_shows_decision_pricing_and_risks(fake, report):
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
     assert report["decision"]["verdict"] in html and "n7-step current" in html
-    assert {m.label for m in at.metric} >= {"Charge estimée", "Prix indicatif"}
+    assert "Charge estimée" in html and "Prix indicatif HT" in html
     assert any(b.label == "Suite : Fiche du marché →" for b in at.button)
 
-    at.session_state["section"] = "Chiffrage et équipe"
+    at.session_state["section"] = "Chiffrage"
     at.run()
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)

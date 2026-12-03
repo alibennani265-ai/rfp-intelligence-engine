@@ -16,7 +16,7 @@ from rfp_engine.ui.client import ApiClient, ApiError
 from rfp_engine.ui.report import normalize, to_markdown
 
 SECTIONS = (
-    "Décision", "Fiche du marché", "Risques", "Chiffrage et équipe", "Méthodologie", "Réponse à préparer", "Pièces",
+    "Décision", "Fiche du marché", "Risques", "Chiffrage", "Méthodologie", "Réponse", "Pièces",
 )
 GROUP_TITLES = {
     "identite": "Identité du marché",
@@ -84,6 +84,9 @@ def _header(dossiers: list[dict[str, Any]], manifest: dict[str, Any], job: dict[
         tile, text, actions = st.columns([1.1, 6.4, 3], vertical_alignment="center")
         tile.markdown(theme.tile(manifest["name"], small=True), unsafe_allow_html=True)
         subtitle = " · ".join(x for x in (_fact(report, "acheteur"), _fact(report, "objet")) if x)
+        if not subtitle:
+            method = (report or {}).get("methodology") or {}
+            subtitle = method.get("title") or ("Analyse terminée" if report else "Dossier importé, analyse à lancer")
         pills = [theme.pill(theme.plural(manifest["n_documents"], "pièce"))]
         if report:
             pills.insert(0, theme.verdict_pill(report["decision"]["verdict"]))
@@ -93,7 +96,7 @@ def _header(dossiers: list[dict[str, Any]], manifest: dict[str, Any], job: dict[
         text.markdown(
             f'<div class="n7-eyebrow">Analyse et décision</div><div class="n7-head"><div>'
             f'<h2>{escape(manifest["name"])}</h2>'
-            f"<p>{escape(subtitle or 'Dossier importé, analyse à lancer')}</p>"
+            f"<p>{escape(subtitle)}</p>"
             f'<div style="margin-top:.5rem">{"".join(pills)}</div></div></div>',
             unsafe_allow_html=True,
         )
@@ -175,9 +178,10 @@ def _decision(report: dict[str, Any]) -> None:
     with left:
         theme.html(theme.verdict_card(decision))
         st.write("")
-        a, b = st.columns(2)
-        a.metric("Charge estimée", f"{pricing['total_jeh']} JEH")
-        b.metric("Prix indicatif", state.euros(pricing["total_ht"]), help="HT, frais de structure de 5 % compris")
+        theme.html(theme.kpis([
+            (f"{pricing['total_jeh']} JEH", "Charge estimée", ""),
+            (state.euros(pricing["total_ht"]), "Prix indicatif HT", "gold"),
+        ]))
         st.caption(
             f"Prestation {state.euros(pricing['price_ht'])} HT + frais de structure "
             f"{state.euros(pricing['structure_fee_ht'])}. Fourchette : {pricing['jeh_low']} à "
@@ -421,11 +425,11 @@ def _report(client: ApiClient, manifest: dict[str, Any], report: dict[str, Any],
         _facts(report)
     elif section == "Risques":
         _risks(report)
-    elif section == "Chiffrage et équipe":
+    elif section == "Chiffrage":
         _pricing(report)
     elif section == "Méthodologie":
         _methodology(client, manifest, report)
-    elif section == "Réponse à préparer":
+    elif section == "Réponse":
         _response(manifest, report)
     else:
         _pieces(client, manifest)

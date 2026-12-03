@@ -157,9 +157,10 @@ p, li {{ color: #2B3550; }}
 .n7-head h2 {{ margin: 0; font-size: 1.55rem; padding: 0; }}
 .n7-head p {{ margin: .2rem 0 0; color: {MUTED}; }}
 .n7-verdict {{ border-radius: 20px; padding: 1.3rem 1.5rem; color: #fff; }}
+.n7-verdict .top {{ display: flex; justify-content: space-between; align-items: flex-end; gap: .8rem; }}
 .n7-verdict .label {{ font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; opacity: .85; font-weight: 700; }}
 .n7-verdict .value {{ font-size: 2.1rem; font-weight: 800; line-height: 1.1; margin-top: .2rem; }}
-.n7-verdict .score {{ float: right; font-size: 2.3rem; font-weight: 800; }}
+.n7-verdict .score {{ font-size: 2.1rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }}
 .n7-verdict .blocking {{ margin-top: .6rem; font-size: .92rem; }}
 .n7-axis h4 {{ margin: 0 0 .3rem; font-size: 1.02rem; padding: 0; }}
 .n7-bar {{ height: 9px; background: #EEF1F6; border-radius: 99px; overflow: hidden; margin: .35rem 0 .7rem; }}
@@ -288,8 +289,9 @@ def verdict_card(decision: dict[str, Any]) -> str:
     if decision.get("blocking"):
         blocking = f'<div class="blocking">Bloquant : {escape(" ; ".join(decision["blocking"]))}</div>'
     return (
-        f'<div class="n7-verdict" style="background:{color}"><span class="score">{decision["overall"]}/100</span>'
-        f'<div class="label">Recommandation</div><div class="value">{escape(label)}</div>{blocking}</div>'
+        f'<div class="n7-verdict" style="background:{color}"><div class="label">Recommandation</div>'
+        f'<div class="top"><div class="value">{escape(label)}</div><div class="score">{decision["overall"]}/100</div>'
+        f"</div>{blocking}</div>"
     )
 
 
