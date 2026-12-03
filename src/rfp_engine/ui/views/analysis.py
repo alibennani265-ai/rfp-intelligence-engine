@@ -1,4 +1,4 @@
-"""Analyse d'un dossier : décision, fiche citée, risques, chiffrage, réponse à préparer, pièces."""
+"""Étapes 2 à 4 du parcours : analyser le dossier, décider, préparer la réponse."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from rfp_engine.ui import state, theme
 from rfp_engine.ui.client import ApiClient, ApiError
 from rfp_engine.ui.report import normalize, to_markdown
 
+SECTIONS = ("Décision", "Fiche du marché", "Risques", "Chiffrage et équipe", "Réponse à préparer", "Pièces")
 GROUP_TITLES = {
     "identite": "Identité du marché",
     "calendrier": "Dates clés",
@@ -30,6 +31,7 @@ STATUS_LABELS = {
     "duplicate": "Doublon",
 }
 PRIORITY_ICONS = {1: ":material/priority_high:", 2: ":material/arrow_upward:", 3: ":material/check_small:"}
+STALLED_AFTER_S = 150
 
 
 def _fact(report: dict[str, Any] | None, key: str) -> str | None:
@@ -39,62 +41,132 @@ def _fact(report: dict[str, Any] | None, key: str) -> str | None:
     return None
 
 
-@st.fragment(run_every=3)
-def _progress(client: ApiClient, dossier_id: str) -> None:
-    job = client.analysis(dossier_id)
-    if job["status"] != "running":
-        st.rerun()
-    with st.container(border=True):
-        st.progress(float(job.get("progress") or 0.0), text=f"Analyse en cours · {job.get('step')}")
-        st.caption(f"Modèle : {job.get('model')}. Avec un modèle local, comptez plusieurs minutes ; "
-                   "avec Groq, moins d'une minute.")
+def _model_name(model: str | None) -> str:
+    return (model or "—").split("/")[-1]
 
 
-def _header(client: ApiClient, manifest: dict[str, Any], job: dict[str, Any]) -> None:
+# ------------------------------------------------------------------ navigation entre sections
+
+
+def _keep_section() -> None:
+    """Un clic sur la section active la désélectionne : on la garde."""
+    if st.session_state.get("section") is None:
+        st.session_state["section"] = st.session_state.get("last-section", SECTIONS[0])
+
+
+def _goto(section: str) -> None:
+    st.session_state["section"] = section
+
+
+def _next(section: str) -> None:
+    """Bouton « étape suivante » en bas de chaque section."""
+    following = SECTIONS[SECTIONS.index(section) + 1] if section != SECTIONS[-1] else None
+    if following:
+        st.write("")
+        _, right = st.columns([3, 1])
+        right.button(f"Suite : {following} →", key=f"wide-next-{section}", on_click=_goto, args=(following,))
+
+
+# ------------------------------------------------------------------ en-tête
+
+
+def _header(dossiers: list[dict[str, Any]], manifest: dict[str, Any], job: dict[str, Any], step: int) -> None:
     report = job.get("report")
-    with st.container(border=True):
-        tile, text, actions = st.columns([1.1, 6, 3], vertical_alignment="center")
+    with theme.panel("head"):
+        tile, text, actions = st.columns([1.1, 6.4, 3], vertical_alignment="center")
         tile.markdown(theme.tile(manifest["name"], small=True), unsafe_allow_html=True)
         subtitle = " · ".join(x for x in (_fact(report, "acheteur"), _fact(report, "objet")) if x)
-        pills = [theme.pill(f"{manifest['n_documents']} pièces")]
+        pills = [theme.pill(theme.plural(manifest["n_documents"], "pièce"))]
         if report:
             pills.insert(0, theme.verdict_pill(report["decision"]["verdict"]))
             pills.append(theme.deadline_pill(report["decision"].get("days_left")))
             if _fact(report, "date_limite"):
                 pills.append(theme.pill(f"Remise : {_fact(report, 'date_limite')}"))
         text.markdown(
-            f'<div class="n7-head"><div><h2>{escape(manifest["name"])}</h2>'
-            f"<p>{escape(subtitle or 'Analyse non lancée')}</p>"
+            f'<div class="n7-eyebrow">Analyse et décision</div><div class="n7-head"><div>'
+            f'<h2>{escape(manifest["name"])}</h2>'
+            f"<p>{escape(subtitle or 'Dossier importé, analyse à lancer')}</p>"
             f'<div style="margin-top:.5rem">{"".join(pills)}</div></div></div>',
             unsafe_allow_html=True,
         )
         with actions:
-            running = job["status"] == "running"
-            label = "Relancer l'analyse" if report else "Lancer l'analyse"
-            if st.button(label, key="gold-launch", disabled=running):
+            ids = [d["dossier_id"] for d in dossiers]
+            names = {d["dossier_id"]: d["name"] for d in dossiers}
+            chosen = st.selectbox("Changer de dossier", ids, index=ids.index(manifest["dossier_id"]),
+                                  format_func=names.get, label_visibility="collapsed")
+            if chosen != manifest["dossier_id"]:
+                state.select(chosen)
+                st.rerun()
+            if st.button("Poser une question", key="wide-ask", icon=":material/forum:"):
+                st.session_state["chat_context"] = manifest["dossier_id"]
+                state.go("assistant")
+        theme.html(theme.stepper(step))
+
+
+# ------------------------------------------------------------------ analyse : lancement, progression
+
+
+def _launch(client: ApiClient, dossier_id: str, again: bool = False) -> None:
+    with theme.panel("launch"):
+        left, right = st.columns([3, 2], gap="large", vertical_alignment="center")
+        with left:
+            theme.html(theme.heading("Relancer l'analyse" if again else "Lancer l'analyse d'avant-vente"))
+            st.markdown(
+                "L'outil lit tout le dossier et prépare :\n"
+                "- la **fiche du marché**, chaque information citée avec sa pièce et sa page ;\n"
+                "- les **risques CNJE et juridiques** et la façon de les parer ;\n"
+                "- le **chiffrage en JEH**, l'équipe par filière et le prix ;\n"
+                "- la **décision go / no-go** sur trois axes, puis les **pièces à rendre**."
+            )
+        with right:
+            theme.html(
+                f'<p class="n7-muted">Modèle : <b>{escape(_model_name(state.model()))}</b><br>'
+                "Durée : 1 à 2 minutes par API, plusieurs minutes en local.</p>"
+            )
+            if st.button("Relancer l'analyse" if again else "Lancer l'analyse", type="primary", key="wide-launch"):
                 try:
-                    client.start_analysis(manifest["dossier_id"], state.model())
+                    client.start_analysis(dossier_id, state.model())
                 except ApiError as exc:
                     st.error(str(exc))
                 else:
                     st.rerun()
-            if st.button("Poser une question", key="ask-dossier"):
-                st.session_state["chat_context"] = manifest["dossier_id"]
-                state.go("assistant")
-            if report:
-                st.download_button(
-                    "Exporter (.md)",
-                    to_markdown(manifest, report),
-                    file_name=f"avant-vente-{manifest['dossier_id']}.md",
-                    mime="text/markdown",
-                )
+
+
+@st.fragment(run_every=2)
+def _progress(client: ApiClient, dossier_id: str) -> None:
+    job = client.analysis(dossier_id)
+    if job["status"] != "running":
+        st.rerun()
+    progress = float(job.get("progress") or 0.0)
+    with theme.panel("progress"):
+        theme.html(
+            theme.heading(
+                "Analyse en cours",
+                f"Modèle {_model_name(job.get('model'))} · {theme.duration(job.get('elapsed_s'))} écoulées · "
+                "la page se met à jour toute seule",
+            )
+        )
+        st.progress(max(progress, 0.03), text=job.get("step") or "Démarrage")
+        theme.html(theme.progress_steps(progress))
+        idle = job.get("idle_s") or 0
+        if idle > STALLED_AFTER_S:
+            st.warning(
+                f"Aucune avancée depuis {theme.duration(idle)}. Le modèle met du temps à répondre : "
+                "un modèle local peut prendre plusieurs minutes par étape. Si rien ne bouge, choisissez un "
+                "modèle par API dans la barre latérale et relancez, ou redémarrez avec ./scripts/start.sh.",
+                icon=":material/hourglass_top:",
+            )
+
+
+# ------------------------------------------------------------------ sections du rapport
 
 
 def _decision(report: dict[str, Any]) -> None:
     decision, pricing = report["decision"], report["pricing"]
     left, right = st.columns([5, 7], gap="large")
     with left:
-        st.markdown(theme.verdict_card(decision), unsafe_allow_html=True)
+        theme.html(theme.verdict_card(decision))
+        st.write("")
         a, b = st.columns(2)
         a.metric("Charge estimée", f"{pricing['total_jeh']} JEH")
         b.metric("Prix indicatif", state.euros(pricing["price_ht"]))
@@ -103,15 +175,18 @@ def _decision(report: dict[str, Any]) -> None:
             f"{state.euros(pricing['price_low_ht'])} à {state.euros(pricing['price_high_ht'])} HT."
         )
         if report.get("summary"):
-            with st.container(border=True):
-                st.markdown("#### Synthèse")
+            with theme.panel("summary"):
+                theme.html(theme.heading("Synthèse"))
                 st.write(report["summary"])
     with right:
-        for axis in decision["axes"]:
-            with st.container(border=True):
-                st.markdown(theme.axis_card(axis), unsafe_allow_html=True)
-    for warning in report.get("warnings", []):
-        st.caption(f":material/info: {warning}")
+        for i, axis in enumerate(decision["axes"]):
+            with theme.panel(f"axis-{i}"):
+                theme.html(theme.axis_card(axis))
+    warnings = report.get("warnings", [])
+    if warnings:
+        with st.expander(f"Limites de l'analyse ({len(warnings)})", icon=":material/info:"):
+            for warning in warnings:
+                st.markdown(f"- {warning}")
 
 
 def _facts(report: dict[str, Any]) -> None:
@@ -121,38 +196,44 @@ def _facts(report: dict[str, Any]) -> None:
             groups.setdefault(fact["group"], []).append(fact)
     columns = st.columns(2, gap="large")
     for i, (group, facts) in enumerate(groups.items()):
-        with columns[i % 2], st.container(border=True):
-            st.markdown(f"#### {GROUP_TITLES.get(group, group)}")
+        with columns[i % 2], theme.panel(f"facts-{group}"):
+            found = sum(1 for f in facts if f["found"])
+            theme.html(theme.heading(GROUP_TITLES.get(group, group), f"{found} sur {len(facts)} trouvés"))
             for fact in facts:
                 warn = " :orange[· chiffre à vérifier]" if fact["unverified"] else ""
                 value = fact["display"] if fact["found"] else ":gray[Non trouvé dans le dossier]"
                 st.markdown(f"**{fact['label']}**{warn}  \n{value}")
                 where = sorted({s["location"] for s in fact["sources"]})
                 if where:
-                    st.markdown("".join(theme.pill(w) for w in where), unsafe_allow_html=True)
+                    theme.html("".join(theme.pill(w) for w in where))
 
 
 def _risks(report: dict[str, Any]) -> None:
     if not report["risks"]:
         st.success("Aucune clause à risque détectée pour une Junior-Entreprise.", icon=":material/verified:")
-    for risk in report["risks"]:
-        with st.container(border=True):
-            st.markdown(f"{theme.severity(risk['severity'])}<b>{escape(risk['title'])}</b>", unsafe_allow_html=True)
+    for i, risk in enumerate(report["risks"]):
+        with theme.panel(f"risk-{i}"):
+            theme.html(f"{theme.severity(risk['severity'])}<b>{escape(risk['title'])}</b>")
             st.markdown(f"{risk['why']}  \n**Parade :** {risk['mitigation']}")
             with st.expander(f"Extraits du dossier ({len(risk['evidence'])})"):
                 for ev in risk["evidence"]:
-                    st.markdown(theme.excerpt(ev["location"], ev["excerpt"]), unsafe_allow_html=True)
+                    theme.html(theme.excerpt(ev["location"], ev["excerpt"]))
     st.caption("Détection par règles sur l'ensemble du dossier : chaque risque renvoie à la pièce et à la page.")
 
 
 def _pricing(report: dict[str, Any]) -> None:
     pricing = report["pricing"]
-    a, b, c, d = st.columns(4)
-    a.metric("Charge", f"{pricing['total_jeh']} JEH", help=f"Fourchette {pricing['jeh_low']}–{pricing['jeh_high']} JEH")
-    b.metric("Prix HT", state.euros(pricing["price_ht"]),
-             help=f"{state.euros(pricing['price_low_ht'])} à {state.euros(pricing['price_high_ht'])}")
-    c.metric("Délai", f"{pricing['weeks']:g} sem." if pricing.get("weeks") else "—")
-    d.metric("Intervenants", pricing.get("consultants") or sum(pricing["team"].values()) or "—")
+    consultants = pricing.get("consultants") or sum(pricing["team"].values())
+    theme.html(
+        theme.kpis(
+            [
+                (f"{pricing['total_jeh']} JEH", f"Charge ({pricing['jeh_low']} à {pricing['jeh_high']})", ""),
+                (state.euros(pricing["price_ht"]), "Prix HT", "gold"),
+                (f"{pricing['weeks']:g} sem." if pricing.get("weeks") else "—", "Délai", ""),
+                (str(consultants or "—"), "Intervenants", ""),
+            ]
+        )
+    )
     rows = [
         {
             "Tâche": p["title"],
@@ -166,20 +247,20 @@ def _pricing(report: dict[str, Any]) -> None:
     if pricing["piloting_jeh"]:
         rows.append({"Tâche": "Pilotage, rédaction et restitutions", "Complexité": "20 %", "Filière": "Chef de projet",
                      "JEH": pricing["piloting_jeh"], "Montant HT": state.euros(pricing["piloting_jeh"] * JEH_PRICE_HT)})
-    with st.container(border=True):
-        st.markdown("#### Découpage de la mission")
+    with theme.panel("packages"):
+        theme.html(theme.heading("Découpage de la mission", "Une ligne par tâche du cahier des charges"))
         if rows:
-            st.dataframe(pd.DataFrame(rows), hide_index=True)
+            st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
         else:
             st.info("Les tâches n'ont pas pu être identifiées dans le cahier des charges.")
     left, right = st.columns(2, gap="large")
-    with left, st.container(border=True):
-        st.markdown("#### Équipe proposée")
+    with left, theme.panel("team"):
+        theme.html(theme.heading("Équipe proposée"))
         for code, count in pricing["team"].items():
             filiere = FILIERES.get(code)
             st.markdown(f"**{count} × {code}** · {filiere.profil if filiere else ''}")
-    with right, st.container(border=True):
-        st.markdown("#### Comment c'est calculé")
+    with right, theme.panel("method"):
+        theme.html(theme.heading("Comment c'est calculé"))
         st.markdown(
             f"Le modèle liste les tâches et leur complexité ; le reste est calculé : simple 1 JEH, "
             f"moyenne 2, complexe 4, pilotage 20 %, 1 JEH = {JEH_PRICE_HT} € HT ≈ 15 h d'un intervenant."
@@ -188,17 +269,28 @@ def _pricing(report: dict[str, Any]) -> None:
             st.caption(note)
 
 
-def _response(report: dict[str, Any]) -> None:
+def _response(manifest: dict[str, Any], report: dict[str, Any]) -> None:
     left, right = st.columns([7, 5], gap="large")
-    with left, st.container(border=True):
-        st.markdown("#### Recommandations")
+    with left, theme.panel("recommendations"):
+        theme.html(theme.heading("Recommandations", "Par ordre de priorité"))
         for rec in report["recommendations"]:
             icon = PRIORITY_ICONS.get(rec["priority"], ":material/check_small:")
             st.markdown(f"{icon} **{rec['category']}** · {rec['text']}")
-    with right, st.container(border=True):
-        st.markdown("#### Pièces à rendre")
-        for i, item in enumerate(report["checklist"]):
-            st.checkbox(item["piece"], key=f"check-{report['dossier_id']}-{i}", help=item["origin"])
+    with right:
+        with theme.panel("checklist"):
+            theme.html(theme.heading("Pièces à rendre", "Cochez au fur et à mesure"))
+            for i, item in enumerate(report["checklist"]):
+                st.checkbox(item["piece"], key=f"check-{report['dossier_id']}-{i}", help=item["origin"])
+        with theme.panel("export"):
+            theme.html(theme.heading("Partager le dossier d'avant-vente"))
+            st.download_button(
+                "Télécharger (.md)",
+                to_markdown(manifest, report),
+                file_name=f"avant-vente-{manifest['dossier_id']}.md",
+                mime="text/markdown",
+                key="wide-export",
+                icon=":material/download:",
+            )
 
 
 def _pieces(client: ApiClient, manifest: dict[str, Any]) -> None:
@@ -214,9 +306,11 @@ def _pieces(client: ApiClient, manifest: dict[str, Any]) -> None:
         }
         for d in manifest["documents"]
     ]
-    with st.container(border=True):
-        st.dataframe(pd.DataFrame(rows), hide_index=True)
-    with st.expander("Supprimer ce dossier"):
+    with theme.panel("pieces"):
+        theme.html(theme.heading("Pièces du dossier", theme.plural(len(rows), "pièce") + " lue"
+                                 + ("s" if len(rows) > 1 else "")))
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    with st.expander("Supprimer ce dossier", icon=":material/delete:"):
         confirm = st.checkbox("Je confirme la suppression des pièces et de l'index", key="confirm-delete")
         if st.button("Supprimer définitivement", disabled=not confirm, key="delete"):
             client.delete_dossier(manifest["dossier_id"])
@@ -224,51 +318,63 @@ def _pieces(client: ApiClient, manifest: dict[str, Any]) -> None:
             state.go("dashboard")
 
 
+def _report(client: ApiClient, manifest: dict[str, Any], report: dict[str, Any], section: str) -> None:
+    if report["legacy"]:
+        st.warning("Ce rapport vient d'une version précédente de l'analyse : relancez-la pour le nouveau chiffrage.",
+                   icon=":material/update:")
+    if section == "Décision":
+        _decision(report)
+    elif section == "Fiche du marché":
+        _facts(report)
+    elif section == "Risques":
+        _risks(report)
+    elif section == "Chiffrage et équipe":
+        _pricing(report)
+    elif section == "Réponse à préparer":
+        _response(manifest, report)
+    else:
+        _pieces(client, manifest)
+        with st.expander("Relancer l'analyse", icon=":material/refresh:"):
+            _launch(client, manifest["dossier_id"], again=True)
+    _next(section)
+
+
+# ------------------------------------------------------------------ page
+
+
 def render() -> None:
     client = state.api()
     dossiers = client.dossiers()
     if not dossiers:
-        st.markdown(theme.page_title("Analyse", "Aucun dossier pour l'instant."), unsafe_allow_html=True)
-        if st.button("+ Nouvel appel d'offres", type="primary", key="empty-new"):
+        theme.html(theme.page_title("Analyse et décision", "Aucun dossier pour l'instant : commencez par l'import."))
+        if st.button("Importer un appel d'offres", type="primary", key="wide-empty-new"):
             state.go("upload")
         return
     ids = [d["dossier_id"] for d in dossiers]
-    names = {d["dossier_id"]: d["name"] for d in dossiers}
-    current = state.dossier_id() if state.dossier_id() in ids else ids[0]
-    title, picker = st.columns([6, 3], vertical_alignment="bottom")
-    title.markdown(theme.page_title("Analyse d'avant-vente", "Décision go / no-go et dossier de réponse"),
-                   unsafe_allow_html=True)
-    selected = picker.selectbox("Dossier", ids, index=ids.index(current), format_func=names.get)
+    selected = state.dossier_id() if state.dossier_id() in ids else ids[0]
     state.select(selected)
-
     manifest = client.dossier(selected)
     job = client.analysis(selected)
     report = normalize(job["report"]) if job.get("report") else None
     job["report"] = report
-    _header(client, manifest, job)
-    if job["status"] == "running":
-        _progress(client, selected)
-    elif job["status"] == "error":
-        st.error(f"L'analyse a échoué : {job.get('error')}")
+    running = job["status"] == "running"
 
-    if report and report["legacy"]:
-        st.warning("Ce rapport vient d'une version précédente de l'analyse : relancez-la pour le nouveau chiffrage.",
-                   icon=":material/update:")
-    tabs = st.tabs(["Décision", "Fiche du marché", "Risques", "Chiffrage et équipe", "Réponse à préparer", "Pièces"])
-    if report:
-        with tabs[0]:
-            _decision(report)
-        with tabs[1]:
-            _facts(report)
-        with tabs[2]:
-            _risks(report)
-        with tabs[3]:
-            _pricing(report)
-        with tabs[4]:
-            _response(report)
-    else:
-        for tab in tabs[:5]:
-            with tab:
-                st.info("Disponible une fois l'analyse terminée.", icon=":material/hourglass_top:")
-    with tabs[5]:
+    st.session_state.setdefault("section", SECTIONS[0])
+    section = st.session_state["section"] or SECTIONS[0]
+    step = 1 if running or not report else 3 if section in SECTIONS[4:] else 2
+    _header(dossiers, manifest, job, step)
+
+    if running:
+        _progress(client, selected)
+        return
+    if job["status"] == "error":
+        st.error(f"L'analyse a échoué : {job.get('error')}", icon=":material/error:")
+    if not report:
+        _launch(client, selected, again=job["status"] == "error")
         _pieces(client, manifest)
+        return
+    section = st.segmented_control("Section", SECTIONS, key="section", on_change=_keep_section,
+                                   label_visibility="collapsed") or SECTIONS[0]
+    st.session_state["last-section"] = section
+    st.write("")
+    _report(client, manifest, report, section)

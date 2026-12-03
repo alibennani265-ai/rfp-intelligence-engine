@@ -13,8 +13,8 @@ def render() -> None:
     client = state.api()
     st.markdown(theme.page_title("Paramètres", "Modèles d'IA, profil N7 et état du service"), unsafe_allow_html=True)
     left, right = st.columns(2, gap="large")
-    with left, st.container(border=True):
-        st.markdown("#### Modèles d'IA")
+    with left, theme.panel("models"):
+        theme.html(theme.heading("Modèles d'IA"))
         for model in client.models():
             icon = ":material/check_circle:" if model["available"] else ":material/lock:"
             kind = "local, rien ne sort de la machine" if model["local"] else "par API"
@@ -24,16 +24,17 @@ def render() -> None:
             "ajoutez dans le fichier .env `API_LLM_MODEL=groq/openai/gpt-oss-120b` et "
             "`GROQ_API_KEY=…`, et relancez l'API."
         )
-    with right, st.container(border=True):
-        st.markdown("#### Service")
+    with right, theme.panel("service"):
+        theme.html(theme.heading("Service"))
         health = client.health()
         st.markdown(
             f"**Version** {health['version']} · **Dossiers** {health['dossiers']}  \n"
             f"**Recherche** {health['embedding_model']} + {health.get('reranker_model') or 'sans reranker'}  \n"
             f"**OCR des pages scannées** {'actif' if health['ocr'] else 'inactif (installer tesseract)'}"
         )
-    with st.container(border=True):
-        st.markdown("#### Profil N7 utilisé pour le chiffrage")
+    st.write("")
+    with theme.panel("profile"):
+        theme.html(theme.heading("Profil N7 utilisé pour le chiffrage"))
         a, b, c = st.columns(3)
         a.metric("Prix du JEH", f"{n7.JEH_PRICE_HT} € HT")
         b.metric("Charge d'un JEH", f"≈ {n7.HOURS_PER_JEH} h / semaine")
@@ -41,4 +42,5 @@ def render() -> None:
         st.dataframe(
             pd.DataFrame([{"Filière": f.code, "Nom": f.nom, "Profil": f.profil} for f in n7.FILIERES.values()]),
             hide_index=True,
+            width="stretch",
         )

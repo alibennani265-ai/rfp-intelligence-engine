@@ -5,7 +5,12 @@ from __future__ import annotations
 import re
 from html import escape
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+import streamlit as st
+
+if TYPE_CHECKING:
+    from streamlit.delta_generator import DeltaGenerator
 
 ASSETS = Path(__file__).parent / "assets"
 LOGO = str(ASSETS / "n7_logo.svg")
@@ -14,6 +19,7 @@ ICON = str(ASSETS / "n7_icon.svg")
 NAVY = "#1E2B4D"
 NAVY_SOFT = "#3B5B86"
 GOLD = "#EEB443"
+GOLD_DARK = "#E0A42F"
 BG = "#F5F7FB"
 LINE = "#E6EBF2"
 MUTED = "#6B7A99"
@@ -25,6 +31,12 @@ VERDICT_STYLE = {
 }
 SEVERITY_COLORS = {"bloquant": RED, "majeur": AMBER, "mineur": "#4B5563"}
 
+JOURNEY = ("Importer le dossier", "Analyser", "Décider", "Préparer la réponse")
+ANALYSIS_STEPS = (
+    "Identité du marché", "Dates clés", "Critères de jugement", "Exécution", "Prix et paiement",
+    "Pièces à fournir", "Risques CNJE et juridiques", "Chiffrage et équipe", "Synthèse",
+)
+
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
@@ -32,9 +44,12 @@ html, body, .stApp, h1, h2, h3, h4, h5, h6, p, li, label, button, input, textare
   font-family: 'Nunito', 'Avenir Next', 'Segoe UI', sans-serif;
 }}
 .stApp {{ background: {BG}; }}
-header[data-testid="stHeader"] {{ background: transparent; }}
-.block-container {{ padding-top: 2.4rem; max-width: 1320px; }}
+header[data-testid="stHeader"] {{ background: transparent; height: 2.6rem; }}
+[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stMainMenu"], .stAppDeployButton,
+#MainMenu, [data-testid="stStatusWidget"] {{ display: none !important; }}
+.block-container {{ padding-top: 2rem; padding-bottom: 3rem; max-width: 1240px; }}
 h1, h2, h3, h4 {{ color: {NAVY}; font-weight: 800; }}
+p, li {{ color: #2B3550; }}
 
 /* Barre latérale */
 [data-testid="stSidebar"] {{ background: #FFFFFF; border-right: 1px solid {LINE}; }}
@@ -48,41 +63,58 @@ h1, h2, h3, h4 {{ color: {NAVY}; font-weight: 800; }}
 [data-testid="stSidebarNavLink"]:hover {{ background: #F2F5FA; }}
 [data-testid="stSidebarNavLink"][aria-current="page"] {{ background: {GOLD}; border-color: {NAVY}; }}
 [data-testid="stSidebarNavLink"][aria-current="page"] span {{ font-weight: 800; }}
+[data-testid="stSidebarUserContent"] {{ padding-top: .4rem; }}
+.n7-side-label {{ color: #8A97B1; text-transform: uppercase; font-size: .72rem; letter-spacing: .08em;
+  font-weight: 800; margin: .4rem 0 .35rem; }}
+.n7-side-card {{ background: {BG}; border: 1px solid {LINE}; border-radius: 14px; padding: .7rem .8rem;
+  margin-bottom: .9rem; }}
+.n7-side-card b {{ color: {NAVY}; display: block; line-height: 1.3; }}
+.n7-side-card span {{ color: {MUTED}; font-size: .85rem; }}
 
-/* Boutons */
-.stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {{
-  border-radius: 12px; font-weight: 700; padding: .55rem 1.15rem; transition: all .15s ease; }}
-.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] {{
-  background: {NAVY}; border: 1px solid {NAVY}; color: #fff; }}
-.stButton > button[kind="primary"]:hover {{ background: #26375F; border-color: #26375F; }}
+/* Boutons : or pour l'action principale, contour marine pour le reste */
+.stButton > button, .stDownloadButton > button, .stFormSubmitButton > button, .stLinkButton > a {{
+  border-radius: 12px; font-weight: 700; padding: .55rem 1.15rem; transition: all .15s ease; min-height: 2.75rem; }}
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"],
+[class*="st-key-gold"] button {{ background: {GOLD} !important; border: 1.5px solid {GOLD} !important;
+  color: {NAVY} !important; box-shadow: 0 2px 6px rgba(238, 180, 67, .35); }}
+.stButton > button[kind="primary"]:hover, [class*="st-key-gold"] button:hover {{
+  background: {GOLD_DARK} !important; border-color: {NAVY} !important; }}
+.stButton > button[kind="primary"] p, [class*="st-key-gold"] button p {{ color: {NAVY}; font-weight: 800; }}
 .stButton > button[kind="secondary"], .stDownloadButton > button {{
-  background: #F7F9FC; border: 1.5px solid #D5DEEA; color: {NAVY}; }}
-.stButton > button[kind="secondary"]:hover {{ border-color: {NAVY}; color: {NAVY}; }}
-[class*="st-key-card"] button, [class*="st-key-card"] .stButton {{ width: 100%; }}
-[class*="st-key-gold"] button {{ background: {GOLD} !important; border: 1px solid {GOLD} !important;
-  color: {NAVY} !important; }}
-[class*="st-key-gold"] button:hover {{ background: #E5A82E !important; }}
+  background: #FFFFFF; border: 1.5px solid #D5DEEA; color: {NAVY}; }}
+.stButton > button[kind="secondary"]:hover, .stDownloadButton > button:hover {{
+  border-color: {NAVY}; color: {NAVY}; background: #F7F9FC; }}
+.stButton > button[kind="tertiary"] {{ color: {NAVY_SOFT}; font-weight: 700; padding: .2rem .4rem; min-height: 0; }}
+[class*="st-key-card"] button, [class*="st-key-wide"] button {{ width: 100%; }}
+
+/* Navigation entre sections (contrôle segmenté) */
+[data-testid="stButtonGroup"] {{ background: #FFFFFF; border: 1px solid {LINE}; border-radius: 16px;
+  padding: .3rem; box-shadow: 0 1px 3px rgba(30, 43, 77, .05); }}
+[data-testid="stBaseButton-segmented_control"], [data-testid="stBaseButton-segmented_controlActive"] {{
+  border: none !important; border-radius: 12px !important; font-weight: 700; padding: .5rem 1rem;
+  color: {MUTED}; background: transparent; }}
+[data-testid="stBaseButton-segmented_controlActive"] {{ background: {NAVY} !important; color: #FFFFFF !important; }}
+[data-testid="stBaseButton-segmented_controlActive"] p {{ color: #FFFFFF; }}
 
 /* Champs */
 [data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] {{
-  border-radius: 12px !important; }}
-[data-testid="stFileUploaderDropzone"] {{ border-radius: 16px; border: 2px dashed #C9D4E3; background: #FAFBFD; }}
+  border-radius: 12px !important; background: #FFFFFF; }}
+[data-testid="stFileUploaderDropzone"] {{ border-radius: 18px; border: 2px dashed #C2CEE0; background: #FAFBFD;
+  padding: 2.2rem 1.2rem; }}
+[data-testid="stFileUploaderDropzone"]:hover {{ border-color: {GOLD}; background: #FFFBF2; }}
 
-/* Cartes (conteneurs à bordure) */
-[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {{
-  background: #FFFFFF; border-radius: 20px; border: 1px solid {LINE};
-  box-shadow: 0 1px 3px rgba(30, 43, 77, .05); }}
-
-/* Onglets */
-.stTabs [data-baseweb="tab-list"] {{ gap: .4rem; border-bottom: 1px solid {LINE}; }}
-.stTabs [data-baseweb="tab"] {{ font-weight: 700; color: {MUTED}; padding: .6rem .9rem; }}
-.stTabs [aria-selected="true"] {{ color: {NAVY}; }}
-.stTabs [data-baseweb="tab-highlight"] {{ background: {GOLD}; height: 3px; }}
+/* Cartes : les conteneurs nommés « panel-… » */
+[class*="st-key-panel-"] {{ background: #FFFFFF; border: 1px solid {LINE}; border-radius: 20px;
+  padding: 1.2rem 1.4rem; box-shadow: 0 1px 3px rgba(30, 43, 77, .05); }}
+[class*="st-key-panel-card"] {{ padding: 1.3rem 1.1rem 1.1rem; transition: box-shadow .15s ease, transform .15s ease; }}
+[class*="st-key-panel-card"]:hover {{ box-shadow: 0 8px 22px rgba(30, 43, 77, .10); transform: translateY(-2px); }}
 
 /* Indicateurs */
-[data-testid="stMetric"] {{ background: #FFFFFF; border: 1px solid {LINE}; border-radius: 16px; padding: .9rem 1rem; }}
+[data-testid="stMetric"] {{ background: {BG}; border-radius: 14px; padding: .8rem 1rem; }}
 [data-testid="stMetricLabel"] p {{ color: {MUTED}; font-weight: 700; }}
 [data-testid="stMetricValue"] {{ color: {NAVY}; font-weight: 800; }}
+[data-testid="stDataFrame"] {{ border-radius: 12px; overflow: hidden; }}
+[data-testid="stExpander"] details {{ border-radius: 14px; border-color: {LINE}; background: #FFFFFF; }}
 
 /* Assistant */
 [data-testid="stChatMessage"] {{ background: #FFFFFF; border: 1px solid {LINE}; border-radius: 18px;
@@ -90,33 +122,46 @@ h1, h2, h3, h4 {{ color: {NAVY}; font-weight: 800; }}
 [data-testid="stChatInput"] {{ border-radius: 16px; }}
 
 /* Composants N7 */
-.n7-title {{ font-size: 2.3rem !important; font-weight: 800; color: {NAVY}; margin: 0; line-height: 1.15; }}
-.n7-sub {{ color: {MUTED}; font-size: 1.08rem !important; margin: .35rem 0 1.4rem; }}
-.n7-count {{ color: {MUTED}; margin: .2rem 0 .8rem; }} .n7-count b {{ color: {NAVY}; }}
-.n7-tile {{ width: 84px; height: 84px; border-radius: 18px; color: #fff; font-weight: 800; font-size: 1.8rem;
-  display: flex; align-items: center; justify-content: center; margin: .4rem auto 1rem;
+.n7-title {{ font-size: 2rem !important; font-weight: 800; color: {NAVY}; margin: 0; line-height: 1.15; }}
+.n7-sub {{ color: {MUTED}; font-size: 1.05rem !important; margin: .35rem 0 1.3rem; }}
+.n7-eyebrow {{ color: {MUTED}; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  margin-bottom: .25rem; }}
+.n7-h {{ font-size: 1.12rem; font-weight: 800; color: {NAVY}; margin: 0 0 .15rem; }}
+.n7-hsub {{ color: {MUTED}; font-size: .9rem; margin: 0 0 .8rem; }}
+.n7-muted {{ color: {MUTED}; font-size: .9rem; }}
+.n7-kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .9rem; margin: .2rem 0 1.3rem; }}
+.n7-kpi {{ background: #FFFFFF; border: 1px solid {LINE}; border-radius: 18px; padding: .95rem 1.1rem;
+  border-left: 5px solid {NAVY}; }}
+.n7-kpi .v {{ font-size: 1.85rem; font-weight: 800; color: {NAVY}; line-height: 1.1; }}
+.n7-kpi .l {{ color: {MUTED}; font-weight: 700; font-size: .85rem; margin-top: .15rem; }}
+.n7-kpi.go {{ border-left-color: {GREEN}; }} .n7-kpi.cond {{ border-left-color: {AMBER}; }}
+.n7-kpi.nogo {{ border-left-color: {RED}; }} .n7-kpi.gold {{ border-left-color: {GOLD}; }}
+.n7-tile {{ width: 76px; height: 76px; border-radius: 18px; color: #fff; font-weight: 800; font-size: 1.65rem;
+  display: flex; align-items: center; justify-content: center; margin: .2rem auto .9rem;
   background: linear-gradient(135deg, {NAVY} 0%, {NAVY_SOFT} 55%, #8DB9DD 100%); }}
-.n7-tile.small {{ width: 64px; height: 64px; font-size: 1.4rem; margin: 0; border-radius: 16px; }}
-.n7-card-title {{ text-align: center; font-weight: 800; color: {NAVY}; font-size: 1.15rem; line-height: 1.3;
-  min-height: 3rem; }}
-.n7-card-sub {{ text-align: center; color: {MUTED}; font-size: .88rem; min-height: 2.4rem; margin-top: .2rem; }}
-.n7-center {{ text-align: center; margin: .5rem 0 .2rem; }}
+.n7-tile.small {{ width: 62px; height: 62px; font-size: 1.35rem; margin: 0; border-radius: 16px; }}
+.n7-card-title {{ text-align: center; font-weight: 800; color: {NAVY}; font-size: 1.08rem; line-height: 1.3;
+  min-height: 2.8rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
+.n7-card-sub {{ text-align: center; color: {MUTED}; font-size: .86rem; min-height: 2.4rem; margin-top: .2rem;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
+.n7-card-status {{ text-align: center; color: {MUTED}; font-size: .82rem; font-weight: 700; margin: .5rem 0 .2rem; }}
+.n7-center {{ text-align: center; margin: .6rem 0 .1rem; min-height: 1.8rem; }}
 .n7-pill {{ display: inline-block; padding: .22rem .75rem; border-radius: 999px; background: #EEF3FA;
-  color: {NAVY}; font-weight: 700; font-size: .82rem; margin: .1rem .15rem; }}
+  color: {NAVY}; font-weight: 700; font-size: .82rem; margin: .1rem .15rem; white-space: nowrap; }}
 .n7-pill.go {{ background: #E3F4EA; color: {GREEN}; }}
 .n7-pill.cond {{ background: #FDF1DC; color: {AMBER}; }}
 .n7-pill.nogo {{ background: #FBE4E4; color: {RED}; }}
 .n7-pill.gold {{ background: {GOLD}; color: {NAVY}; }}
-.n7-hr {{ border: none; border-top: 1px solid {LINE}; margin: 1rem 0; }}
+.n7-hr {{ border: none; border-top: 1px solid {LINE}; margin: .8rem 0; }}
 .n7-head {{ display: flex; gap: 1.1rem; align-items: center; }}
-.n7-head h2 {{ margin: 0; font-size: 1.6rem; }}
+.n7-head h2 {{ margin: 0; font-size: 1.55rem; padding: 0; }}
 .n7-head p {{ margin: .2rem 0 0; color: {MUTED}; }}
 .n7-verdict {{ border-radius: 20px; padding: 1.3rem 1.5rem; color: #fff; }}
 .n7-verdict .label {{ font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; opacity: .85; font-weight: 700; }}
 .n7-verdict .value {{ font-size: 2.1rem; font-weight: 800; line-height: 1.1; margin-top: .2rem; }}
 .n7-verdict .score {{ float: right; font-size: 2.3rem; font-weight: 800; }}
 .n7-verdict .blocking {{ margin-top: .6rem; font-size: .92rem; }}
-.n7-axis h4 {{ margin: 0 0 .3rem; font-size: 1.02rem; }}
+.n7-axis h4 {{ margin: 0 0 .3rem; font-size: 1.02rem; padding: 0; }}
 .n7-bar {{ height: 9px; background: #EEF1F6; border-radius: 99px; overflow: hidden; margin: .35rem 0 .7rem; }}
 .n7-bar > span {{ display: block; height: 100%; border-radius: 99px; }}
 .n7-factor {{ font-size: .9rem; color: #374151; margin: .2rem 0; }}
@@ -126,13 +171,46 @@ h1, h2, h3, h4 {{ color: {NAVY}; font-weight: 800; }}
 .n7-excerpt {{ border-left: 3px solid {GOLD}; background: #FAFBFD; padding: .5rem .8rem; border-radius: 0 10px 10px 0;
   color: #374151; font-size: .88rem; margin: .45rem 0; }}
 .n7-excerpt .where {{ color: {MUTED}; font-size: .78rem; font-weight: 700; display: block; margin-bottom: .15rem; }}
-.n7-hero {{ text-align: center; padding: 2.2rem 0 1.2rem; }}
-.n7-hero img {{ width: 64px; }}
-.n7-hero h2 {{ font-size: 1.9rem; margin: .8rem 0 .3rem; }}
+.n7-hero {{ text-align: center; padding: 1.6rem 0 1rem; }}
+.n7-hero h2 {{ font-size: 1.9rem; margin: .4rem 0 .3rem; }}
 .n7-hero p {{ color: {MUTED}; }}
-.n7-badge {{ font-size: .8rem; font-weight: 700; color: {MUTED}; margin-top: .4rem; }}
+
+/* Parcours */
+.n7-stepper {{ display: flex; align-items: center; gap: .4rem; margin: .9rem 0 1.1rem; flex-wrap: wrap; }}
+.n7-step {{ display: flex; align-items: center; gap: .5rem; padding: .4rem .95rem .4rem .45rem; border-radius: 999px;
+  background: #FFFFFF; border: 1px solid {LINE}; color: {MUTED}; font-weight: 700; font-size: .9rem; }}
+.n7-step b {{ display: inline-flex; width: 1.6rem; height: 1.6rem; border-radius: 50%; align-items: center;
+  justify-content: center; background: #EEF1F6; color: {MUTED}; font-size: .8rem; }}
+.n7-step.done {{ color: {NAVY}; }} .n7-step.done b {{ background: {NAVY}; color: #fff; }}
+.n7-step.current {{ background: {GOLD}; border: 2px solid {NAVY}; color: {NAVY}; }}
+.n7-step.current b {{ background: {NAVY}; color: #fff; }}
+.n7-step-sep {{ width: 1.4rem; height: 2px; background: #D5DEEA; border-radius: 2px; }}
+.n7-guide {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }}
+.n7-guide > div {{ display: flex; gap: .8rem; align-items: flex-start; }}
+.n7-guide .num {{ flex: none; width: 2.2rem; height: 2.2rem; border-radius: 12px; background: {GOLD}; color: {NAVY};
+  font-weight: 800; display: flex; align-items: center; justify-content: center; }}
+.n7-guide h4 {{ margin: 0 0 .15rem; font-size: 1rem; padding: 0; }}
+.n7-guide p {{ margin: 0; color: {MUTED}; font-size: .88rem; }}
+.n7-progress {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .15rem 1.2rem; }}
+.n7-progress div {{ padding: .3rem 0; color: #9AA6BF; font-weight: 600; }}
+.n7-progress .done {{ color: {GREEN}; }} .n7-progress .current {{ color: {NAVY}; font-weight: 800; }}
 </style>
 """
+
+
+# ------------------------------------------------------------------ conteneurs
+
+
+def panel(key: str) -> DeltaGenerator:
+    """Carte blanche arrondie (stylée par la clé « panel-… »)."""
+    return st.container(key=f"panel-{key}")
+
+
+def html(markup: str) -> None:
+    st.markdown(markup, unsafe_allow_html=True)
+
+
+# ------------------------------------------------------------------ textes
 
 
 def initials(name: str) -> str:
@@ -142,8 +220,28 @@ def initials(name: str) -> str:
     return (words[0][0] + (words[1][0] if len(words) > 1 else "")).upper()
 
 
-def page_title(title: str, subtitle: str) -> str:
-    return f'<div class="n7-title">{escape(title)}</div><div class="n7-sub">{escape(subtitle)}</div>'
+def plural(count: int, word: str) -> str:
+    return f"{count} {word}{'s' if count > 1 else ''}"
+
+
+def page_title(title: str, subtitle: str, eyebrow: str = "") -> str:
+    top = f'<div class="n7-eyebrow">{escape(eyebrow)}</div>' if eyebrow else ""
+    return f'{top}<div class="n7-title">{escape(title)}</div><div class="n7-sub">{escape(subtitle)}</div>'
+
+
+def heading(title: str, subtitle: str = "") -> str:
+    sub = f'<p class="n7-hsub">{escape(subtitle)}</p>' if subtitle else '<div style="height:.5rem"></div>'
+    return f'<p class="n7-h">{escape(title)}</p>{sub}'
+
+
+def duration(seconds: float | None) -> str:
+    if seconds is None:
+        return "—"
+    minutes, secs = divmod(int(seconds), 60)
+    return f"{minutes} min {secs:02d} s" if minutes else f"{secs} s"
+
+
+# ------------------------------------------------------------------ éléments
 
 
 def tile(name: str, small: bool = False) -> str:
@@ -156,7 +254,7 @@ def pill(text: str, kind: str = "") -> str:
 
 def verdict_pill(verdict: str | None) -> str:
     if not verdict:
-        return pill("Non analysé")
+        return pill("À analyser")
     kind, _, label = VERDICT_STYLE.get(verdict, ("", NAVY, verdict))
     return pill(label, kind)
 
@@ -167,6 +265,15 @@ def deadline_pill(days_left: int | None) -> str:
     if days_left < 0:
         return pill("Clos", "nogo")
     return pill(f"J-{days_left}", "gold" if days_left <= 7 else "")
+
+
+def kpis(items: list[tuple[str, str, str]]) -> str:
+    """Rangée d'indicateurs : (valeur, libellé, teinte parmi go/cond/nogo/gold/'')."""
+    cells = "".join(
+        f'<div class="n7-kpi {tone}"><div class="v">{escape(value)}</div><div class="l">{escape(label)}</div></div>'
+        for value, label, tone in items
+    )
+    return f'<div class="n7-kpis">{cells}</div>'
 
 
 def verdict_card(decision: dict[str, Any]) -> str:
@@ -204,3 +311,41 @@ def severity(level: str) -> str:
 
 def excerpt(where: str, text: str) -> str:
     return f'<div class="n7-excerpt"><span class="where">{escape(where)}</span>{escape(text)}</div>'
+
+
+# ------------------------------------------------------------------ parcours
+
+
+def stepper(current: int) -> str:
+    """Où en est le dossier : `current` est l'étape en cours (0 à 3 ; 4 = tout est fait)."""
+    items = []
+    for i, label in enumerate(JOURNEY):
+        status = "done" if i < current else "current" if i == current else ""
+        mark = "✓" if i < current else str(i + 1)
+        if i:
+            items.append('<span class="n7-step-sep"></span>')
+        items.append(f'<div class="n7-step {status}"><b>{mark}</b>{escape(label)}</div>')
+    return f'<div class="n7-stepper">{"".join(items)}</div>'
+
+
+def guide(steps: list[tuple[str, str]]) -> str:
+    """Mode d'emploi en étapes numérotées : (titre, explication)."""
+    cells = "".join(
+        f'<div><span class="num">{i}</span><span><h4>{escape(title)}</h4><p>{escape(text)}</p></span></div>'
+        for i, (title, text) in enumerate(steps, start=1)
+    )
+    return f'<div class="n7-guide">{cells}</div>'
+
+
+def progress_steps(progress: float) -> str:
+    """Étapes de l'analyse : faites, en cours, à venir (la progression vaut index / nombre d'étapes)."""
+    current = min(len(ANALYSIS_STEPS) - 1, round(progress * len(ANALYSIS_STEPS)))
+    rows = []
+    for i, label in enumerate(ANALYSIS_STEPS):
+        if i < current:
+            rows.append(f'<div class="done">✓ {escape(label)}</div>')
+        elif i == current:
+            rows.append(f'<div class="current">● {escape(label)}…</div>')
+        else:
+            rows.append(f"<div>○ {escape(label)}</div>")
+    return f'<div class="n7-progress">{"".join(rows)}</div>'

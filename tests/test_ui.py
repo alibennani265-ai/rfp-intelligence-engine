@@ -59,6 +59,7 @@ class FakeClient:
     def __init__(self, report):
         self._report = report
         self.questions = []
+        self.running = False
 
     def health(self):
         return {"status": "ok", "version": "test", "dossiers": 1, "embedding_model": "bge-m3",
@@ -75,6 +76,9 @@ class FakeClient:
         return MANIFEST
 
     def analysis(self, _dossier_id):
+        if self.running:
+            return {"status": "running", "progress": 0.22, "step": "Fiche : critères de jugement", "report": None,
+                    "model": "groq/openai/gpt-oss-120b", "error": None, "elapsed_s": 75, "idle_s": 200}
         return {"status": "done", "progress": 1.0, "report": self._report, "model": "fake", "error": None}
 
     def chat(self, question, history, dossier_id, model):
@@ -97,7 +101,8 @@ def test_dashboard_lists_dossiers_as_cards(fake):
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
     assert "Étude hydraulique Dampierre" in html and "J-13" in html
-    assert {b.label for b in at.button} >= {"Voir l'analyse", "Poser une question", "+ Nouvel appel d'offres"}
+    assert {b.label for b in at.button} >= {"Ouvrir le dossier", "Poser une question", "+ Nouvel appel d'offres"}
+    assert "Prochaine remise" in html
 
 
 def _analysis_page():
@@ -115,8 +120,35 @@ def test_analysis_page_shows_decision_pricing_and_risks(fake, report):
     at = AppTest.from_function(_analysis_page, default_timeout=30).run()
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
-    assert report["decision"]["verdict"] in html
-    assert {m.label for m in at.metric} >= {"Charge estimée", "Prix indicatif", "Charge", "Prix HT"}
+    assert report["decision"]["verdict"] in html and "n7-step current" in html
+    assert {m.label for m in at.metric} >= {"Charge estimée", "Prix indicatif"}
+    assert any(b.label == "Suite : Fiche du marché →" for b in at.button)
+
+    at.session_state["section"] = "Chiffrage et équipe"
+    at.run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    assert "Prix HT" in html and "Découpage de la mission" in html
+
+
+def test_running_analysis_shows_its_steps_and_warns_when_stalled(fake):
+    from streamlit.testing.v1 import AppTest
+
+    fake.running = True
+    at = AppTest.from_function(_analysis_page, default_timeout=30).run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    assert "Analyse en cours" in html and "✓ Dates clés" in html and "● Critères de jugement…" in html
+    assert "1 min 15 s" in html
+    assert any("Aucune avancée" in w.value for w in at.warning)
+
+
+def test_progress_steps_follow_the_rounded_progress():
+    from rfp_engine.ui import theme
+
+    assert "● Dates clés…" in theme.progress_steps(0.11)  # 1/9 arrondi à 0,11 par le service
+    assert "● Synthèse…" in theme.progress_steps(0.89)
+    assert theme.plural(1, "pièce") == "1 pièce" and theme.plural(3, "pièce") == "3 pièces"
 
 
 def _assistant_page():
