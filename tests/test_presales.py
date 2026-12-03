@@ -69,8 +69,8 @@ def test_full_analysis_on_a_small_dossier():
     # JEH par complexité, filière par vocabulaire, rédaction comptée dans le pilotage
     assert [(p.filiere, p.jeh) for p in report.pricing.packages] == [("MF2E", 4), ("MF2E", 2), ("SN", 1)]
     assert report.pricing.excluded == ["Rédaction du rapport final"]
-    assert report.pricing.piloting_jeh == 1 and report.pricing.total_jeh == 8
-    assert (report.pricing.jeh_low, report.pricing.jeh_high) == (6, 11)
+    assert report.pricing.piloting_jeh == 2 and report.pricing.total_jeh == 9
+    assert (report.pricing.jeh_low, report.pricing.jeh_high) == (7, 12)
     assert report.pricing.team == {"MF2E": 1, "SN": 1}
     assert report.filieres[0].code == "MF2E"
 

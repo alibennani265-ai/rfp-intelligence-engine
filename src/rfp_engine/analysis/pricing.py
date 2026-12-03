@@ -4,8 +4,9 @@ Le LLM ne fait qu'une chose : lister les tâches techniques du cahier des charge
 complexité. Le reste est déterministe :
 - charge par complexité (simple 1 JEH, moyenne 2, complexe 4) ;
 - filière déduite du vocabulaire de la tâche (SN, 3EA, MF2E), sinon filière du dossier ;
-- rédaction, présentations, réunions et restitutions comptées en pilotage (20 % de la charge
-  technique), jamais comme des lots à part ;
+- comme dans les devis N7 : un JEH de cadrage et un JEH de rapport final et restitution ; la
+  rédaction, les présentations et les réunions y sont rattachées, jamais chiffrées à part ;
+- frais de structure de 5 % de la prestation HT, obligatoires ;
 - fourchette basse / haute, équipe bornée par le délai, comparaison à l'historique N7.
 """
 
@@ -21,10 +22,9 @@ from rfp_engine.domain import n7
 
 Complexity = Literal["simple", "moyenne", "complexe"]
 JEH_BY_COMPLEXITY: dict[str, int] = {"simple": 1, "moyenne": 2, "complexe": 4}
-PILOTING_SHARE = 0.2  # pilotage, rédaction, réunions et restitutions
 RANGE_LOW, RANGE_HIGH = 0.8, 1.3
 HISTORY_ALERT_RATIO = 2.5
-PILOTING_LABEL = "Pilotage, rédaction et restitutions"
+PILOTING_LABEL = "Cadrage, rapport final et restitution"
 _SUPPORT_TASK = re.compile(
     r"\b(r[ée]daction|r[ée]diger|rapports?|note de synth[èe]se|pr[ée]sentations?|powerpoint|"
     r"r[ée]unions?|restitutions?|comit[ée]s?|comptes?[- ]rendus?|livrables? word|mise en forme)\b",
@@ -64,12 +64,25 @@ class Pricing:
     excluded: list[str] = field(default_factory=list)
 
     @property
+    def structure_fee_ht(self) -> int:
+        return n7.structure_fee_ht(self.price_ht)
+
+    @property
+    def total_ht(self) -> int:
+        """Montant total HT : prestation et frais de structure."""
+        return self.price_ht + self.structure_fee_ht
+
+    @property
     def price_low_ht(self) -> int:
         return n7.price_ht(self.jeh_low)
 
     @property
     def price_high_ht(self) -> int:
         return n7.price_ht(self.jeh_high)
+
+
+def _euros(value: float) -> str:
+    return f"{value:,.0f} €".replace(",", " ")
 
 
 def is_support_task(title: str) -> bool:
@@ -128,7 +141,7 @@ def build_pricing(
         if not is_support_task(t.title)
     ]
     technical = sum(p.jeh for p in packages)
-    piloting = max(1, round(technical * PILOTING_SHARE)) if technical else 0
+    piloting = n7.FRAMING_JEH + n7.CLOSING_JEH if technical else 0
     total = technical + piloting
     notes: list[str] = []
 
@@ -151,7 +164,14 @@ def build_pricing(
         else:
             notes.append("Délai non trouvé : l'équipe indiquée est le minimum, une personne par filière.")
     if excluded:
-        notes.append(f"Compté dans le pilotage ({PILOTING_LABEL.lower()}) : {', '.join(excluded)}.")
+        notes.append(f"Rattaché au {PILOTING_LABEL.lower()} : {', '.join(excluded)}.")
+    if total:
+        prestation = n7.price_ht(total)
+        fee = n7.structure_fee_ht(prestation)
+        notes.append(
+            f"Frais de structure ({round(n7.STRUCTURE_FEE_RATE * 100)} % de la prestation, obligatoires) : "
+            f"{_euros(fee)} HT, soit {_euros(prestation + fee)} HT au total."
+        )
 
     if history and total:
         bu = next(iter(n7.business_units_for([main_filiere])), None)

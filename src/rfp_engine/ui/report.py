@@ -6,7 +6,8 @@ import copy
 from typing import Any
 
 from rfp_engine.analysis.facts import INTERNAL_KEYS
-from rfp_engine.domain.n7 import JEH_PRICE_HT
+from rfp_engine.analysis.pricing import PILOTING_LABEL
+from rfp_engine.domain.n7 import JEH_PRICE_HT, structure_fee_ht
 
 
 def _euros(value: float) -> str:
@@ -26,6 +27,8 @@ def normalize(report: dict[str, Any]) -> dict[str, Any]:
     for key, default in (("jeh_low", total), ("jeh_high", total), ("price_low_ht", price),
                          ("price_high_ht", price), ("piloting_jeh", 0)):
         pricing.setdefault(key, default)
+    pricing.setdefault("structure_fee_ht", structure_fee_ht(price))
+    pricing.setdefault("total_ht", price + pricing["structure_fee_ht"])
     pricing.setdefault("excluded", [])
     pricing.setdefault("packages", [])
     for package in pricing["packages"]:
@@ -91,10 +94,21 @@ def to_markdown(manifest: dict[str, Any], report: dict[str, Any]) -> str:
     ]
     if pricing["piloting_jeh"]:
         lines.append(
-            f"| Pilotage, rédaction et restitutions | 20 % | Chef de projet | {pricing['piloting_jeh']} | "
+            f"| {PILOTING_LABEL} | forfait | Chef de projet | {pricing['piloting_jeh']} | "
             f"{_euros(pricing['piloting_jeh'] * JEH_PRICE_HT)} |"
         )
-    lines += ["", *[f"- {note}" for note in pricing["notes"]], "", "## Réponse à préparer", ""]
+    lines += [
+        "",
+        (
+            f"Prestation : {_euros(pricing['price_ht'])} HT · frais de structure (5 %) : "
+            f"{_euros(pricing['structure_fee_ht'])} HT · **montant total : {_euros(pricing['total_ht'])} HT**"
+        ),
+        "",
+        *[f"- {note}" for note in pricing["notes"]],
+        "",
+        "## Réponse à préparer",
+        "",
+    ]
     lines += [f"- **{r['category']}** : {r['text']}" for r in report["recommendations"]]
     lines += ["", "## Pièces à rendre", ""]
     lines += [f"- [ ] {item['piece']}" for item in report["checklist"]]

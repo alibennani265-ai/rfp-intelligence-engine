@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from rfp_engine.analysis.facts import INTERNAL_KEYS
+from rfp_engine.analysis.pricing import PILOTING_LABEL
 from rfp_engine.domain.n7 import FILIERES, JEH_PRICE_HT
 from rfp_engine.ui import state, theme
 from rfp_engine.ui.client import ApiClient, ApiError
@@ -169,10 +170,11 @@ def _decision(report: dict[str, Any]) -> None:
         st.write("")
         a, b = st.columns(2)
         a.metric("Charge estimée", f"{pricing['total_jeh']} JEH")
-        b.metric("Prix indicatif", state.euros(pricing["price_ht"]))
+        b.metric("Prix indicatif", state.euros(pricing["total_ht"]), help="HT, frais de structure de 5 % compris")
         st.caption(
-            f"Fourchette : {pricing['jeh_low']} à {pricing['jeh_high']} JEH, soit "
-            f"{state.euros(pricing['price_low_ht'])} à {state.euros(pricing['price_high_ht'])} HT."
+            f"Prestation {state.euros(pricing['price_ht'])} HT + frais de structure "
+            f"{state.euros(pricing['structure_fee_ht'])}. Fourchette : {pricing['jeh_low']} à "
+            f"{pricing['jeh_high']} JEH."
         )
         if report.get("summary"):
             with theme.panel("summary"):
@@ -228,7 +230,8 @@ def _pricing(report: dict[str, Any]) -> None:
         theme.kpis(
             [
                 (f"{pricing['total_jeh']} JEH", f"Charge ({pricing['jeh_low']} à {pricing['jeh_high']})", ""),
-                (state.euros(pricing["price_ht"]), "Prix HT", "gold"),
+                (state.euros(pricing["price_ht"]), "Prestation HT", ""),
+                (state.euros(pricing["total_ht"]), "Total HT, frais de structure compris", "gold"),
                 (f"{pricing['weeks']:g} sem." if pricing.get("weeks") else "—", "Délai", ""),
                 (str(consultants or "—"), "Intervenants", ""),
             ]
@@ -245,7 +248,7 @@ def _pricing(report: dict[str, Any]) -> None:
         for p in pricing["packages"]
     ]
     if pricing["piloting_jeh"]:
-        rows.append({"Tâche": "Pilotage, rédaction et restitutions", "Complexité": "20 %", "Filière": "Chef de projet",
+        rows.append({"Tâche": PILOTING_LABEL, "Complexité": "forfait", "Filière": "Chef de projet",
                      "JEH": pricing["piloting_jeh"], "Montant HT": state.euros(pricing["piloting_jeh"] * JEH_PRICE_HT)})
     with theme.panel("packages"):
         theme.html(theme.heading("Découpage de la mission", "Une ligne par tâche du cahier des charges"))
@@ -262,8 +265,9 @@ def _pricing(report: dict[str, Any]) -> None:
     with right, theme.panel("method"):
         theme.html(theme.heading("Comment c'est calculé"))
         st.markdown(
-            f"Le modèle liste les tâches et leur complexité ; le reste est calculé : simple 1 JEH, "
-            f"moyenne 2, complexe 4, pilotage 20 %, 1 JEH = {JEH_PRICE_HT} € HT ≈ 15 h d'un intervenant."
+            "Le modèle liste les tâches et leur complexité ; le reste est calculé comme dans les devis N7 : "
+            "simple 1 JEH, moyenne 2, complexe 4, plus 1 JEH de cadrage et 1 JEH de rapport final et "
+            f"restitution. 1 JEH = {JEH_PRICE_HT} € HT ≈ 15 h d'un intervenant ; frais de structure de 5 %."
         )
         for note in pricing["notes"]:
             st.caption(note)

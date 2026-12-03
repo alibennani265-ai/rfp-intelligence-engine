@@ -40,7 +40,8 @@ def test_markdown_export_contains_every_section(report):
                     "## Risques", "## Chiffrage et équipe", "## Réponse à préparer", "## Pièces à rendre"):
         assert heading in text
     assert "| Modèle hydraulique du bassin versant | complexe | MF2E | 4 | 2 000 € |" in text
-    assert "| Pilotage, rédaction et restitutions |" in text
+    assert "| Cadrage, rapport final et restitution | forfait |" in text
+    assert "frais de structure (5 %)" in text
     assert "- [ ] Mémoire technique" in text
 
 
@@ -48,10 +49,12 @@ def test_reports_from_a_previous_version_are_upgraded(report):
     from rfp_engine.ui.report import normalize
 
     old = json.loads(json.dumps(report))
-    for key in ("piloting_jeh", "jeh_low", "jeh_high", "price_low_ht", "price_high_ht", "excluded", "legacy"):
+    for key in ("piloting_jeh", "jeh_low", "jeh_high", "price_low_ht", "price_high_ht", "excluded", "legacy",
+                "structure_fee_ht", "total_ht"):
         (old if key == "legacy" else old["pricing"]).pop(key, None)
     upgraded = normalize(old)
     assert upgraded["legacy"] and upgraded["pricing"]["jeh_low"] == report["pricing"]["total_jeh"]
+    assert upgraded["pricing"]["total_ht"] == round(upgraded["pricing"]["price_ht"] * 1.05)
     assert "## Chiffrage et équipe" in to_markdown(MANIFEST, old)
 
 
@@ -128,7 +131,7 @@ def test_analysis_page_shows_decision_pricing_and_risks(fake, report):
     at.run()
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
-    assert "Prix HT" in html and "Découpage de la mission" in html
+    assert "Total HT, frais de structure compris" in html and "Découpage de la mission" in html
 
 
 def test_running_analysis_shows_its_steps_and_warns_when_stalled(fake):

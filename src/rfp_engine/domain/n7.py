@@ -18,6 +18,11 @@ HOURS_PER_JEH = 15  # un JEH ≈ 15 h de travail, réparties sur une semaine
 JEH_PER_CONSULTANT_WEEK = 1  # un intervenant étudiant fournit environ 1 JEH par semaine
 MAX_CONSULTANTS = 4  # au-delà, le pilotage d'une étude par la JE devient risqué
 MIN_VIABLE_JEH = 3  # en dessous, le coût de réponse dépasse souvent la marge
+# Conventions du devis N7
+FRAMING_JEH = 1  # cadrage et analyse de l'existant, en début d'étude
+CLOSING_JEH = 1  # rapport final et restitution, en fin d'étude
+STRUCTURE_FEE_RATE = 0.05  # frais de structure sur la prestation HT, obligatoires
+VAT_RATE = 0.20  # TVA indicative, sur les encaissements
 
 
 @dataclass(frozen=True)
@@ -116,3 +121,8 @@ def consultants_needed(jeh: int, weeks: float | None) -> int | None:
     if not weeks or weeks <= 0:
         return None
     return max(1, math.ceil(jeh / (weeks * JEH_PER_CONSULTANT_WEEK)))
+
+
+def structure_fee_ht(prestation_ht: float) -> int:
+    """Frais de structure (5 % de la prestation HT), arrondis à l'euro."""
+    return round(prestation_ht * STRUCTURE_FEE_RATE)

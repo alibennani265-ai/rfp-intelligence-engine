@@ -78,6 +78,8 @@ class PresalesReport:
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["decision"]["overall"] = self.decision.overall
+        data["pricing"]["structure_fee_ht"] = self.pricing.structure_fee_ht
+        data["pricing"]["total_ht"] = self.pricing.total_ht
         data["pricing"]["price_low_ht"] = self.pricing.price_low_ht
         data["pricing"]["price_high_ht"] = self.pricing.price_high_ht
         for fact, raw in zip(self.facts, data["facts"], strict=True):
