@@ -34,8 +34,26 @@ FIELDS = {
 }
 
 
+QUOTE_JSON = {
+    "intitule": "Étude hydraulique du bassin versant",
+    "resume": "Modélisation, calage, restitution des résultats",
+    "contexte": "Le Parc naturel régional souhaite comprendre le ruissellement sur un bassin de 405 ha.",
+    "cadrage": {"titre": "Cadrage et collecte des données", "points": ["Réunion de lancement", "Collecte", "Planning"]},
+    "milestones": [{"titre": "Tranche ferme", "phases": [
+        {"titre": "Modélisation", "items": [
+            {"tache": 1, "titre": "Modèle du bassin versant", "points": ["Maillage", "Pluies de projet", "Modèle"]},
+            {"tache": 2, "titre": "Calage", "points": ["Crue de référence", "Ajustement", "Note de calage"]}]},
+        {"titre": "Restitution des résultats", "items": [{"tache": 3, "titre": "Tableau de bord", "points": []}]}]}],
+    "restitution": {"titre": "Rapport final et restitution", "points": ["Rapport", "Présentation", "Fichiers"]},
+    "livrables": "Rapport, modèle hydraulique et tableau de bord.",
+    "remarques": ["Données topographiques fournies par l'acheteur."],
+}
+
+
 def fake_json_llm(messages):
     user = messages[1]["content"]
+    if "méthodologie d'une proposition" in messages[0]["content"]:
+        return json.dumps(QUOTE_JSON)
     if "tâches techniques" in messages[0]["content"]:
         return json.dumps({"taches": [
             {"intitule": "Modèle hydraulique du bassin versant", "complexite": "complexe", "sources": [3]},
@@ -83,10 +101,17 @@ def test_full_analysis_on_a_small_dossier():
     assert [c.piece for c in report.checklist][:2] == ["Mémoire technique", "DPGF"]
     assert any("Acte d'engagement" in c.piece for c in report.checklist)
     assert report.summary == "Synthèse." and steps[-1] == ("Terminé", 1.0)
+    assert ("Méthodologie et devis", 0.8) in steps
+
+    # devis au format N7 : mêmes JEH que le chiffrage
+    assert report.quote is not None and report.quote.jeh == report.pricing.total_jeh == 9
+    assert [p.title for p in report.quote.phases] == [
+        "Cadrage", "Modélisation", "Restitution des résultats", "Rapport final et restitution"]
 
     data = report.to_dict()
     json.dumps(data, default=str)
     assert data["decision"]["overall"] == report.decision.overall
+    assert data["quote"]["total_ht"] == 4725 and data["quote"]["milestones"][0]["phases"][1]["jeh"] == 6
 
 
 def test_blocking_risk_forces_no_go():

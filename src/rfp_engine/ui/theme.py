@@ -34,7 +34,7 @@ SEVERITY_COLORS = {"bloquant": RED, "majeur": AMBER, "mineur": "#4B5563"}
 JOURNEY = ("Importer le dossier", "Analyser", "Décider", "Préparer la réponse")
 ANALYSIS_STEPS = (
     "Identité du marché", "Dates clés", "Critères de jugement", "Exécution", "Prix et paiement",
-    "Pièces à fournir", "Risques CNJE et juridiques", "Chiffrage et équipe", "Synthèse",
+    "Pièces à fournir", "Risques CNJE et juridiques", "Chiffrage et équipe", "Méthodologie et devis", "Synthèse",
 )
 
 CSS = f"""

@@ -80,7 +80,7 @@ class FakeClient:
 
     def analysis(self, _dossier_id):
         if self.running:
-            return {"status": "running", "progress": 0.22, "step": "Fiche : critères de jugement", "report": None,
+            return {"status": "running", "progress": 0.2, "step": "Fiche : critères de jugement", "report": None,
                     "model": "groq/openai/gpt-oss-120b", "error": None, "elapsed_s": 75, "idle_s": 200}
         return {"status": "done", "progress": 1.0, "report": self._report, "model": "fake", "error": None}
 
@@ -149,8 +149,9 @@ def test_running_analysis_shows_its_steps_and_warns_when_stalled(fake):
 def test_progress_steps_follow_the_rounded_progress():
     from rfp_engine.ui import theme
 
-    assert "● Dates clés…" in theme.progress_steps(0.11)  # 1/9 arrondi à 0,11 par le service
-    assert "● Synthèse…" in theme.progress_steps(0.89)
+    assert "● Dates clés…" in theme.progress_steps(0.1)  # étape 1 sur 10
+    assert "● Méthodologie et devis…" in theme.progress_steps(0.8)
+    assert "● Synthèse…" in theme.progress_steps(0.9)
     assert theme.plural(1, "pièce") == "1 pièce" and theme.plural(3, "pièce") == "3 pièces"
 
 
