@@ -34,11 +34,6 @@ from rfp_engine.synthesis.llm import LLMError
 
 load_dotenv()  # clés d'API éventuelles (GROQ_API_KEY...) lues par LiteLLM
 
-# Journal persistant : erreurs et étapes d'analyse, lisible sans accès au terminal.
-LOG_PATH = get_settings().data_dir / "logs" / "api.log"
-LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-logger.add(LOG_PATH, rotation="5 MB", retention=3, level="INFO", enqueue=True, backtrace=False)
-
 app = FastAPI(
     title="RFP Intelligence Engine",
     version=__version__,
@@ -52,7 +47,13 @@ def get_service(request: Request) -> DossierService:
     """Service créé à la première requête (démarrage instantané, modèles chargés à l'usage)."""
     with _service_lock:
         if getattr(request.app.state, "service", None) is None:
-            service = DossierService(get_settings())
+            settings = get_settings()
+            # Journal persistant (erreurs, étapes d'analyse), ouvert avec le vrai service : les tests,
+            # qui injectent le leur, n'y écrivent pas.
+            log_path = settings.data_dir / "logs" / "api.log"
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            logger.add(log_path, rotation="5 MB", retention=3, level="INFO", enqueue=True, backtrace=False)
+            service = DossierService(settings)
             request.app.state.service = service
             threading.Thread(target=service.warm_up, daemon=True).start()
     return request.app.state.service
