@@ -94,8 +94,10 @@ def test_background_analysis_produces_a_saved_report(service, files):
         state = service.analysis(dossier_id)
         if state["status"] != "running":
             break
+        assert state["elapsed_s"] >= 0 and state["idle_s"] >= 0  # affichés par l'interface pendant l'analyse
         time.sleep(0.05)
     assert state["status"] == "done", state["error"]
+    assert state["elapsed_s"] is None
     report = state["report"]
     assert report["dossier_id"] == dossier_id and report["decision"]["verdict"]
     assert (service.root / dossier_id / "analysis.json").exists()

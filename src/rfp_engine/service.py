@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import threading
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -313,7 +314,9 @@ class DossierService:
             job = self._jobs.get(dossier_id)
             if job and job["status"] == "running":
                 return dict(job)
-            job = {"status": "running", "step": "Démarrage", "progress": 0.0, "model": model_id, "error": None}
+            now = time.monotonic()
+            job = {"status": "running", "step": "Démarrage", "progress": 0.0, "model": model_id, "error": None,
+                   "started": now, "updated": now}
             self._jobs[dossier_id] = job
         threading.Thread(target=self._run_analysis, args=(dossier_id, model_id), daemon=True).start()
         return dict(job)
@@ -322,7 +325,7 @@ class DossierService:
         job = self._jobs[dossier_id]
 
         def progress(label: str, value: float) -> None:
-            job.update(step=label, progress=round(value, 2))
+            job.update(step=label, progress=round(value, 2), updated=time.monotonic())
 
         try:
             report = run_analysis(
@@ -351,7 +354,10 @@ class DossierService:
         report = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
         job = dict(self._jobs.get(dossier_id) or {})
         status = job.get("status") or ("done" if report else "absent")
+        now = time.monotonic()
         return {
+            "elapsed_s": round(now - job["started"]) if status == "running" else None,
+            "idle_s": round(now - job["updated"]) if status == "running" else None,
             "status": status,
             "step": job.get("step"),
             "progress": job.get("progress", 1.0 if report else 0.0),
