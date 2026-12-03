@@ -57,6 +57,11 @@ def test_api_models_get_room_and_short_reasoning(captured):
     assert captured["drop_params"] is True
 
 
+def test_nemotron_on_openrouter_is_treated_as_a_reasoning_model(captured):
+    litellm_chat("openrouter/nvidia/nemotron-3-ultra-550b-a55b", json_mode=True)([{"role": "user", "content": "x"}])
+    assert captured["reasoning_effort"] == "low" and captured["max_tokens"] >= 4000
+
+
 class RateLimitError(Exception):
     """Même nom que l'erreur de quota de LiteLLM."""
 

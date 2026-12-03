@@ -45,6 +45,17 @@ class DossierNotFoundError(KeyError):
     pass
 
 
+PROVIDER_NAMES = {"openrouter": "OpenRouter", "openai": "OpenAI", "groq": "Groq", "mistral": "Mistral"}
+
+
+def model_label(provider: str, name: str) -> str:
+    """« openrouter », « nvidia/nemotron-3-ultra-550b-a55b:free » → « OpenRouter · nemotron-3-ultra-550b-a55b (gratuit) »."""
+    short = name.rsplit("/", 1)[-1]
+    if short.endswith(":free"):
+        short = short.removesuffix(":free") + " (gratuit)"
+    return f"{PROVIDER_NAMES.get(provider, provider.capitalize())} · {short}"
+
+
 class DossierService:
     def __init__(
         self,
@@ -132,7 +143,7 @@ class DossierService:
             models.append(
                 {
                     "id": api_model,
-                    "label": f"{provider.capitalize()} · {name.rsplit('/', 1)[-1]}",
+                    "label": model_label(provider, name),
                     "local": False,
                     "available": bool(key and os.environ.get(key)),
                 }

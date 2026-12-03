@@ -117,6 +117,15 @@ def test_api_model_is_listed_but_unavailable_without_key(tmp_path, monkeypatch):
     assert svc.resolve_model("mistral/mistral-large-latest") == "mistral/mistral-large-latest"
 
 
+def test_model_labels_are_short_and_readable():
+    from rfp_engine.service import model_label
+
+    assert model_label("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free") == (
+        "OpenRouter · nemotron-3-ultra-550b-a55b (gratuit)"
+    )
+    assert model_label("groq", "openai/gpt-oss-120b") == "Groq · gpt-oss-120b"
+
+
 def test_chat_uses_the_dossier_and_the_n7_knowledge_base(service, files):
     kb = service.settings.data_dir / "past_studies"
     kb.mkdir(parents=True)
