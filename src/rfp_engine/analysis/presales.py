@@ -24,8 +24,8 @@ from rfp_engine.analysis.facts import (
     gather_sources,
     parse_json_object,
 )
+from rfp_engine.analysis.methodology import Methodology, build_methodology
 from rfp_engine.analysis.pricing import Pricing, Task, build_pricing, parse_complexity
-from rfp_engine.analysis.quote import Quote, build_quote
 from rfp_engine.analysis.risks import RiskFinding, detect_risks
 from rfp_engine.analysis.scoring import Decision, decide, plausible_budget, weeks_of
 from rfp_engine.domain import n7
@@ -75,11 +75,11 @@ class PresalesReport:
     checklist: list[ChecklistItem]
     summary: str = ""
     warnings: list[str] = field(default_factory=list)
-    quote: Quote | None = None
+    methodology: Methodology | None = None
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
-        data["quote"] = self.quote.to_dict() if self.quote else None
+        data["methodology"] = self.methodology.to_dict() if self.methodology else None
         data["decision"]["overall"] = self.decision.overall
         data["pricing"]["structure_fee_ht"] = self.pricing.structure_fee_ht
         data["pricing"]["total_ht"] = self.pricing.total_ht
@@ -325,14 +325,12 @@ def run_analysis(
     if unverified:
         report.warnings.append(f"Chiffres à vérifier dans la source : {', '.join(unverified)}.")
 
-    step("Méthodologie et devis", (len(GROUPS) + 2) / total_steps)
+    step("Méthodologie", (len(GROUPS) + 2) / total_steps)
     try:
-        report.quote = build_quote(
-            pricing=pricing, facts=by_key, manifest=manifest, retrieve=retrieve, llm=llm_json, today=today
-        )
-    except Exception as exc:  # noqa: BLE001 - le devis est un plus, pas une condition
-        logger.exception("Méthodologie et devis impossibles")
-        report.warnings.append(f"Méthodologie et devis non générés : {exc}")
+        report.methodology = build_methodology(pricing=pricing, facts=by_key, retrieve=retrieve, llm=llm_json)
+    except Exception as exc:  # noqa: BLE001 - la méthodologie est un plus, pas une condition
+        logger.exception("Méthodologie impossible")
+        report.warnings.append(f"Méthodologie non générée : {exc}")
 
     step("Synthèse", (len(GROUPS) + 3) / total_steps)
     try:

@@ -18,23 +18,10 @@ HOURS_PER_JEH = 15  # un JEH ≈ 15 h de travail, réparties sur une semaine
 JEH_PER_CONSULTANT_WEEK = 1  # un intervenant étudiant fournit environ 1 JEH par semaine
 MAX_CONSULTANTS = 4  # au-delà, le pilotage d'une étude par la JE devient risqué
 MIN_VIABLE_JEH = 3  # en dessous, le coût de réponse dépasse souvent la marge
-# Mentions légales de bas de page des devis N7
-LEGAL_FOOTER = (
-    (
-        "N7 Consulting, Junior-Entreprise – Association régie par la loi de 1901 – "
-        "Membre de la Confédération Nationale des Junior-Entreprises"
-    ),
-    (
-        "Junior-Entreprise de l'ENSEEIHT, 2 rue Charles Camichel, 31071 Toulouse Cedex – 05 34 32 20 99 – "
-        "contact@n7consulting.fr – www.n7consulting.fr"
-    ),
-    "N° SIRET : 344 162 490 00017 – APE : 7112B – TVA : FR82.344.162.490",
-)
-# Conventions du devis N7
+# Conventions de chiffrage des études N7
 FRAMING_JEH = 1  # cadrage et analyse de l'existant, en début d'étude
 CLOSING_JEH = 1  # rapport final et restitution, en fin d'étude
 STRUCTURE_FEE_RATE = 0.05  # frais de structure sur la prestation HT, obligatoires
-VAT_RATE = 0.20  # TVA indicative, sur les encaissements
 
 
 @dataclass(frozen=True)

@@ -11,13 +11,12 @@ import streamlit as st
 from rfp_engine.analysis.facts import INTERNAL_KEYS
 from rfp_engine.analysis.pricing import PILOTING_LABEL
 from rfp_engine.domain.n7 import FILIERES, JEH_PRICE_HT
-from rfp_engine.ui import quote_export, state, theme
+from rfp_engine.ui import state, theme
 from rfp_engine.ui.client import ApiClient, ApiError
 from rfp_engine.ui.report import normalize, to_markdown
 
 SECTIONS = (
-    "Décision", "Fiche du marché", "Risques", "Chiffrage et équipe", "Méthodologie et devis", "Réponse à préparer",
-    "Pièces",
+    "Décision", "Fiche du marché", "Risques", "Chiffrage et équipe", "Méthodologie", "Réponse à préparer", "Pièces",
 )
 GROUP_TITLES = {
     "identite": "Identité du marché",
@@ -276,90 +275,47 @@ def _pricing(report: dict[str, Any]) -> None:
             st.caption(note)
 
 
-def _quote(client: ApiClient, manifest: dict[str, Any], report: dict[str, Any]) -> None:
-    quote = report.get("quote")
-    if not quote:
-        st.info("La méthodologie et le devis au format N7 sont produits par l'analyse : relancez-la pour les obtenir.",
-                icon=":material/description:")
+def _methodology(client: ApiClient, manifest: dict[str, Any], report: dict[str, Any]) -> None:
+    method = report.get("methodology")
+    if not method:
+        st.info("La méthodologie est proposée par l'analyse : relancez-la pour l'obtenir.", icon=":material/route:")
         _launch(client, manifest["dossier_id"], again=True)
         return
-    with theme.panel("quote-head"):
-        text, actions = st.columns([7, 3], vertical_alignment="center")
-        text.markdown(
-            f'<div class="n7-eyebrow">Proposition de chiffrage · devis technique</div>'
-            f'<div class="n7-head"><div><h2>Bon de commande : {escape(quote["title"])}</h2>'
-            f"<p>{escape(quote['summary'])} · {quote['weeks']} semaines · valable jusqu'au "
-            f"{escape(quote['valid_until'])}</p></div></div>",
-            unsafe_allow_html=True,
+    with theme.panel("method-head"):
+        theme.html(
+            f'<div class="n7-eyebrow">Méthodologie proposée</div>'
+            f'<div class="n7-head"><div><h2>{escape(method["title"])}</h2>'
+            f"<p>{escape(method['summary'])}</p></div></div>"
         )
-        with actions:
-            st.download_button(
-                "Télécharger le devis (Word)",
-                quote_export.to_docx(quote),
-                file_name=f"devis-{manifest['dossier_id']}.docx",
-                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                key="gold-quote-docx",
-                icon=":material/download:",
-            )
-            st.download_button(
-                "Markdown",
-                quote_export.to_markdown(quote),
-                file_name=f"devis-{manifest['dossier_id']}.md",
-                mime="text/markdown",
-                key="wide-quote-md",
-            )
-    theme.html(
-        theme.kpis(
-            [
-                (f"{quote['jeh']} JEH", "Charge", ""),
-                (state.euros(quote["prestation_ht"]), "Prestation HT", ""),
-                (state.euros(quote["structure_fee_ht"]), "Frais de structure (5 %)", ""),
-                (state.euros(quote["total_ht"]), "Montant total HT", "gold"),
-                (state.euros(quote["total_ttc"]), "Total TTC", ""),
-                (f"{quote['weeks']} sem.", f"Durée, {theme.plural(quote['consultants'], 'intervenant')}", ""),
-            ]
+        theme.html(
+            theme.pill(f"{method['jeh']} JEH", "gold")
+            + theme.pill(f"{method['weeks']} semaines, kick-off et closing compris")
+            + theme.pill(theme.plural(method["consultants"], "intervenant"))
         )
-    )
-    left, right = st.columns(2, gap="large")
-    with left, theme.panel("quote-context"):
-        theme.html(theme.heading("Contexte et objectif de l'étude"))
-        st.write(quote["context"])
-    with right, theme.panel("quote-terms"):
-        theme.html(theme.heading("Délai"))
-        st.write(quote["deadline_text"])
-        theme.html(theme.heading("Remarques sur le chiffrage"))
-        for remark in quote["remarks"]:
-            st.markdown(f"- {remark}")
-
-    st.write("")
-    theme.html(theme.heading("Détail des phases", quote["schedule_text"]))
-    several = len(quote["milestones"]) > 1
-    for i, milestone in enumerate(quote["milestones"], start=1):
+        st.write("")
+        st.write(method["context"])
+    several = len(method["milestones"]) > 1
+    for i, milestone in enumerate(method["milestones"], start=1):
         if several:
-            theme.html(theme.heading(f"Milestone {i} : {milestone['title']}", f"Sous-total : {milestone['jeh']} JEH"))
+            st.write("")
+            theme.html(theme.heading(f"Milestone {i} : {milestone['title']}", f"{milestone['jeh']} JEH"))
         for phase in milestone["phases"]:
-            with theme.panel(f"quote-phase-{phase['number']}"):
+            with theme.panel(f"method-phase-{phase['number']}"):
                 weeks = phase["weeks"]
                 span = f"semaine {weeks[0]}" if len(weeks) == 1 else f"semaines {weeks[0]} à {weeks[-1]}"
                 theme.html(theme.heading(f"Phase {phase['number']} · {phase['title']}", f"{phase['jeh']} JEH · {span}"))
-                theme.html("".join(theme.quote_item(item) for item in phase["items"]))
-
-    left, right = st.columns([5, 6], gap="large")
-    with left, theme.panel("quote-recap"):
-        theme.html(theme.heading("Récapitulatif", f"Prix d'un JEH : {state.euros(quote['jeh_price_ht'])} HT"))
-        rows = [
-            {"": row["label"], "JEH": row["jeh"], "Total HT": state.euros(row["total_ht"]),
-             "TTC": state.euros(row["total_ttc"])}
-            for row in quote["recap"]
-        ]
-        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
-        st.caption(f"Livrables : {quote['deliverables']}")
-    with right, theme.panel("quote-calendar"):
-        theme.html(theme.heading("Calendrier prévisionnel", "Kick-off et closing en or"))
-        theme.html(theme.gantt(quote["calendar"], quote["weeks"]))
-    if quote.get("warnings"):
-        with st.expander(f"Points à vérifier ({len(quote['warnings'])})", icon=":material/info:"):
-            for warning in quote["warnings"]:
+                theme.html("".join(theme.method_item(item) for item in phase["items"]))
+    left, right = st.columns(2, gap="large")
+    with left, theme.panel("method-deliverables"):
+        theme.html(theme.heading("Livrables"))
+        st.write(method["deliverables"])
+    with right, theme.panel("method-assumptions"):
+        theme.html(theme.heading("Hypothèses à faire valider"))
+        for assumption in method["assumptions"] or ["Aucune hypothèse particulière."]:
+            st.markdown(f"- {assumption}")
+    if method.get("warnings"):
+        with st.expander(f"Points à vérifier ({len(method['warnings'])})", icon=":material/info:"):
+            for warning in method["warnings"]:
                 st.markdown(f"- {warning}")
 
 
@@ -424,8 +380,8 @@ def _report(client: ApiClient, manifest: dict[str, Any], report: dict[str, Any],
         _risks(report)
     elif section == "Chiffrage et équipe":
         _pricing(report)
-    elif section == "Méthodologie et devis":
-        _quote(client, manifest, report)
+    elif section == "Méthodologie":
+        _methodology(client, manifest, report)
     elif section == "Réponse à préparer":
         _response(manifest, report)
     else:

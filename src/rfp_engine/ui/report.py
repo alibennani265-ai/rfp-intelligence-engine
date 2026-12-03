@@ -21,6 +21,11 @@ def _sources(item: dict[str, Any]) -> str:
 
 def normalize(report: dict[str, Any]) -> dict[str, Any]:
     """Complète un rapport produit par une version précédente (chiffrage sans fourchette)."""
+    if "quote" in report:  # première version, au format devis
+        quote = report.pop("quote")
+        if quote and "methodology" not in report:
+            quote.setdefault("assumptions", [])
+            report["methodology"] = quote
     pricing = report.setdefault("pricing", {})
     report.setdefault("legacy", "piloting_jeh" not in pricing)
     total, price = pricing.get("total_jeh", 0), pricing.get("price_ht", 0)

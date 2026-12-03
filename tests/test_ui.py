@@ -55,6 +55,8 @@ def test_reports_from_a_previous_version_are_upgraded(report):
     upgraded = normalize(old)
     assert upgraded["legacy"] and upgraded["pricing"]["jeh_low"] == report["pricing"]["total_jeh"]
     assert upgraded["pricing"]["total_ht"] == round(upgraded["pricing"]["price_ht"] * 1.05)
+    first = normalize({"quote": {"title": "Étude", "milestones": []}, "pricing": {}})  # format du premier jour
+    assert "quote" not in first and first["methodology"]["assumptions"] == []
     assert "## Chiffrage et équipe" in to_markdown(MANIFEST, old)
 
 
@@ -133,11 +135,11 @@ def test_analysis_page_shows_decision_pricing_and_risks(fake, report):
     html = " ".join(m.value for m in at.markdown)
     assert "Total HT, frais de structure compris" in html and "Découpage de la mission" in html
 
-    at.session_state["section"] = "Méthodologie et devis"
+    at.session_state["section"] = "Méthodologie"
     at.run()
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
-    assert "Bon de commande :" in html and "n7-gantt" in html and "Item 1.1 (SP1)" in html
+    assert "Méthodologie proposée" in html and "1.1 · Cadrage" in html and "Hypothèses à faire valider" in html
     assert "n7-step current" in html and "Préparer la réponse" in html
 
 
@@ -157,7 +159,7 @@ def test_progress_steps_follow_the_rounded_progress():
     from rfp_engine.ui import theme
 
     assert "● Dates clés…" in theme.progress_steps(0.1)  # étape 1 sur 10
-    assert "● Méthodologie et devis…" in theme.progress_steps(0.8)
+    assert "● Méthodologie…" in theme.progress_steps(0.8)
     assert "● Synthèse…" in theme.progress_steps(0.9)
     assert theme.plural(1, "pièce") == "1 pièce" and theme.plural(3, "pièce") == "3 pièces"
 
