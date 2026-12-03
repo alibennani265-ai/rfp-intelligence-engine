@@ -194,6 +194,18 @@ p, li {{ color: #2B3550; }}
 .n7-progress {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .15rem 1.2rem; }}
 .n7-progress div {{ padding: .3rem 0; color: #9AA6BF; font-weight: 600; }}
 .n7-progress .done {{ color: {GREEN}; }} .n7-progress .current {{ color: {NAVY}; font-weight: 800; }}
+
+/* Devis */
+.n7-gantt {{ overflow-x: auto; }}
+.n7-gantt table {{ border-collapse: separate; border-spacing: 3px; width: 100%; }}
+.n7-gantt th {{ font-size: .75rem; color: {MUTED}; font-weight: 700; text-align: center; border: none; padding: 0; }}
+.n7-gantt th.lbl {{ text-align: left; color: {NAVY}; font-size: .85rem; white-space: nowrap; padding-right: .8rem; }}
+.n7-gantt td {{ height: 1.35rem; min-width: 1.3rem; background: #EEF1F6; border-radius: 5px; border: none; padding: 0; }}
+.n7-gantt td.on {{ background: {NAVY}; }} .n7-gantt td.on.milestone {{ background: {GOLD}; }}
+.n7-item {{ padding: .55rem 0 .35rem; border-top: 1px solid {LINE}; }}
+.n7-item:first-of-type {{ border-top: none; }}
+.n7-item b {{ color: {NAVY}; }}
+.n7-item ul {{ margin: .35rem 0 0 1.1rem; padding: 0; }} .n7-item li {{ margin: .12rem 0; color: #2B3550; }}
 </style>
 """
 
@@ -349,3 +361,28 @@ def progress_steps(progress: float) -> str:
         else:
             rows.append(f"<div>○ {escape(label)}</div>")
     return f'<div class="n7-progress">{"".join(rows)}</div>'
+
+
+def gantt(rows: list[dict[str, Any]], weeks: int) -> str:
+    """Calendrier prévisionnel : une ligne par phase, kick-off et closing en or."""
+    head = "".join(f"<th>{w}</th>" for w in range(1, weeks + 1))
+    body = []
+    for row in rows:
+        cells = "".join(
+            f'<td class="{"on " + row["kind"] if w in row["weeks"] else ""}"></td>' for w in range(1, weeks + 1)
+        )
+        body.append(f'<tr><th class="lbl">{escape(row["label"])}</th>{cells}</tr>')
+    return (
+        f'<div class="n7-gantt"><table><thead><tr><th class="lbl">Semaines</th>{head}</tr></thead>'
+        f'<tbody>{"".join(body)}</tbody></table></div>'
+    )
+
+
+def quote_item(item: dict[str, Any]) -> str:
+    points = "".join(f"<li>{escape(p)}</li>" for p in item["points"])
+    listing = f"<ul>{points}</ul>" if points else ""
+    jeh = pill(f"{item['jeh']} JEH", "gold")
+    return (
+        f'<div class="n7-item"><b>Item {escape(item["code"])} (SP{item["sp"]}) · {escape(item["title"])}</b> '
+        f'{pill(item["weeks_label"])}{jeh}{listing}</div>'
+    )

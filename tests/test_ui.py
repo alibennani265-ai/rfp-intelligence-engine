@@ -133,6 +133,13 @@ def test_analysis_page_shows_decision_pricing_and_risks(fake, report):
     html = " ".join(m.value for m in at.markdown)
     assert "Total HT, frais de structure compris" in html and "Découpage de la mission" in html
 
+    at.session_state["section"] = "Méthodologie et devis"
+    at.run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    assert "Bon de commande :" in html and "n7-gantt" in html and "Item 1.1 (SP1)" in html
+    assert "n7-step current" in html and "Préparer la réponse" in html
+
 
 def test_running_analysis_shows_its_steps_and_warns_when_stalled(fake):
     from streamlit.testing.v1 import AppTest
