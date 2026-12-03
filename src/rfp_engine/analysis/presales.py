@@ -267,7 +267,12 @@ def run_analysis(
     history: dict[str, Any] | None = None,
 ) -> PresalesReport:
     today = today or date.today()
-    step = progress or (lambda _label, _value: None)
+
+    def step(label: str, value: float) -> None:
+        logger.info(f"Analyse {dossier_id} : {label} ({value:.0%})")
+        if progress:
+            progress(label, value)
+
     total_steps = len(GROUPS) + 3
 
     facts: list[Fact] = []

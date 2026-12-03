@@ -22,6 +22,7 @@ from fastapi import (
     UploadFile,
 )
 from fastapi.responses import JSONResponse
+from loguru import logger
 from pydantic import BaseModel, Field
 
 from rfp_engine import __version__
@@ -31,7 +32,12 @@ from rfp_engine.retrieval.vector_store import SearchMode
 from rfp_engine.service import DossierNotFoundError, DossierService
 from rfp_engine.synthesis.llm import LLMError
 
-load_dotenv()  # clés d'API éventuelles (MISTRAL_API_KEY...) lues par LiteLLM
+load_dotenv()  # clés d'API éventuelles (GROQ_API_KEY...) lues par LiteLLM
+
+# Journal persistant : erreurs et étapes d'analyse, lisible sans accès au terminal.
+LOG_PATH = get_settings().data_dir / "logs" / "api.log"
+LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+logger.add(LOG_PATH, rotation="5 MB", retention=3, level="INFO", enqueue=True, backtrace=False)
 
 app = FastAPI(
     title="RFP Intelligence Engine",
@@ -58,6 +64,12 @@ Service = Annotated[DossierService, Depends(get_service)]
 @app.exception_handler(DossierNotFoundError)
 def _not_found(_request: Request, exc: DossierNotFoundError) -> JSONResponse:
     return JSONResponse(status_code=404, content={"detail": f"Dossier introuvable : {exc.args[0]}"})
+
+
+@app.exception_handler(Exception)
+def _unexpected(_request: Request, exc: Exception) -> JSONResponse:
+    logger.exception(f"Erreur non gérée : {exc!r}")
+    return JSONResponse(status_code=500, content={"detail": f"Erreur interne : {type(exc).__name__} : {exc}"})
 
 
 @app.exception_handler(LLMError)

@@ -20,3 +20,4 @@ data/private/
 *.bundle
 data/dossiers/
 .DS_Store
+data/logs/

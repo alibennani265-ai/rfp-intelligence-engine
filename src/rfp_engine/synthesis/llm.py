@@ -100,8 +100,12 @@ def litellm_chat(
             )
             return response.choices[0].message.content or ""
 
+        started = time.monotonic()
+        logger.info(f"Appel {model} ({'JSON' if json_mode else 'texte'}, {sum(len(m['content']) for m in messages)} car.)")
         try:
-            return with_retries(lambda: once(json_mode))
+            reply = with_retries(lambda: once(json_mode))
+            logger.info(f"Réponse {model} en {time.monotonic() - started:.1f} s ({len(reply)} car.)")
+            return reply
         except LLMError as exc:
             # Groq rejette toute la réponse si le JSON généré est imparfait : on redemande sans
             # contrainte de format, l'appelant extrait le JSON de façon tolérante.
