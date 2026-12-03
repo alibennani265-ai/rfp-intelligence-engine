@@ -132,7 +132,7 @@ class DossierService:
             models.append(
                 {
                     "id": api_model,
-                    "label": f"{provider.capitalize()} · {name}",
+                    "label": f"{provider.capitalize()} · {name.rsplit('/', 1)[-1]}",
                     "local": False,
                     "available": bool(key and os.environ.get(key)),
                 }
