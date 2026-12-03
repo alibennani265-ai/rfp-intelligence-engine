@@ -20,6 +20,7 @@ from typing import Any
 from loguru import logger
 
 from rfp_engine.analysis import methodology
+from rfp_engine.analysis.digest import digest
 from rfp_engine.analysis.presales import run_analysis
 from rfp_engine.config import Settings
 from rfp_engine.ingestion.dossier import load_dossier, slugify
@@ -304,12 +305,17 @@ class DossierService:
         dossier_id: str | None = None,
         model: str | None = None,
     ) -> Answer:
-        """Assistant : extraits du dossier choisi et de la base N7, mémoire de la conversation."""
+        """Assistant : résumé de l'analyse et extraits du dossier choisi, base N7, mémoire de la
+        conversation."""
         history = history or []
         llm = self._llm_client(model)
         query = assistant.retrieval_query(question, history)
         hits: list[dict[str, Any]] = []
         if dossier_id:
+            self.get(dossier_id)
+            path = self._dir(dossier_id) / "analysis.json"
+            if path.exists():
+                hits += digest(json.loads(path.read_text(encoding="utf-8")))
             hits += self.retrieve_for_question(dossier_id, query, top_k=5)
         try:
             hits += self.knowledge().search(query, top_k=3)

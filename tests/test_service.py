@@ -176,3 +176,15 @@ def test_methodology_is_edited_by_conversation_and_can_be_undone(service, files)
     assert service.analysis(dossier_id)["report"]["methodology_undo"] == 0
     with pytest.raises(ValueError, match="Aucune modification"):
         service.undo_methodology(dossier_id)
+
+
+def test_the_assistant_answers_from_the_analysis_of_the_dossier(service, files):
+    import json
+
+    from tests.test_digest import report
+
+    dossier_id = service.ingest("MMI", files)["dossier_id"]
+    (service.root / dossier_id / "analysis.json").write_text(json.dumps(report()), encoding="utf-8")
+    answer = service.chat("Pourquoi cette recommandation ?", dossier_id=dossier_id)
+    labels = [s.type_label for s in answer.sources]
+    assert labels[:3] == ["Analyse de l'outil"] * 3 and len(labels) > 3  # puis les extraits du dossier

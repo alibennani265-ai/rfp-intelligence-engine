@@ -26,7 +26,13 @@ def select(dossier: str | None) -> None:
 
 
 def model() -> str | None:
+    """Modèle de l'analyse d'avant-vente."""
     return st.session_state.get("model")
+
+
+def chat_model() -> str | None:
+    """Modèle de l'assistant et des retouches de la méthodologie."""
+    return st.session_state.get("chat_model") or model()
 
 
 def go(page: str) -> None:

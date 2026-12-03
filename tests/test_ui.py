@@ -187,6 +187,6 @@ def test_assistant_answers_a_suggestion(fake):
 
     at = AppTest.from_function(_assistant_page, default_timeout=30).run()
     assert not at.exception
-    suggestion = next(b for b in at.button if b.label.startswith("Quels sont les critères"))
+    suggestion = next(b for b in at.button if b.label.startswith("Pourquoi cette recommandation"))
     suggestion.click().run()
     assert fake.questions and fake.questions[0][1] == "dampierre"

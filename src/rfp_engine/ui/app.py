@@ -14,9 +14,12 @@ from rfp_engine.ui import state, theme
 from rfp_engine.ui.client import ApiError
 from rfp_engine.ui.views import analysis, assistant, dashboard, settings, upload
 
+CHAT_PREFERRED = "nemotron"  # NVIDIA Nemotron pour discuter, s'il est configuré
 
-def _model_picker() -> None:
-    """Choix du modèle, commun à toutes les pages ; le premier modèle par API est proposé d'office."""
+
+def _model_pickers() -> None:
+    """Deux choix communs à toutes les pages : le modèle de l'analyse (le premier modèle par API
+    d'office, pour la rapidité) et celui de l'assistant (Nemotron d'office s'il est disponible)."""
     try:
         models = [m for m in state.api().models() if m["available"]]
     except ApiError:
@@ -25,15 +28,21 @@ def _model_picker() -> None:
         return
     ids = [m["id"] for m in models]
     by_id = {m["id"]: m for m in models}
-    default = next((i for i, m in enumerate(models) if not m["local"]), 0)
-    if st.session_state.get("model") not in ids:
-        st.session_state.pop("model", None)
+    analysis_default = next((i for i, m in enumerate(models) if not m["local"]), 0)
+    chat_default = next((i for i, m in enumerate(models) if CHAT_PREFERRED in m["id"]), analysis_default)
+    for key in ("model", "chat_model"):
+        if st.session_state.get(key) not in ids:
+            st.session_state.pop(key, None)
     with st.sidebar:
-        theme.html('<div class="n7-side-label">Modèle d\'IA</div>')
-        chosen = st.selectbox("Modèle d'IA", ids, index=default, format_func=lambda i: by_id[i]["label"],
-                              key="model", label_visibility="collapsed")
+        theme.html('<div class="n7-side-label">Modèle de l\'analyse</div>')
+        chosen = st.selectbox("Modèle de l'analyse", ids, index=analysis_default,
+                              format_func=lambda i: by_id[i]["label"], key="model", label_visibility="collapsed")
         st.caption("Local : hors ligne, plusieurs minutes par analyse." if by_id[chosen]["local"]
-                   else "Par API : une analyse en 1 à 2 minutes.")
+                   else "Par API : une analyse en 1 à 2 minutes avec Groq.")
+        theme.html('<div class="n7-side-label">Modèle de l\'assistant</div>')
+        st.selectbox("Modèle de l'assistant", ids, index=chat_default, format_func=lambda i: by_id[i]["label"],
+                     key="chat_model", label_visibility="collapsed")
+        st.caption("Questions sur l'appel d'offres et retouches de la méthodologie.")
 
 
 def _current_dossier(dossiers: list[dict[str, Any]]) -> None:
@@ -77,7 +86,7 @@ def main() -> None:
         st.error(f"{exc} L'API ne répond pas : relancez `./scripts/start.sh` dans le Terminal.")
         return
     _current_dossier(dossiers)
-    _model_picker()
+    _model_pickers()
     try:
         page.run()
     except ApiError as exc:

@@ -285,7 +285,7 @@ def _discussion(client: ApiClient, dossier_id: str, report: dict[str, Any]) -> N
     with theme.panel("method-chat"):
         theme.html(theme.heading(
             "Retravailler avec l'IA",
-            f"Modèle {_model_name(state.model())} · demandez une modification, la méthodologie se met à jour",
+            f"Modèle {_model_name(state.chat_model())} · demandez une modification, la méthodologie se met à jour",
         ))
         for turn in report.get("methodology_chat", [])[-6:]:
             avatar = ":material/person:" if turn["role"] == "user" else theme.ICON
@@ -310,7 +310,7 @@ def _discussion(client: ApiClient, dossier_id: str, report: dict[str, Any]) -> N
         if instruction:
             with st.spinner("L'IA retravaille la méthodologie…"):
                 try:
-                    client.edit_methodology(dossier_id, instruction, state.model())
+                    client.edit_methodology(dossier_id, instruction, state.chat_model())
                 except ApiError as exc:
                     st.error(f"Modification non appliquée : {exc}")
                     return

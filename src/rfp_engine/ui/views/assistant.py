@@ -12,8 +12,8 @@ from rfp_engine.ui.client import ApiError
 
 NO_CONTEXT = "__aucun__"
 SUGGESTIONS_DOSSIER = (
-    "Quels sont les critères de jugement et leur pondération ?",
-    "Quelles pièces faut-il rendre, et lesquelles sont à signer ?",
+    "Pourquoi cette recommandation go / no-go ?",
+    "Explique la méthodologie proposée, phase par phase.",
     "Quels points devrions-nous clarifier avec l'acheteur ?",
     "Propose un plan de mémoire technique adapté à ce dossier.",
 )
@@ -71,7 +71,7 @@ def _ask(client: Any, question: str, history: list[dict[str, Any]], dossier: str
             payload += [{"role": "user", "content": turn["question"]},
                         {"role": "assistant", "content": turn["answer"]["text"]}]
         try:
-            answer = client.chat(question, payload, dossier, state.model())
+            answer = client.chat(question, payload, dossier, state.chat_model())
         except ApiError as exc:
             st.error(f"Pas de réponse : {exc}")
             return
@@ -83,8 +83,10 @@ def render() -> None:
     client = state.api()
     dossiers = client.dossiers()
     title, picker, reset = st.columns([5, 3.2, 1.8], vertical_alignment="bottom")
-    title.markdown(theme.page_title("Assistant IA", "Sur un dossier, sur N7 ou sur la commande publique"),
-                   unsafe_allow_html=True)
+    title.markdown(
+        theme.page_title("Assistant IA", "Tout sur l'appel d'offres : dossier, décision, chiffrage, méthodologie"),
+        unsafe_allow_html=True,
+    )
     dossier = _context_picker(dossiers, picker)
     key = f"chat-{dossier or NO_CONTEXT}"
     history: list[dict[str, Any]] = st.session_state.setdefault(key, [])

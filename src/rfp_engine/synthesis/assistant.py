@@ -26,6 +26,8 @@ MAX_HISTORY_MESSAGES = 6
 MAX_SOURCE_CHARS = 9_000
 SOURCE_CHARS_RANGE = (600, 1_600)
 MAX_HISTORY_CHARS = 1_200
+PINNED_DOC_TYPE = "analysis"  # résumé de l'analyse d'avant-vente : jamais raccourci au-delà de son plafond
+PINNED_SOURCE_CHARS = 2_200
 
 ASSISTANT_PROMPT = f"""Tu es l'assistant du pôle commercial de N7 Consulting, Junior-Entreprise de
 l'ENSEEIHT (filières SN, 3EA et MF2E ; le JEH est facturé {n7.JEH_PRICE_HT} € HT, soit environ
@@ -41,9 +43,12 @@ Règles :
 3. Tu peux répondre avec tes connaissances générales (méthode, rédaction d'un mémoire technique,
    commande publique, ingénierie) : ne cite alors aucun extrait et termine la phrase par
    « (connaissance générale) ».
-4. Si la question porte sur le dossier et que les extraits ne contiennent pas la réponse,
+4. Les extraits « Analyse de l'outil » résument l'analyse d'avant-vente faite par l'outil : décision
+   go / no-go et ses raisons, risques, chiffrage en JEH, équipe et méthodologie proposée. Cite-les
+   comme les autres pour toute question sur la décision, le prix, l'équipe ou la méthodologie.
+5. Si la question porte sur le dossier et que les extraits ne contiennent pas la réponse,
    écris « INFORMATION ABSENTE DU DOSSIER » et dis ce qu'il faudrait vérifier ou demander.
-5. Réponds en français, de façon structurée et concise."""
+6. Réponds en français, de façon structurée et concise."""
 
 
 def _clip(text: str, limit: int) -> str:
@@ -53,12 +58,19 @@ def _clip(text: str, limit: int) -> str:
 
 
 def fit_sources(sources: Sequence[Source], budget: int = MAX_SOURCE_CHARS) -> list[Source]:
-    """Raccourcit chaque extrait pour que l'ensemble tienne dans le budget, sans en retirer aucun."""
+    """Raccourcit chaque extrait pour que l'ensemble tienne dans le budget, sans en retirer aucun ;
+    le résumé de l'analyse passe d'abord, les extraits du dossier se partagent le reste."""
     if not sources:
         return []
+    pinned = [s for s in sources if s.doc_type == PINNED_DOC_TYPE]
+    rest = [s for s in sources if s.doc_type != PINNED_DOC_TYPE]
+    left = budget - sum(min(len(s.text), PINNED_SOURCE_CHARS) for s in pinned)
     low, high = SOURCE_CHARS_RANGE
-    cap = max(low, min(high, budget // len(sources)))
-    return [replace(s, text=_clip(s.text, cap)) for s in sources]
+    cap = max(low, min(high, left // len(rest))) if rest else high
+    return [
+        replace(s, text=_clip(s.text, PINNED_SOURCE_CHARS if s.doc_type == PINNED_DOC_TYPE else cap))
+        for s in sources
+    ]
 
 
 def _sources_block(sources: Sequence[Source]) -> str:
