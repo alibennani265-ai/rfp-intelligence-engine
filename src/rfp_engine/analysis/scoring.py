@@ -128,14 +128,15 @@ def _profitability_axis(pricing: Pricing) -> Axis:
     elif pricing.total_jeh < n7.MIN_VIABLE_JEH:
         factors.append(Factor(f"Étude très courte ({pricing.total_jeh} JEH) : coût de réponse élevé", -30))
     else:
-        factors.append(Factor(f"Charge estimée : {pricing.total_jeh} JEH soit {pricing.price_ht:,} € HT".replace(",", " "), 0))
+        total = f"{pricing.total_ht:,}".replace(",", " ")
+        factors.append(Factor(f"Charge estimée : {pricing.total_jeh} JEH, soit {total} € HT frais de structure compris", 0))
     if pricing.consultants is not None:
         if pricing.consultants > n7.MAX_CONSULTANTS:
             factors.append(Factor(f"{pricing.consultants} intervenants nécessaires dans le délai : trop pour une étude JE", -30))
         elif pricing.consultants <= 2:
             factors.append(Factor(f"{pricing.consultants} intervenant(s) suffisent : pilotage simple", 10))
     if pricing.budget_ht:
-        ratio = pricing.budget_ht / max(1, pricing.price_ht)
+        ratio = pricing.budget_ht / max(1, pricing.total_ht)
         if ratio >= 1:
             factors.append(Factor(f"Budget annoncé ({pricing.budget_ht:,.0f} € HT) supérieur au chiffrage".replace(",", " "), 20))
         elif ratio < 0.7:

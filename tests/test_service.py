@@ -94,8 +94,10 @@ def test_background_analysis_produces_a_saved_report(service, files):
         state = service.analysis(dossier_id)
         if state["status"] != "running":
             break
+        assert state["elapsed_s"] >= 0 and state["idle_s"] >= 0  # affichés par l'interface pendant l'analyse
         time.sleep(0.05)
     assert state["status"] == "done", state["error"]
+    assert state["elapsed_s"] is None
     report = state["report"]
     assert report["dossier_id"] == dossier_id and report["decision"]["verdict"]
     assert (service.root / dossier_id / "analysis.json").exists()
@@ -115,6 +117,15 @@ def test_api_model_is_listed_but_unavailable_without_key(tmp_path, monkeypatch):
     assert svc.resolve_model("mistral/mistral-large-latest") == "mistral/mistral-large-latest"
 
 
+def test_model_labels_are_short_and_readable():
+    from rfp_engine.service import model_label
+
+    assert model_label("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free") == (
+        "OpenRouter · nemotron-3-ultra-550b-a55b (gratuit)"
+    )
+    assert model_label("groq", "openai/gpt-oss-120b") == "Groq · gpt-oss-120b"
+
+
 def test_chat_uses_the_dossier_and_the_n7_knowledge_base(service, files):
     kb = service.settings.data_dir / "past_studies"
     kb.mkdir(parents=True)
@@ -127,3 +138,53 @@ def test_chat_uses_the_dossier_and_the_n7_knowledge_base(service, files):
     labels = {s.type_label for s in answer.sources}
     assert "Base de connaissances N7" in labels and answer.grounded
     assert service.chat("Bonjour", []).sources  # sans dossier : base N7 seule
+
+
+def test_methodology_is_edited_by_conversation_and_can_be_undone(service, files):
+    import json
+
+    from tests.test_methodology import (
+        FACTS,
+        PRICING,
+        REPLY,
+        build_methodology,
+        current_plan,
+        retrieve,
+    )
+
+    dossier_id = service.ingest("MMI", files)["dossier_id"]
+    with pytest.raises(ValueError, match="lancez d'abord l'analyse"):
+        service.edit_methodology(dossier_id, "Ajoute une phase")
+    method = build_methodology(pricing=PRICING, facts=FACTS, retrieve=retrieve, llm=lambda m: json.dumps(REPLY))
+    report = {"pricing": {"total_jeh": 9}, "methodology": method.to_dict()}
+    (service.root / dossier_id / "analysis.json").write_text(json.dumps(report), encoding="utf-8")
+
+    def resizing_llm(messages):
+        plan = current_plan(messages)
+        plan["milestones"][0]["phases"][1]["items"][0]["jeh"] = 6
+        return json.dumps({**plan, "message": "Modèle porté à 6 JEH."})
+
+    service._llm = resizing_llm
+    result = service.edit_methodology(dossier_id, "Passe le modèle à 6 JEH")
+    assert result["message"] == "Modèle porté à 6 JEH." and result["methodology"]["jeh"] == 11
+    assert any("chiffrage initial" in w for w in result["methodology"]["warnings"])
+    state = service.analysis(dossier_id)["report"]
+    assert state["methodology"]["jeh"] == 11 and state["methodology_undo"] == 1
+    assert [t["role"] for t in state["methodology_chat"]] == ["user", "assistant"]
+
+    assert service.undo_methodology(dossier_id)["methodology"]["jeh"] == 9
+    assert service.analysis(dossier_id)["report"]["methodology_undo"] == 0
+    with pytest.raises(ValueError, match="Aucune modification"):
+        service.undo_methodology(dossier_id)
+
+
+def test_the_assistant_answers_from_the_analysis_of_the_dossier(service, files):
+    import json
+
+    from tests.test_digest import report
+
+    dossier_id = service.ingest("MMI", files)["dossier_id"]
+    (service.root / dossier_id / "analysis.json").write_text(json.dumps(report()), encoding="utf-8")
+    answer = service.chat("Pourquoi cette recommandation ?", dossier_id=dossier_id)
+    labels = [s.type_label for s in answer.sources]
+    assert labels[:3] == ["Analyse de l'outil"] * 3 and len(labels) > 3  # puis les extraits du dossier

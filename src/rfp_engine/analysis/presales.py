@@ -24,6 +24,7 @@ from rfp_engine.analysis.facts import (
     gather_sources,
     parse_json_object,
 )
+from rfp_engine.analysis.methodology import Methodology, build_methodology
 from rfp_engine.analysis.pricing import Pricing, Task, build_pricing, parse_complexity
 from rfp_engine.analysis.risks import RiskFinding, detect_risks
 from rfp_engine.analysis.scoring import Decision, decide, plausible_budget, weeks_of
@@ -74,10 +75,14 @@ class PresalesReport:
     checklist: list[ChecklistItem]
     summary: str = ""
     warnings: list[str] = field(default_factory=list)
+    methodology: Methodology | None = None
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
+        data["methodology"] = self.methodology.to_dict() if self.methodology else None
         data["decision"]["overall"] = self.decision.overall
+        data["pricing"]["structure_fee_ht"] = self.pricing.structure_fee_ht
+        data["pricing"]["total_ht"] = self.pricing.total_ht
         data["pricing"]["price_low_ht"] = self.pricing.price_low_ht
         data["pricing"]["price_high_ht"] = self.pricing.price_high_ht
         for fact, raw in zip(self.facts, data["facts"], strict=True):
@@ -267,8 +272,13 @@ def run_analysis(
     history: dict[str, Any] | None = None,
 ) -> PresalesReport:
     today = today or date.today()
-    step = progress or (lambda _label, _value: None)
-    total_steps = len(GROUPS) + 3
+
+    def step(label: str, value: float) -> None:
+        logger.info(f"Analyse {dossier_id} : {label} ({value:.0%})")
+        if progress:
+            progress(label, value)
+
+    total_steps = len(GROUPS) + 4
 
     facts: list[Fact] = []
     errors: list[str] = []
@@ -315,7 +325,14 @@ def run_analysis(
     if unverified:
         report.warnings.append(f"Chiffres à vérifier dans la source : {', '.join(unverified)}.")
 
-    step("Synthèse", (len(GROUPS) + 2) / total_steps)
+    step("Méthodologie", (len(GROUPS) + 2) / total_steps)
+    try:
+        report.methodology = build_methodology(pricing=pricing, facts=by_key, retrieve=retrieve, llm=llm_json)
+    except Exception as exc:  # noqa: BLE001 - la méthodologie est un plus, pas une condition
+        logger.exception("Méthodologie impossible")
+        report.warnings.append(f"Méthodologie non générée : {exc}")
+
+    step("Synthèse", (len(GROUPS) + 3) / total_steps)
     try:
         report.summary = summarize(report, llm_text)
     except Exception as exc:  # noqa: BLE001 - la synthèse est un plus, pas une condition

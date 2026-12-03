@@ -55,6 +55,9 @@ def with_retries(call: Callable[[], str], delays: tuple[float, ...] = RETRY_DELA
     raise LLMError("Aucune réponse du modèle")  # pragma: no cover
 
 
+REASONING_MODELS = ("gpt-oss", "nemotron")  # modèles qui réfléchissent avant de répondre
+
+
 def litellm_chat(
     model: str,
     api_base: str | None = None,
@@ -70,9 +73,10 @@ def litellm_chat(
     La longueur de la réponse est toujours bornée : en mode JSON, un modèle local peut
     sinon produire des blancs jusqu'à remplir la fenêtre (plus de dix minutes par appel)."""
     local = model.startswith("ollama")
+    reasoning = any(name in model for name in REASONING_MODELS)
     # Un modèle par API est rapide : on lui laisse de la marge, d'autant que les modèles qui
-    # raisonnent (GPT-OSS) consomment une partie du budget avant d'écrire leur réponse.
-    limit = max_tokens or ((700 if json_mode else 500) if local else (3000 if json_mode else 2000))
+    # raisonnent (GPT-OSS, Nemotron) consomment une partie du budget avant d'écrire leur réponse.
+    limit = max_tokens or ((700 if json_mode else 500) if local else (4000 if json_mode else 2500))
 
     def call(messages: list[dict[str, str]]) -> str:
         from litellm import completion
@@ -84,7 +88,7 @@ def litellm_chat(
                 kwargs["api_base"] = api_base
         else:
             kwargs["drop_params"] = True  # paramètre non géré par un fournisseur : ignoré
-            if "gpt-oss" in model:
+            if reasoning:
                 kwargs["reasoning_effort"] = "low"  # réflexion courte : extraction, pas énigme
 
         def once(json_format: bool) -> str:
@@ -100,8 +104,12 @@ def litellm_chat(
             )
             return response.choices[0].message.content or ""
 
+        started = time.monotonic()
+        logger.info(f"Appel {model} ({'JSON' if json_mode else 'texte'}, {sum(len(m['content']) for m in messages)} car.)")
         try:
-            return with_retries(lambda: once(json_mode))
+            reply = with_retries(lambda: once(json_mode))
+            logger.info(f"Réponse {model} en {time.monotonic() - started:.1f} s ({len(reply)} car.)")
+            return reply
         except LLMError as exc:
             # Groq rejette toute la réponse si le JSON généré est imparfait : on redemande sans
             # contrainte de format, l'appelant extrait le JSON de façon tolérante.
