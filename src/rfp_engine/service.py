@@ -19,13 +19,14 @@ from typing import Any
 
 from loguru import logger
 
+from rfp_engine.analysis import methodology
 from rfp_engine.analysis.presales import run_analysis
 from rfp_engine.config import Settings
 from rfp_engine.ingestion.dossier import load_dossier, slugify
 from rfp_engine.ingestion.study_ingestor import N7PastStudyIngestor
 from rfp_engine.retrieval.vector_store import HybridSearchEngine, SearchMode
 from rfp_engine.synthesis import assistant
-from rfp_engine.synthesis.answering import LLM, Answer, answer_question
+from rfp_engine.synthesis.answering import LLM, Answer, answer_question, to_sources
 
 DOSSIER_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,59}$")
 OVERRIDE_TYPES = ("qa", "amendment")
@@ -76,6 +77,7 @@ class DossierService:
         self._jobs_lock = threading.Lock()
         self._kb_lock = threading.Lock()
         self._engines_lock = threading.Lock()
+        self._edit_lock = threading.Lock()
 
     # ---------------------------------------------------------------- internes
 
@@ -363,6 +365,8 @@ class DossierService:
         self.get(dossier_id)
         path = self._dir(dossier_id) / "analysis.json"
         report = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        if report:  # versions précédentes de la méthodologie : seul leur nombre sert à l'interface
+            report["methodology_undo"] = len(report.pop("methodology_versions", []))
         job = dict(self._jobs.get(dossier_id) or {})
         status = job.get("status") or ("done" if report else "absent")
         now = time.monotonic()
@@ -376,3 +380,64 @@ class DossierService:
             "error": job.get("error"),
             "report": report,
         }
+
+    # ------------------------------------------------------------- méthodologie
+
+    def _report_with_methodology(self, dossier_id: str) -> tuple[Path, dict[str, Any], dict[str, Any]]:
+        self.get(dossier_id)
+        with self._jobs_lock:
+            if (self._jobs.get(dossier_id) or {}).get("status") == "running":
+                raise ValueError("Analyse en cours : attendez la fin pour modifier la méthodologie.")
+        path = self._dir(dossier_id) / "analysis.json"
+        report = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        current = report.get("methodology") or report.pop("quote", None)  # première version : « quote »
+        if not current:
+            raise ValueError("Pas encore de méthodologie : lancez d'abord l'analyse du dossier.")
+        return path, report, current
+
+    @staticmethod
+    def _save_report(path: Path, report: dict[str, Any]) -> None:
+        path.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+
+    def edit_methodology(self, dossier_id: str, instruction: str, model: str | None = None) -> dict[str, Any]:
+        """Modifie la méthodologie selon une demande en français ; la version précédente est gardée."""
+        instruction = instruction.strip()
+        if not instruction:
+            raise ValueError("Demande vide.")
+        with self._edit_lock:
+            path, report, current = self._report_with_methodology(dossier_id)
+            sources = to_sources(self.retrieve_for_question(dossier_id, instruction, top_k=4))
+            llm = self._llm_client(model, json_mode=True)
+            method, message = methodology.edit_methodology(current, instruction, sources, llm)
+            updated = method.to_dict()
+            initial = (report.get("pricing") or {}).get("total_jeh")
+            if initial and updated["jeh"] != initial:
+                updated["warnings"].append(
+                    f"Charge de {updated['jeh']} JEH, contre {initial} JEH au chiffrage initial : "
+                    "le prix et l'équipe de la section Chiffrage ne tiennent pas compte de cette modification."
+                )
+            versions = report.setdefault("methodology_versions", [])
+            versions.append(current)
+            del versions[: -methodology.MAX_VERSIONS]
+            report["methodology"] = updated
+            now = datetime.now(UTC).isoformat()
+            report.setdefault("methodology_chat", []).extend([
+                {"role": "user", "text": instruction, "at": now},
+                {"role": "assistant", "text": message, "at": now, "model": model or self.settings.llm_model},
+            ])
+            self._save_report(path, report)
+        return {"methodology": updated, "message": message}
+
+    def undo_methodology(self, dossier_id: str) -> dict[str, Any]:
+        """Revient à la version précédente de la méthodologie."""
+        with self._edit_lock:
+            path, report, _current = self._report_with_methodology(dossier_id)
+            versions = report.get("methodology_versions") or []
+            if not versions:
+                raise ValueError("Aucune modification à annuler.")
+            report["methodology"] = versions.pop()
+            report.setdefault("methodology_chat", []).append(
+                {"role": "assistant", "text": "Dernière modification annulée.", "at": datetime.now(UTC).isoformat()}
+            )
+            self._save_report(path, report)
+        return {"methodology": report["methodology"], "message": "Dernière modification annulée."}

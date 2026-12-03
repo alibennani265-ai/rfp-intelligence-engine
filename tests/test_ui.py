@@ -64,6 +64,7 @@ class FakeClient:
     def __init__(self, report):
         self._report = report
         self.questions = []
+        self.edits = []
         self.running = False
 
     def health(self):
@@ -85,6 +86,10 @@ class FakeClient:
             return {"status": "running", "progress": 0.2, "step": "Fiche : critères de jugement", "report": None,
                     "model": "groq/openai/gpt-oss-120b", "error": None, "elapsed_s": 75, "idle_s": 200}
         return {"status": "done", "progress": 1.0, "report": self._report, "model": "fake", "error": None}
+
+    def edit_methodology(self, dossier_id, instruction, model):
+        self.edits.append((dossier_id, instruction))
+        return {"methodology": self._report["methodology"], "message": "Fait."}
 
     def chat(self, question, history, dossier_id, model):
         self.questions.append((question, dossier_id))
@@ -140,6 +145,10 @@ def test_analysis_page_shows_decision_pricing_and_risks(fake, report):
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
     assert "Méthodologie proposée" in html and "1.1 · Cadrage" in html and "Hypothèses à faire valider" in html
+    assert "Retravailler avec l&#x27;IA" in html  # apostrophe échappée dans le titre HTML
+    next(b for b in at.button if b.label.startswith("Ajoute une phase de tests")).click().run()
+    assert not at.exception
+    assert fake.edits == [("dampierre", "Ajoute une phase de tests et de recette avant la restitution")]
     assert "n7-step current" in html and "Préparer la réponse" in html
 
 

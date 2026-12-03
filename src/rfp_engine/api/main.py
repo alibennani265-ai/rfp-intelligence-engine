@@ -95,6 +95,11 @@ class AnalysisRequest(BaseModel):
     model: str | None = None
 
 
+class MethodologyEdit(BaseModel):
+    instruction: str = Field(min_length=1, max_length=2000)
+    model: str | None = None
+
+
 class ChatTurn(BaseModel):
     role: str = Field(pattern="^(user|assistant)$")
     content: str = Field(max_length=8000)
@@ -213,3 +218,21 @@ def start_analysis(dossier_id: str, body: AnalysisRequest, service: Service) -> 
 def get_analysis(dossier_id: str, service: Service) -> dict[str, Any]:
     """Progression de l'analyse en cours et dernier rapport disponible."""
     return service.analysis(dossier_id)
+
+
+@app.post("/dossiers/{dossier_id}/methodology")
+def edit_methodology(dossier_id: str, body: MethodologyEdit, service: Service) -> dict[str, Any]:
+    """Modifie la méthodologie proposée selon une demande en français (« ajoute une phase de tests »)."""
+    try:
+        return service.edit_methodology(dossier_id, body.instruction, model=body.model)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+@app.post("/dossiers/{dossier_id}/methodology/undo")
+def undo_methodology(dossier_id: str, service: Service) -> dict[str, Any]:
+    """Revient à la version précédente de la méthodologie."""
+    try:
+        return service.undo_methodology(dossier_id)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc

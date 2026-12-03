@@ -33,6 +33,11 @@ STATUS_LABELS = {
     "unsupported": "Format non lu",
     "duplicate": "Doublon",
 }
+EDIT_SUGGESTIONS = (
+    "Ajoute une phase de tests et de recette avant la restitution",
+    "Détaille davantage le cadrage : réunions et données à collecter",
+    "Fusionne les deux phases les plus courtes",
+)
 PRIORITY_ICONS = {1: ":material/priority_high:", 2: ":material/arrow_upward:", 3: ":material/check_small:"}
 STALLED_AFTER_S = 150
 
@@ -275,6 +280,43 @@ def _pricing(report: dict[str, Any]) -> None:
             st.caption(note)
 
 
+def _discussion(client: ApiClient, dossier_id: str, report: dict[str, Any]) -> None:
+    """Retouches de la méthodologie en discutant avec l'IA ; la version précédente reste récupérable."""
+    with theme.panel("method-chat"):
+        theme.html(theme.heading(
+            "Retravailler avec l'IA",
+            f"Modèle {_model_name(state.model())} · demandez une modification, la méthodologie se met à jour",
+        ))
+        for turn in report.get("methodology_chat", [])[-6:]:
+            avatar = ":material/person:" if turn["role"] == "user" else theme.ICON
+            with st.chat_message(turn["role"], avatar=avatar):
+                st.markdown(turn["text"])
+        pending = None
+        if not report.get("methodology_chat"):
+            columns = st.columns(len(EDIT_SUGGESTIONS))
+            for i, (column, suggestion) in enumerate(zip(columns, EDIT_SUGGESTIONS, strict=True)):
+                if column.button(suggestion, key=f"card-edit-{i}", icon=":material/edit:"):
+                    pending = suggestion
+        instruction = st.chat_input("Ex. : passe le calage à 3 JEH, ajoute des points sur la sécurité…",
+                                    key="method-chat-input") or pending
+        if report.get("methodology_undo") and st.button("Annuler la dernière modification", key="method-undo",
+                                                        icon=":material/undo:", type="tertiary"):
+            try:
+                client.undo_methodology(dossier_id)
+            except ApiError as exc:
+                st.error(str(exc))
+            else:
+                st.rerun()
+        if instruction:
+            with st.spinner("L'IA retravaille la méthodologie…"):
+                try:
+                    client.edit_methodology(dossier_id, instruction, state.model())
+                except ApiError as exc:
+                    st.error(f"Modification non appliquée : {exc}")
+                    return
+            st.rerun()
+
+
 def _methodology(client: ApiClient, manifest: dict[str, Any], report: dict[str, Any]) -> None:
     method = report.get("methodology")
     if not method:
@@ -294,6 +336,7 @@ def _methodology(client: ApiClient, manifest: dict[str, Any], report: dict[str, 
         )
         st.write("")
         st.write(method["context"])
+    _discussion(client, manifest["dossier_id"], report)
     several = len(method["milestones"]) > 1
     for i, milestone in enumerate(method["milestones"], start=1):
         if several:

@@ -57,6 +57,14 @@ class ApiClient:
     def start_analysis(self, dossier_id: str, model: str | None) -> dict[str, Any]:
         return self._request("POST", f"/dossiers/{dossier_id}/analysis", json={"model": model})
 
+    def edit_methodology(self, dossier_id: str, instruction: str, model: str | None) -> dict[str, Any]:
+        return self._request(
+            "POST", f"/dossiers/{dossier_id}/methodology", json={"instruction": instruction, "model": model}
+        )
+
+    def undo_methodology(self, dossier_id: str) -> dict[str, Any]:
+        return self._request("POST", f"/dossiers/{dossier_id}/methodology/undo")
+
     def chat(
         self,
         question: str,

@@ -1,14 +1,19 @@
 import json
 
+import pytest
+
 from rfp_engine.analysis.facts import Fact
 from rfp_engine.analysis.methodology import (
     MethodItem,
     Methodology,
     assemble,
     build_methodology,
+    edit_methodology,
     schedule,
+    to_plan,
 )
 from rfp_engine.analysis.pricing import Task, build_pricing
+from rfp_engine.synthesis.answering import to_sources
 
 TASKS = [
     Task("Modèle hydraulique du bassin versant", "complexe"),
@@ -85,3 +90,42 @@ def test_a_failing_model_still_gives_a_methodology_from_the_pricing():
 def test_no_priced_task_means_no_methodology():
     empty = build_pricing([], weeks=None, budget_ht=None, main_filiere="SN")
     assert build_methodology(pricing=empty, facts={}, retrieve=retrieve, llm=lambda m: "{}") is None
+
+
+def current_plan(messages):
+    """Méthodologie envoyée au modèle, relue comme il la voit."""
+    text = messages[1]["content"].split("Méthodologie actuelle :\n", 1)[1]
+    return json.loads(text.split("\n\nExtraits", 1)[0])
+
+
+def test_a_request_reshapes_the_methodology_and_the_code_redoes_the_numbers():
+    current = build_methodology(pricing=PRICING, facts=FACTS, retrieve=retrieve,
+                                llm=lambda m: json.dumps(REPLY)).to_dict()
+    seen = []
+
+    def llm(messages):
+        seen.append(messages)
+        plan = current_plan(messages)
+        plan["milestones"][0]["phases"].insert(-1, {"titre": "Tests", "items": [
+            {"titre": "Recette sur site", "type": "tache", "jeh": "3", "points": ["Essais sur 4 capteurs"]}]})
+        plan["message"] = "J'ai ajouté une phase de tests de 3 JEH avant la restitution."
+        return json.dumps(plan)
+
+    instruction = "Ajoute une phase de tests de 3 JEH sur 4 capteurs"
+    method, message = edit_methodology(current, instruction, to_sources(retrieve("")), llm)
+    assert "Demande : Ajoute une phase de tests" in seen[0][1]["content"]
+    assert message.startswith("J'ai ajouté une phase de tests")
+    assert [p.title for p in method.phases] == ["Cadrage", "Modélisation", "Tests", "Rapport final et restitution"]
+    assert method.jeh == current["jeh"] + 3 and [i.kind for i in method.items][-1] == "closing"
+    assert [i.code for i in method.phases[2].items] == ["3.1"] and method.phases[3].items[0].code == "4.1"
+    assert not method.warnings  # « 3 » et « 4 » viennent de la demande, pas d'une invention
+    assert to_plan(method.to_dict())["milestones"][0]["phases"][2]["items"][0]["type"] == "tache"
+
+
+def test_an_unusable_reply_changes_nothing():
+    current = build_methodology(pricing=PRICING, facts=FACTS, retrieve=retrieve,
+                                llm=lambda m: json.dumps(REPLY)).to_dict()
+    with pytest.raises(ValueError, match="illisible"):
+        edit_methodology(current, "Ajoute une phase", [], lambda m: "désolé")
+    with pytest.raises(ValueError, match="vide"):
+        edit_methodology(current, "Supprime tout", [], lambda m: json.dumps({"milestones": [], "message": "ok"}))

@@ -75,3 +75,12 @@ def test_models_and_analysis_routes(client, rc_pdf):
     ).json()["dossier_id"]
     assert client.post(f"/dossiers/{dossier_id}/analysis", json={}).status_code == 202
     assert client.get(f"/dossiers/{dossier_id}/analysis").json()["status"] in {"running", "done"}
+
+
+def test_methodology_cannot_be_edited_before_the_analysis(client, rc_pdf):
+    created = client.post("/dossiers", files=[("files", ("RC_Dampierre.pdf", rc_pdf, "application/pdf"))])
+    dossier_id = created.json()["dossier_id"]
+    response = client.post(f"/dossiers/{dossier_id}/methodology", json={"instruction": "Ajoute une phase"})
+    assert response.status_code == 409 and "analyse" in response.json()["detail"]
+    assert client.post(f"/dossiers/{dossier_id}/methodology/undo").status_code == 409
+    assert client.post("/dossiers/inconnu/methodology", json={"instruction": "x"}).status_code == 404
