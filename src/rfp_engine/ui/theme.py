@@ -90,11 +90,13 @@ p, li {{ color: #2B3550; }}
 /* Navigation entre sections (contrôle segmenté) */
 [data-testid="stButtonGroup"] {{ background: #FFFFFF; border: 1px solid {LINE}; border-radius: 16px;
   padding: .3rem; box-shadow: 0 1px 3px rgba(30, 43, 77, .05); }}
-[data-testid="stBaseButton-segmented_control"], [data-testid="stBaseButton-segmented_controlActive"] {{
-  border: none !important; border-radius: 12px !important; font-weight: 700; padding: .5rem 1rem;
-  color: {MUTED}; background: transparent; }}
-[data-testid="stBaseButton-segmented_controlActive"] {{ background: {NAVY} !important; color: #FFFFFF !important; }}
-[data-testid="stBaseButton-segmented_controlActive"] p {{ color: #FFFFFF; }}
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"] {{
+  border: none !important; border-radius: 12px !important; font-weight: 700; padding: .45rem .8rem;
+  color: {MUTED}; background: transparent; box-shadow: none; }}
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"]:hover {{ background: #F2F5FA; color: {NAVY}; }}
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"] {{
+  background: {NAVY} !important; color: #FFFFFF !important; }}
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"] p {{ color: #FFFFFF; }}
 
 /* Champs */
 [data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] {{
@@ -157,10 +159,11 @@ p, li {{ color: #2B3550; }}
 .n7-head h2 {{ margin: 0; font-size: 1.55rem; padding: 0; }}
 .n7-head p {{ margin: .2rem 0 0; color: {MUTED}; }}
 .n7-verdict {{ border-radius: 20px; padding: 1.3rem 1.5rem; color: #fff; }}
-.n7-verdict .top {{ display: flex; justify-content: space-between; align-items: flex-end; gap: .8rem; }}
+.n7-verdict .top {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: .2rem .8rem; }}
 .n7-verdict .label {{ font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; opacity: .85; font-weight: 700; }}
-.n7-verdict .value {{ font-size: 2.1rem; font-weight: 800; line-height: 1.1; margin-top: .2rem; }}
-.n7-verdict .score {{ font-size: 2.1rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }}
+.n7-verdict .value {{ font-size: 1.85rem; font-weight: 800; line-height: 1.1; margin-top: .2rem; }}
+.n7-verdict .score {{ font-size: 1.85rem; font-weight: 800; line-height: 1.1; white-space: nowrap; opacity: .9; }}
 .n7-verdict .blocking {{ margin-top: .6rem; font-size: .92rem; }}
 .n7-axis h4 {{ margin: 0 0 .3rem; font-size: 1.02rem; padding: 0; }}
 .n7-bar {{ height: 9px; background: #EEF1F6; border-radius: 99px; overflow: hidden; margin: .35rem 0 .7rem; }}
