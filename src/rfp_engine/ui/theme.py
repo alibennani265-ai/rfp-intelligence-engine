@@ -45,7 +45,7 @@ VERDICT_STYLE = {
 }
 SEVERITY_COLORS = {"bloquant": RED, "majeur": AMBER, "mineur": "#55627A"}
 
-JOURNEY = ("Importer le dossier", "Analyser", "Décider", "Préparer la réponse")
+JOURNEY = ("Importer", "Analyser", "Décider", "Préparer la réponse")
 ANALYSIS_STEPS = (
     "Identité du marché", "Dates clés", "Critères de jugement", "Exécution", "Prix et paiement",
     "Pièces à fournir", "Risques CNJE et juridiques", "Chiffrage et équipe", "Méthodologie", "Synthèse",
@@ -64,25 +64,32 @@ header[data-testid="stHeader"] {{ background: transparent; height: 0; }}
 .block-container {{ padding: 0 3rem 4rem; max-width: none; }}
 h1, h2, h3, h4 {{ color: {NAVY}; font-weight: 600; }}
 p, li {{ color: {NAVY}; }}
-.n7-num, .n7-kpi .v, .n7-figure b {{ font-variant-numeric: tabular-nums; }}
+.n7-num, .n7-kpi .v, .n7-figure b, .n7-verdict .score, .n7-band h1 {{ font-variant-numeric: lining-nums tabular-nums; }}
+
+.n7-band h1 *, .n7-head h2 *, .n7-hero h2 *, .n7-guide h4 * {{
+  font-family: 'Cormorant Garamond', Georgia, serif !important; font-variant-numeric: lining-nums; }}
 
 /* Barre latérale : le fond du logo */
 [data-testid="stSidebar"] {{ background: {ABYSS}; border-right: none; }}
 [data-testid="stSidebarHeader"] {{ padding: 1.4rem 1.2rem .4rem; height: auto; }}
 [data-testid="stSidebarHeader"] [data-testid="stLogo"], [data-testid="stSidebarHeader"] img {{
   height: auto !important; width: 190px !important; max-width: 100%; max-height: none !important; }}
-[data-testid="stNavSectionHeader"] {{ color: #7F95B5; font-size: .82rem; font-weight: 500;
-  text-transform: none; letter-spacing: 0; margin: 1.1rem 0 .2rem; }}
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] li {{ color: inherit; }}
+[data-testid="stNavSectionHeader"], [data-testid="stNavSectionHeader"] * {{ color: #C9A04A !important; font-size: .82rem;
+  font-weight: 600; text-transform: none; letter-spacing: 0; }}
+[data-testid="stNavSectionHeader"] {{ margin: 1.1rem 0 .2rem; }}
 [data-testid="stSidebarNavLink"] {{ border-radius: 0; padding: .55rem 1rem; margin: 0; border-left: 2px solid transparent; }}
-[data-testid="stSidebarNavLink"] span {{ color: #D5DEEB; font-weight: 500; font-size: .98rem; }}
+[data-testid="stSidebarNavLink"], [data-testid="stSidebarNavLink"] span, [data-testid="stSidebarNavLink"] p {{
+  color: {GOLD_PALE} !important; font-weight: 500; font-size: .98rem; }}
 [data-testid="stSidebarNavLink"]:hover {{ background: rgba(255, 255, 255, .04); }}
 [data-testid="stSidebarNavLink"][aria-current="page"] {{ background: rgba(245, 179, 33, .08); border-left-color: {GOLD}; }}
-[data-testid="stSidebarNavLink"][aria-current="page"] span {{ color: {GOLD}; font-weight: 600; }}
-[data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"] {{ color: #7F95B5; }}
-[data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {{ color: {GOLD}; }}
+[data-testid="stSidebarNavLink"][aria-current="page"] span, [data-testid="stSidebarNavLink"][aria-current="page"] p {{
+  color: {GOLD} !important; font-weight: 700; }}
+[data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"] {{ color: #C9A04A !important; }}
+[data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {{ color: {GOLD} !important; }}
 [data-testid="stSidebarNavSeparator"] {{ border-color: #24486F; }}
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{ color: #7F95B5; }}
-.n7-side-label {{ color: #7F95B5; font-size: .82rem; font-weight: 500; margin: 1rem 0 .35rem; }}
+.n7-side-label {{ color: #C9A04A; font-size: .82rem; font-weight: 600; margin: 1rem 0 .35rem; }}
 .n7-side-card {{ border-left: 2px solid {GOLD}; padding: .15rem 0 .15rem .8rem; margin: .4rem 0 .6rem; }}
 .n7-side-card b {{ color: #FFFFFF; display: block; line-height: 1.35; font-weight: 600; }}
 .n7-side-card span {{ color: #9FB2CC; font-size: .86rem; }}
@@ -111,12 +118,16 @@ p, li {{ color: {NAVY}; }}
 .n7-figure span {{ color: {ON_ABYSS}; font-size: .88rem; }}
 .n7-figure.gold b {{ color: {GOLD}; }}
 /* Fil du parcours : l'or avance jusqu'à l'étape en cours */
-.n7-thread {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 1.8rem; max-width: 62%; }}
+.n7-thread {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-top: 1.8rem;
+  max-width: 64%; }}
 .n7-thread .n7-step {{ border-top: 2px solid #2A4B72; padding-top: .55rem; color: #7F95B5; font-size: .88rem; }}
 .n7-thread .n7-step.done {{ border-top-color: {GOLD}; color: {ON_ABYSS}; }}
 .n7-thread .n7-step.current {{ border-top-color: {GOLD}; color: #FFFFFF; font-weight: 600; }}
 /* Commandes posées sur le bandeau, en haut à droite */
-[class*="st-key-bandactions"] {{ position: relative; z-index: 5; height: 0; top: 4.4rem; }}
+div:has(> [class*="st-key-bandactions"]) {{ height: 0 !important; min-height: 0 !important; margin-bottom: -1rem;
+  overflow: visible; position: relative; z-index: 5; }}
+[class*="st-key-bandactions"] {{ position: relative; z-index: 5; height: 0 !important; min-height: 0; overflow: visible;
+  top: 1.2rem; }}
 [class*="st-key-bandactions"] [data-testid="stHorizontalBlock"] {{ justify-content: flex-end; }}
 [class*="st-key-bandactions"] .stButton > button[kind="secondary"] {{ background: transparent;
   border-color: #3A5F8A; color: #FFFFFF; }}
@@ -144,12 +155,16 @@ p, li {{ color: {NAVY}; }}
 .stButton > button:focus-visible {{ outline: 2px solid {GOLD}; outline-offset: 2px; }}
 [class*="st-key-wide"] button, [class*="st-key-card-sugg"] button, [class*="st-key-card-edit"] button {{ width: 100%; }}
 [class*="st-key-card-sugg"] button, [class*="st-key-card-edit"] button {{ justify-content: flex-start; text-align: left;
-  min-height: 3.4rem; font-weight: 500; }}
+  min-height: 3.4rem; font-weight: 500; height: 100%; }}
+[class*="st-key-card-sugg"] button p, [class*="st-key-card-edit"] button p {{ white-space: normal; overflow: visible;
+  text-overflow: clip; }}
 
 /* Onglets du dossier : texte, souligné d'or */
-[data-testid="stButtonGroup"]:has(button[data-variant="segmented_control"]) {{ background: #FFFFFF;
-  border: none; border-bottom: 1px solid {LINE}; border-radius: 0; padding: 0 3rem; gap: 2.2rem; box-shadow: none;
-  margin: 0 -3rem; width: calc(100% + 6rem); }}
+.st-key-section {{ background: #FFFFFF; border-bottom: 1px solid {LINE}; margin: 0 -3rem; padding: 0 3rem;
+  width: calc(100% + 6rem) !important; max-width: none !important; }}
+[data-testid="stButtonGroup"]:has(button[data-variant="segmented_control"]) {{ background: transparent; border: none;
+  border-radius: 0; padding: 0; box-shadow: none; }}
+[data-testid="stButtonGroup"]:has(button[data-variant="segmented_control"]) > div {{ gap: 2.4rem; flex-wrap: wrap; }}
 [data-testid="stButtonGroup"] button[data-variant="segmented_control"] {{
   border: none !important; border-radius: 0 !important; font-weight: 500; padding: 1rem .05rem .85rem !important;
   color: {MUTED}; background: transparent !important; box-shadow: none !important; margin-bottom: -1px;
@@ -193,9 +208,9 @@ p, li {{ color: {NAVY}; }}
   color: {NAVY}; margin: 0; line-height: 1.1; }}
 .n7-sub {{ color: {MUTED}; font-size: 1rem !important; margin: .4rem 0 1.4rem; }}
 .n7-eyebrow {{ color: {MUTED}; font-size: .88rem; font-weight: 500; margin-bottom: .2rem; }}
-.n7-h {{ font-family: 'Cormorant Garamond', Georgia, serif !important; font-size: 1.45rem; font-weight: 600;
-  color: {NAVY}; margin: 0; line-height: 1.2; }}
-.n7-hsub {{ color: {MUTED}; font-size: .9rem; margin: .15rem 0 1rem; }}
+.n7-h {{ font-family: 'Cormorant Garamond', Georgia, serif !important; font-size: 1.5rem !important; font-weight: 600;
+  color: {NAVY}; margin: 0 !important; line-height: 1.2; font-variant-numeric: lining-nums; }}
+.n7-hsub {{ color: {MUTED}; font-size: .92rem !important; margin: .2rem 0 1rem !important; }}
 .n7-muted {{ color: {MUTED}; font-size: .92rem; }}
 .n7-kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: #FFFFFF;
   border: 1px solid {LINE}; margin: 0 0 1.6rem; }}
@@ -227,9 +242,9 @@ p, li {{ color: {NAVY}; }}
 .n7-verdict .score {{ font-family: 'Cormorant Garamond', Georgia, serif !important; font-size: 1.7rem; font-weight: 600;
   color: {NAVY}; white-space: nowrap; }}
 .n7-verdict .blocking {{ margin-top: .8rem; font-size: .92rem; color: {RED}; }}
-.n7-axis h4 {{ display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .6rem; padding: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif !important; font-size: 1.35rem; font-weight: 600; }}
-.n7-axis h4 span {{ font-family: 'Hanken Grotesk', sans-serif !important; font-size: .95rem; color: {MUTED}; font-weight: 500; }}
+.n7-axis .head {{ font-variant-numeric: lining-nums; display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .6rem; padding: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif !important; font-size: 1.35rem; font-weight: 600; color: {NAVY}; }}
+.n7-axis .head span {{ font-family: 'Hanken Grotesk', sans-serif !important; font-size: .95rem; color: {MUTED}; font-weight: 500; }}
 .n7-bar {{ height: 3px; background: #E8ECF1; margin: 0 0 .8rem; }}
 .n7-bar > span {{ display: block; height: 100%; }}
 .n7-factor {{ display: flex; gap: .9rem; font-size: .92rem; color: {NAVY}; padding: .38rem 0; border-top: 1px solid #EEF1F4; }}
@@ -277,8 +292,8 @@ p, li {{ color: {NAVY}; }}
   .n7-band {{ margin: 0 -1.2rem; padding: 1.4rem 1.2rem 1.8rem; background-size: auto 110%; background-position: right -40px center; }}
   .n7-band h1, .n7-band .lead, .n7-figures, .n7-thread {{ max-width: 100%; }}
   .n7-band h1 {{ font-size: 2.3rem; }}
-  [data-testid="stButtonGroup"]:has(button[data-variant="segmented_control"]) {{ margin: 0 -1.2rem; padding: 0 1.2rem;
-    width: calc(100% + 2.4rem); gap: 1.2rem; overflow-x: auto; flex-wrap: nowrap; }}
+  .st-key-section {{ margin: 0 -1.2rem; padding: 0 1.2rem; width: calc(100% + 2.4rem) !important; }}
+  [data-testid="stButtonGroup"]:has(button[data-variant="segmented_control"]) > div {{ gap: 1.2rem; }}
   [class*="st-key-bandactions"] {{ position: static; height: auto; top: 0; }}
 }}
 </style>
@@ -435,7 +450,7 @@ def axis_card(axis: dict[str, Any]) -> str:
         for f in axis["factors"]
     )
     return (
-        f'<div class="n7-axis"><h4>{escape(axis["name"])}<span>{score}/100</span></h4>'
+        f'<div class="n7-axis"><div class="head">{escape(axis["name"])}<span>{score}/100</span></div>'
         f'<div class="n7-bar"><span style="width:{score}%;background:{_bar_color(score)}"></span></div>'
         f"{factors}</div>"
     )

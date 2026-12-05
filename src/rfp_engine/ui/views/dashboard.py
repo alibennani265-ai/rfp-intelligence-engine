@@ -23,7 +23,7 @@ FILTERS = {  # libellé du filtre -> verdict retenu (None : à analyser)
     "NO-GO": "NO-GO",
     "À analyser": None,
 }
-COLUMNS = [4.4, 1.7, 0.9, 1.4, 0.9, 1.7]
+COLUMNS = [4.2, 1.8, 0.8, 0.9, 0.7, 2.1]
 HEADERS = ("Dossier", "Décision", "Score", "Remise", "Pièces", "")
 
 
@@ -49,7 +49,7 @@ def _matches(dossier: dict[str, Any], label: str) -> bool:
 
 def _row(dossier: dict[str, Any]) -> None:
     did = dossier["dossier_id"]
-    objet = (dossier.get("objet") or "").strip() or "Analyse à lancer"
+    objet = (dossier.get("objet") or "").strip() or ("Analyse terminée" if dossier.get("verdict") else "Analyse à lancer")
     days = dossier.get("days_left")
     deadline = theme.deadline_pill(days) if days is not None else '<span class="n7-cell muted">—</span>'
     with st.container(key=f"row-{did}"):
@@ -88,7 +88,7 @@ def render() -> None:
     dossiers = state.api().dossiers()
     analysed = [d for d in dossiers if d.get("verdict")]
     with theme.band_actions():
-        _, button = st.columns([7.5, 2])
+        _, button = st.columns([6.2, 2.4])
         if button.button("Nouvel appel d'offres", type="primary", key="wide-new-dossier", icon=":material/add:"):
             state.go("upload")
     counts = {v: sum(1 for d in analysed if d["verdict"] == v) for v in ("GO", "GO sous conditions", "NO-GO")}
@@ -112,7 +112,7 @@ def render() -> None:
         return
 
     labels = {label: f"{label} ({sum(_matches(d, label) for d in dossiers)})" for label in FILTERS}
-    filters, search, sort = st.columns([5.2, 2.8, 1.6], vertical_alignment="center")
+    filters, search, sort = st.columns([6.4, 2.4, 1.5], vertical_alignment="center")
     chosen = filters.pills("Filtrer", list(FILTERS), default="Tous", format_func=labels.get,
                            label_visibility="collapsed", key="dash-filter") or "Tous"
     query = search.text_input("Rechercher", placeholder="Nom ou objet…", label_visibility="collapsed")

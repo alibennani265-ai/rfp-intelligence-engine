@@ -81,7 +81,7 @@ def _next(section: str) -> None:
 def _header(dossiers: list[dict[str, Any]], manifest: dict[str, Any], job: dict[str, Any], step: int) -> None:
     report = job.get("report")
     with theme.band_actions():
-        _, picker, ask = st.columns([4.6, 3, 1.9], vertical_alignment="center")
+        _, picker, ask = st.columns([3.6, 2.6, 2.3], vertical_alignment="center")
         ids = [d["dossier_id"] for d in dossiers]
         names = {d["dossier_id"]: d["name"] for d in dossiers}
         chosen = picker.selectbox("Changer de dossier", ids, index=ids.index(manifest["dossier_id"]),

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from html import escape
 from typing import Any
 
@@ -41,7 +42,7 @@ def _status(answer: dict[str, Any]) -> str:
 
 
 def _render_answer(answer: dict[str, Any]) -> None:
-    st.markdown(answer["text"])
+    st.markdown(re.sub(r"<br\s*/?>", " ", answer["text"]))  # les modèles glissent parfois du HTML dans les tableaux
     st.caption(_status(answer))
     cited = [s for s in answer.get("sources", []) if s["n"] in answer.get("cited", [])]
     if cited:
@@ -84,7 +85,7 @@ def render() -> None:
     client = state.api()
     dossiers = client.dossiers()
     with theme.band_actions():
-        _, picker, reset = st.columns([4.6, 3, 1.9], vertical_alignment="center")
+        _, picker, reset = st.columns([3.6, 2.6, 2.3], vertical_alignment="center")
     dossier = _context_picker(dossiers, picker)
     key = f"chat-{dossier or NO_CONTEXT}"
     history: list[dict[str, Any]] = st.session_state.setdefault(key, [])
