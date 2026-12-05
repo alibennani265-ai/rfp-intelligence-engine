@@ -80,9 +80,9 @@ def _next(section: str) -> None:
 
 def _header(dossiers: list[dict[str, Any]], manifest: dict[str, Any], job: dict[str, Any], step: int) -> None:
     report = job.get("report")
-    with theme.panel("head"):
-        tile, text, actions = st.columns([1.1, 6.4, 3], vertical_alignment="center")
-        tile.markdown(theme.tile(manifest["name"], small=True), unsafe_allow_html=True)
+    theme.topbar("Appels d'offres", manifest["name"])
+    with st.container(key="head"):
+        text, actions = st.columns([7, 3], vertical_alignment="bottom")
         subtitle = " · ".join(x for x in (_fact(report, "acheteur"), _fact(report, "objet")) if x)
         if not subtitle:
             method = (report or {}).get("methodology") or {}
@@ -94,10 +94,10 @@ def _header(dossiers: list[dict[str, Any]], manifest: dict[str, Any], job: dict[
             if _fact(report, "date_limite"):
                 pills.append(theme.pill(f"Remise : {_fact(report, 'date_limite')}"))
         text.markdown(
-            f'<div class="n7-eyebrow">Analyse et décision</div><div class="n7-head"><div>'
+            f'<div class="n7-head">{theme.avatar(manifest["name"], 52)}<div>'
             f'<h2>{escape(manifest["name"])}</h2>'
             f"<p>{escape(subtitle)}</p>"
-            f'<div style="margin-top:.5rem">{"".join(pills)}</div></div></div>',
+            f'<div style="margin-top:.6rem">{"".join(pills)}</div></div></div>',
             unsafe_allow_html=True,
         )
         with actions:
@@ -445,6 +445,7 @@ def render() -> None:
     client = state.api()
     dossiers = client.dossiers()
     if not dossiers:
+        theme.topbar("Appels d'offres", "Analyse et décision")
         theme.html(theme.page_title("Analyse et décision", "Aucun dossier pour l'instant : commencez par l'import."))
         if st.button("Importer un appel d'offres", type="primary", key="wide-empty-new"):
             state.go("upload")

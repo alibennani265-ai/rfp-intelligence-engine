@@ -111,7 +111,7 @@ def test_dashboard_lists_dossiers_as_cards(fake):
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
     assert "Étude hydraulique Dampierre" in html and "J-13" in html
-    assert {b.label for b in at.button} >= {"Ouvrir le dossier", "Poser une question", "+ Nouvel appel d'offres"}
+    assert {b.label for b in at.button} >= {"Ouvrir", "Questions", "Nouvel appel d'offres"}
     assert "Prochaine remise" in html
 
 

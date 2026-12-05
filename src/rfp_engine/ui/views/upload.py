@@ -32,6 +32,7 @@ def _import(files: list, name: str, analyse: bool) -> None:
 
 
 def render() -> None:
+    theme.topbar("Appels d'offres", "Importer un dossier")
     theme.html(
         theme.page_title(
             "Importer un appel d'offres",

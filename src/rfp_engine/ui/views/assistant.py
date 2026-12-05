@@ -81,6 +81,7 @@ def _ask(client: Any, question: str, history: list[dict[str, Any]], dossier: str
 
 def render() -> None:
     client = state.api()
+    theme.topbar("Assistant IA")
     dossiers = client.dossiers()
     title, picker, reset = st.columns([5, 3.2, 1.8], vertical_alignment="bottom")
     title.markdown(
