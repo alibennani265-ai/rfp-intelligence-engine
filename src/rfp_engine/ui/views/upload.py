@@ -32,15 +32,13 @@ def _import(files: list, name: str, analyse: bool) -> None:
 
 
 def render() -> None:
-    theme.topbar("Appels d'offres", "Importer un dossier")
-    theme.html(
-        theme.page_title(
-            "Importer un appel d'offres",
-            "Déposez le dossier de consultation : chaque pièce est lue, reconnue et indexée.",
-            eyebrow="Étape 1 sur 4",
-        )
+    theme.masthead(
+        "Importer un appel d'offres",
+        "Déposez le dossier de consultation : chaque pièce est lue, reconnue et indexée.",
+        crumbs=("Appels d'offres", "Importer"),
+        thread=0,
     )
-    theme.html(theme.stepper(0))
+    theme.html('<div class="n7-under"></div>')
     main, side = st.columns([7, 4], gap="large")
     with main, theme.panel("upload"):
         theme.html(theme.heading("Pièces du dossier", "PDF, Word, Excel ou l'archive .zip complète du DCE."))

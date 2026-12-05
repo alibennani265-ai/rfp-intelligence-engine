@@ -87,37 +87,29 @@ def _empty() -> None:
 def render() -> None:
     dossiers = state.api().dossiers()
     analysed = [d for d in dossiers if d.get("verdict")]
-    theme.topbar("Appels d'offres", "Tableau de bord")
-    title, action = st.columns([7, 3], vertical_alignment="center")
-    title.markdown(
-        theme.page_title(
-            "Appels d'offres",
-            f"{theme.plural(len(dossiers), 'dossier')} · {theme.plural(len(analysed), 'analyse')} terminée"
-            f"{'s' if len(analysed) > 1 else ''}",
-        ),
-        unsafe_allow_html=True,
-    )
-    with action:
-        _, button = st.columns([1, 2])
+    with theme.band_actions():
+        _, button = st.columns([7.5, 2])
         if button.button("Nouvel appel d'offres", type="primary", key="wide-new-dossier", icon=":material/add:"):
             state.go("upload")
+    counts = {v: sum(1 for d in analysed if d["verdict"] == v) for v in ("GO", "GO sous conditions", "NO-GO")}
+    upcoming = [d["days_left"] for d in dossiers if d.get("days_left") is not None and d["days_left"] >= 0]
+    pending = len(dossiers) - len(analysed)
+    theme.masthead(
+        "Appels d'offres",
+        f"{theme.plural(len(dossiers), 'dossier')} suivi{'s' if len(dossiers) > 1 else ''} par le pôle commercial, "
+        f"{pending} à analyser.",
+        crumbs=("Appels d'offres",),
+        figures=[
+            (str(counts["GO"]), "GO", ""),
+            (str(counts["GO sous conditions"]), "Sous conditions", ""),
+            (str(counts["NO-GO"]), "NO-GO", ""),
+            (f"J-{min(upcoming)}" if upcoming else "—", "Prochaine remise", "gold"),
+        ] if dossiers else None,
+    )
+    theme.html('<div class="n7-under"></div>')
     if not dossiers:
         _empty()
         return
-
-    counts = {v: sum(1 for d in analysed if d["verdict"] == v) for v in ("GO", "GO sous conditions", "NO-GO")}
-    upcoming = [d["days_left"] for d in dossiers if d.get("days_left") is not None and d["days_left"] >= 0]
-    theme.html(
-        theme.kpis(
-            [
-                (str(len(dossiers)), "Dossiers", ""),
-                (str(counts["GO"]), "GO", "go"),
-                (str(counts["GO sous conditions"]), "GO sous conditions", "cond"),
-                (str(counts["NO-GO"]), "NO-GO", "nogo"),
-                (f"J-{min(upcoming)}" if upcoming else "—", "Prochaine remise", "gold"),
-            ]
-        )
-    )
 
     labels = {label: f"{label} ({sum(_matches(d, label) for d in dossiers)})" for label in FILTERS}
     filters, search, sort = st.columns([5.2, 2.8, 1.6], vertical_alignment="center")
@@ -131,7 +123,6 @@ def render() -> None:
         order,
     )
 
-    st.write("")
     header = st.columns(COLUMNS)
     for column, label in zip(header, HEADERS, strict=True):
         column.markdown(f'<div class="n7-th">{label}</div>', unsafe_allow_html=True)

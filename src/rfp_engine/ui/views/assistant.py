@@ -57,6 +57,7 @@ def _context_picker(dossiers: list[dict[str, Any]], column: Any) -> str | None:
     wanted = st.session_state.get("chat_context", state.dossier_id())
     context = column.selectbox(
         "Sur quel dossier ?", options, index=options.index(wanted) if wanted in options else 0, format_func=names.get,
+        label_visibility="collapsed",
     )
     st.session_state["chat_context"] = context
     return None if context == NO_CONTEXT else context
@@ -81,19 +82,22 @@ def _ask(client: Any, question: str, history: list[dict[str, Any]], dossier: str
 
 def render() -> None:
     client = state.api()
-    theme.topbar("Assistant IA")
     dossiers = client.dossiers()
-    title, picker, reset = st.columns([5, 3.2, 1.8], vertical_alignment="bottom")
-    title.markdown(
-        theme.page_title("Assistant IA", "Tout sur l'appel d'offres : dossier, décision, chiffrage, méthodologie"),
-        unsafe_allow_html=True,
-    )
+    with theme.band_actions():
+        _, picker, reset = st.columns([4.6, 3, 1.9], vertical_alignment="center")
     dossier = _context_picker(dossiers, picker)
     key = f"chat-{dossier or NO_CONTEXT}"
     history: list[dict[str, Any]] = st.session_state.setdefault(key, [])
-    if reset.button("Nouvelle conversation", key="wide-new-chat", disabled=not history):
+    if reset.button("Nouvelle conversation", key="new-chat", disabled=not history):
         st.session_state[key] = []
         st.rerun()
+    theme.masthead(
+        "Assistant IA",
+        "Posez vos questions sur le dossier, la décision, le chiffrage ou la méthodologie : "
+        "chaque réponse tirée des documents cite ses sources.",
+        crumbs=("Assistant IA",),
+    )
+    theme.html('<div class="n7-under"></div>')
     name = next((d["name"] for d in dossiers if d["dossier_id"] == dossier), None)
 
     pending = None
@@ -101,8 +105,8 @@ def render() -> None:
         with theme.panel("chat-welcome"):
             theme.html(
                 '<div class="n7-hero"><h2>Comment puis-je vous aider ?</h2>'
-                f"<p>{escape('Dossier : ' + name if name else 'Aucun dossier choisi : questions générales')}"
-                " · les réponses tirées des documents citent leurs sources</p></div>"
+                f"<p>{escape('Sur le dossier « ' + name + ' ».' if name else 'Sans dossier : questions générales.')}"
+                "</p></div>"
             )
             suggestions = SUGGESTIONS_DOSSIER if dossier else SUGGESTIONS_GENERAL
             columns = st.columns(2, gap="medium")
