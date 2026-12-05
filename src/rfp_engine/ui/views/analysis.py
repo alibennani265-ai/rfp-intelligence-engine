@@ -323,7 +323,7 @@ def _methodology(client: ApiClient, manifest: dict[str, Any], report: dict[str, 
         theme.html(
             f'<div class="n7-eyebrow">Méthodologie proposée</div>'
             f'<div class="n7-head"><div><h2>{escape(method["title"])}</h2>'
-            f"<p>{escape(method['summary'])}</p></div></div>"
+            f"<p>{escape(method.get('summary', ''))}</p></div></div>"
         )
         theme.html(
             theme.pill(f"{method['jeh']} JEH", "gold")
@@ -331,7 +331,8 @@ def _methodology(client: ApiClient, manifest: dict[str, Any], report: dict[str, 
             + theme.pill(theme.plural(method["consultants"], "intervenant"))
         )
         st.write("")
-        st.write(method["context"])
+        if method.get("context"):
+            st.write(method["context"])
     _discussion(client, manifest["dossier_id"], report)
     several = len(method["milestones"]) > 1
     for i, milestone in enumerate(method["milestones"], start=1):
@@ -347,10 +348,10 @@ def _methodology(client: ApiClient, manifest: dict[str, Any], report: dict[str, 
     left, right = st.columns(2, gap="large")
     with left, theme.panel("method-deliverables"):
         theme.html(theme.heading("Livrables"))
-        st.write(method["deliverables"])
+        st.write(method.get("deliverables") or "Rapport final, support de restitution et fichiers sources.")
     with right, theme.panel("method-assumptions"):
         theme.html(theme.heading("Hypothèses à faire valider"))
-        for assumption in method["assumptions"] or ["Aucune hypothèse particulière."]:
+        for assumption in method.get("assumptions") or ["Aucune hypothèse particulière."]:
             st.markdown(f"- {assumption}")
     if method.get("warnings"):
         with st.expander(f"Points à vérifier ({len(method['warnings'])})", icon=":material/info:"):
