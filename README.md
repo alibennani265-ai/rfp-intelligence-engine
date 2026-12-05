@@ -14,10 +14,46 @@
 
 > **Statut :** déployé en interne chez [N7 Consulting](https://www.n7consulting.fr), la Junior-Entreprise de l'ENSEEIHT. Le pôle commercial s'en sert pour trier les appels d'offres et préparer ses réponses.
 
+```mermaid
+flowchart LR
+    A["Dossier de consultation<br/>PDF · Word · Excel · zip"]:::doc --> B["Lecture et classement<br/>RC, CCTP, CCAP, Q&R…"]
+    B --> C[("Index du dossier<br/>bge-m3 + BM25")]:::store
+    C --> D["Recherche hybride<br/>RRF + reranker"]
+    D --> E["Fiche du marché<br/>citée pièce et page"]
+    B --> F["Risques CNJE<br/>14 règles"]
+    E --> G["Chiffrage en JEH<br/>calculé par le code"]
+    F --> H{{"GO / NO-GO<br/>3 axes"}}:::gold
+    G --> H
+    G --> I["Méthodologie<br/>retouchée en discutant"]
+    H --> J["Assistant IA cité<br/>NVIDIA Nemotron"]:::gold
+    I --> J
+    D --> J
+    classDef default fill:#12304D,stroke:#2A4B72,color:#FFFFFF
+    classDef doc fill:#FFFFFF,stroke:#12304D,color:#12304D
+    classDef store fill:#1B3D60,stroke:#F5B321,color:#FFFFFF
+    classDef gold fill:#F5B321,stroke:#F5B321,color:#12304D
+```
+
 <p align="center">
-  <img src="docs/images/decision.png" alt="Recommandation go / no-go notée sur trois axes, avec la raison de chaque point" width="80%">
-  <br><sub>Un appel d'offres analysé : recommandation, charge, prix et raison de chaque point du score</sub>
+  <img src="docs/images/dashboard.png" alt="Tableau de bord des appels d'offres aux couleurs de N7 Consulting" width="92%">
+  <br><sub>Le tableau de bord du pôle commercial : chaque appel d'offres, sa décision, son score et sa date de remise</sub>
 </p>
+
+## Résultats clés
+
+| | Résultat | Comment c'est obtenu |
+|---|---|---|
+| ⏱ **Analyse complète d'un dossier** | **1 min 30 à 2 min**, contre une demi-journée de lecture et de chiffrage à la main | Mesuré sur trois dossiers réels avec GPT-OSS 120B ; temps manuel : estimation |
+| 📆 **Temps rendu au pôle commercial** | **Environ 35 h par mois** | Estimation : 10 appels d'offres par mois, 4 h de pré-analyse chacun, 30 min de relecture avec l'outil |
+| 📈 **Appels d'offres étudiés** | **Deux à trois fois plus**, à effectif constant | Estimation tirée du temps gagné par dossier |
+| 🎯 **Bon passage du dossier trouvé du premier coup** | **88 %**, et **100 %** dans les trois premiers | Mesuré sur 40 questions annotées ([protocole](docs/EVALUATION.md)) |
+| 📑 **Fiche du marché remplie et sourcée** | **20 informations sur 28** sur un DCE de cinq pièces, chacune avec sa pièce et sa page | Mesuré sur un marché d'étude hydraulique |
+| ⚖️ **Clauses à risque pour une Junior-Entreprise** | **14 règles CNJE et juridiques**, chacune reliée à l'extrait qui la déclenche | Vérifié par les tests automatisés |
+| ✍️ **Méthodologie retouchée en une phrase** | **Moins d'une minute** par modification, rechiffrée et replanifiée aussitôt | Mesuré avec NVIDIA Nemotron 3 Ultra |
+| 💶 **Coût d'une analyse** | **0 €** avec le modèle gratuit, **quelques centimes** avec Nemotron payant | Tarifs publics des fournisseurs |
+| ✅ **Fiabilité du code** | **157 tests** automatisés, lancés avant chaque envoi | `uv run pytest` |
+
+Les lignes marquées « estimation » reposent sur les hypothèses indiquées ; les autres sont mesurées.
 
 ## Pourquoi
 
@@ -47,47 +83,22 @@ Le parcours tient en quatre étapes, affichées en haut de chaque dossier.
 4. **Préparer la réponse.** Une méthodologie phase par phase, que l'on retravaille en discutant avec l'IA. La liste des pièces à rendre et des recommandations classées par priorité. Un assistant qui répond à toute question sur l'appel d'offres.
 
 <p align="center">
-  <img src="docs/images/methodology.png" alt="Méthodologie proposée, retravaillée en discutant avec l'IA" width="80%">
-  <br><sub>La méthodologie se retravaille en une phrase : la nouvelle phase est chiffrée et planifiée aussitôt</sub>
+  <img src="docs/images/decision.png" alt="Recommandation go / no-go notée sur trois axes, avec la raison de chaque point" width="92%">
+  <br><sub>Un dossier analysé : recommandation, charge, prix et raison de chaque point du score, sous le fil du parcours</sub>
 </p>
 
 <p align="center">
-  <img src="docs/images/assistant.png" alt="Assistant qui répond sur le dossier et cite ses sources" width="80%">
-  <br><sub>L'assistant connaît le dossier et toute l'analyse ; chaque chiffre est vérifié dans les sources citées</sub>
+  <img src="docs/images/methodology.png" alt="Méthodologie proposée, retravaillée en discutant avec l'IA" width="92%">
+  <br><sub>La méthodologie proposée se retravaille en une phrase avec l'IA, puis est rechiffrée et replanifiée</sub>
 </p>
 
-## Comment ça marche
+<p align="center">
+  <img src="docs/images/assistant.png" alt="Assistant qui répond sur le dossier et cite ses sources" width="92%">
+  <br><sub>L'assistant connaît le dossier et toute l'analyse, et cite ses sources</sub>
+</p>
 
-```mermaid
-flowchart LR
-    subgraph Ingestion
-        Z["PDF · Word · Excel · zip"] --> X["Extraction sûre<br/>OCR des scans"]
-        X --> C["Classement des pièces<br/>et priorité des sources"]
-        C --> K["Découpage par article<br/>en-tête contextuel"]
-    end
-    subgraph Index["Index du dossier"]
-        K --> D[("Qdrant · bge-m3")]
-        K --> B[("BM25 français")]
-    end
-    subgraph Analyse["Analyse d'avant-vente"]
-        D --> R["Recherche hybride<br/>RRF + reranker"]
-        B --> R
-        R --> F["Fiche du marché citée"]
-        K --> RK["Règles de risques CNJE"]
-        F --> P["Chiffrage en JEH<br/>calculé par le code"]
-        RK --> S["Go / no-go<br/>sur trois axes"]
-        P --> S
-        P --> M["Méthodologie"]
-    end
-    subgraph Discussion
-        M --> E["Retouches<br/>par la discussion"]
-        S --> A["Assistant cité"]
-        M --> A
-        R --> A
-    end
-```
+## Choix d'ingénierie
 
-**Choix et compromis**
 
 - **Le modèle lit et rédige, le code compte.** JEH, prix, équipe, semaines et score sont calculés à partir de ce que le modèle extrait. Il ne peut ni inventer ni retirer une charge. En contrepartie, le chiffrage ne vaut que par la liste des tâches repérées : c'est une estimation que le chef de projet valide.
 - **Chaque information est sourcée.** Les citations `[n]` sont contrôlées après la génération, un chiffre absent des sources est signalé, et l'assistant dit quand le dossier ne contient pas la réponse.
@@ -96,7 +107,7 @@ flowchart LR
 - **Une recherche choisie sur mesure.** Le reranker multilingue `bge-reranker-v2-m3` a été retenu après comparaison : le reranker anglais testé avant dégradait les résultats en français.
 - **Deux modèles, deux usages.** Un modèle rapide pour l'analyse (GPT-OSS 120B sur Groq), NVIDIA Nemotron 3 Ultra via OpenRouter pour la discussion, ou tout en local avec Ollama quand le dossier est confidentiel.
 
-## Résultats
+## Résultats détaillés
 
 **Recherche dans le dossier.** 40 questions annotées sur trois corpus (CCTP et CCAP d'un marché de développement, RC d'un marché public, base de connaissances CNJE et N7), avec une preuve textuelle vérifiée pour chaque question. Protocole : [`docs/EVALUATION.md`](docs/EVALUATION.md).
 
@@ -164,7 +175,7 @@ docker compose exec ollama ollama pull llama3.1:8b
 | `src/rfp_engine/analysis/` | Fiche du marché, risques, chiffrage, score go / no-go, méthodologie, résumé pour l'assistant |
 | `src/rfp_engine/synthesis/` | Réponses citées et contrôlées, assistant, appels aux modèles |
 | `src/rfp_engine/domain/` | Règles de N7 : prix du JEH, filières, capacité des équipes |
-| `src/rfp_engine/ui/` | Interface Streamlit aux couleurs de N7 |
+| `src/rfp_engine/ui/` | Interface Streamlit aux couleurs et au logo de N7 Consulting |
 | `src/rfp_engine/api/` | API FastAPI |
 | `src/rfp_engine/evaluation/` | Banc de mesure du retrieval |
 | `tests/` | 157 tests, avec des modèles factices : quelques secondes, sans téléchargement |
