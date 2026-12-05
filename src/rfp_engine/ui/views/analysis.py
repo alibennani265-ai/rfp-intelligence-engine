@@ -80,38 +80,30 @@ def _next(section: str) -> None:
 
 def _header(dossiers: list[dict[str, Any]], manifest: dict[str, Any], job: dict[str, Any], step: int) -> None:
     report = job.get("report")
-    with theme.panel("head"):
-        tile, text, actions = st.columns([1.1, 6.4, 3], vertical_alignment="center")
-        tile.markdown(theme.tile(manifest["name"], small=True), unsafe_allow_html=True)
-        subtitle = " · ".join(x for x in (_fact(report, "acheteur"), _fact(report, "objet")) if x)
-        if not subtitle:
-            method = (report or {}).get("methodology") or {}
-            subtitle = method.get("title") or ("Analyse terminée" if report else "Dossier importé, analyse à lancer")
-        pills = [theme.pill(theme.plural(manifest["n_documents"], "pièce"))]
-        if report:
-            pills.insert(0, theme.verdict_pill(report["decision"]["verdict"]))
-            pills.append(theme.deadline_pill(report["decision"].get("days_left")))
-            if _fact(report, "date_limite"):
-                pills.append(theme.pill(f"Remise : {_fact(report, 'date_limite')}"))
-        text.markdown(
-            f'<div class="n7-eyebrow">Analyse et décision</div><div class="n7-head"><div>'
-            f'<h2>{escape(manifest["name"])}</h2>'
-            f"<p>{escape(subtitle)}</p>"
-            f'<div style="margin-top:.5rem">{"".join(pills)}</div></div></div>',
-            unsafe_allow_html=True,
-        )
-        with actions:
-            ids = [d["dossier_id"] for d in dossiers]
-            names = {d["dossier_id"]: d["name"] for d in dossiers}
-            chosen = st.selectbox("Changer de dossier", ids, index=ids.index(manifest["dossier_id"]),
+    with theme.band_actions():
+        _, picker, ask = st.columns([3.6, 2.6, 2.3], vertical_alignment="center")
+        ids = [d["dossier_id"] for d in dossiers]
+        names = {d["dossier_id"]: d["name"] for d in dossiers}
+        chosen = picker.selectbox("Changer de dossier", ids, index=ids.index(manifest["dossier_id"]),
                                   format_func=names.get, label_visibility="collapsed")
-            if chosen != manifest["dossier_id"]:
-                state.select(chosen)
-                st.rerun()
-            if st.button("Poser une question", key="wide-ask", icon=":material/forum:"):
-                st.session_state["chat_context"] = manifest["dossier_id"]
-                state.go("assistant")
-        theme.html(theme.stepper(step))
+        if chosen != manifest["dossier_id"]:
+            state.select(chosen)
+            st.rerun()
+        if ask.button("Poser une question", key="wide-ask", icon=":material/forum:"):
+            st.session_state["chat_context"] = manifest["dossier_id"]
+            state.go("assistant")
+    subtitle = ", ".join(x for x in (_fact(report, "acheteur"), _fact(report, "objet")) if x)
+    if not subtitle:
+        method = (report or {}).get("methodology") or {}
+        subtitle = method.get("title") or ("Analyse terminée." if report else "Dossier importé, analyse à lancer.")
+    pills = [theme.pill(theme.plural(manifest["n_documents"], "pièce"))]
+    if report:
+        pills.insert(0, theme.verdict_pill(report["decision"]["verdict"]))
+        pills.append(theme.deadline_pill(report["decision"].get("days_left")))
+        if _fact(report, "date_limite"):
+            pills.append(theme.pill(f"Remise le {_fact(report, 'date_limite')}"))
+    theme.masthead(manifest["name"], subtitle, crumbs=("Appels d'offres", manifest["name"]), meta="".join(pills),
+                   thread=step)
 
 
 # ------------------------------------------------------------------ analyse : lancement, progression
@@ -331,7 +323,7 @@ def _methodology(client: ApiClient, manifest: dict[str, Any], report: dict[str, 
         theme.html(
             f'<div class="n7-eyebrow">Méthodologie proposée</div>'
             f'<div class="n7-head"><div><h2>{escape(method["title"])}</h2>'
-            f"<p>{escape(method['summary'])}</p></div></div>"
+            f"<p>{escape(method.get('summary', ''))}</p></div></div>"
         )
         theme.html(
             theme.pill(f"{method['jeh']} JEH", "gold")
@@ -339,7 +331,8 @@ def _methodology(client: ApiClient, manifest: dict[str, Any], report: dict[str, 
             + theme.pill(theme.plural(method["consultants"], "intervenant"))
         )
         st.write("")
-        st.write(method["context"])
+        if method.get("context"):
+            st.write(method["context"])
     _discussion(client, manifest["dossier_id"], report)
     several = len(method["milestones"]) > 1
     for i, milestone in enumerate(method["milestones"], start=1):
@@ -355,10 +348,10 @@ def _methodology(client: ApiClient, manifest: dict[str, Any], report: dict[str, 
     left, right = st.columns(2, gap="large")
     with left, theme.panel("method-deliverables"):
         theme.html(theme.heading("Livrables"))
-        st.write(method["deliverables"])
+        st.write(method.get("deliverables") or "Rapport final, support de restitution et fichiers sources.")
     with right, theme.panel("method-assumptions"):
         theme.html(theme.heading("Hypothèses à faire valider"))
-        for assumption in method["assumptions"] or ["Aucune hypothèse particulière."]:
+        for assumption in method.get("assumptions") or ["Aucune hypothèse particulière."]:
             st.markdown(f"- {assumption}")
     if method.get("warnings"):
         with st.expander(f"Points à vérifier ({len(method['warnings'])})", icon=":material/info:"):
@@ -445,7 +438,9 @@ def render() -> None:
     client = state.api()
     dossiers = client.dossiers()
     if not dossiers:
-        theme.html(theme.page_title("Analyse et décision", "Aucun dossier pour l'instant : commencez par l'import."))
+        theme.masthead("Analyse et décision", "Aucun dossier pour l'instant : commencez par l'import.",
+                       crumbs=("Appels d'offres", "Analyse"))
+        theme.html('<div class="n7-under"></div>')
         if st.button("Importer un appel d'offres", type="primary", key="wide-empty-new"):
             state.go("upload")
         return
@@ -463,6 +458,8 @@ def render() -> None:
     step = 1 if running or not report else 3 if section in SECTIONS[4:] else 2
     _header(dossiers, manifest, job, step)
 
+    if running or not report:
+        theme.html('<div class="n7-under"></div>')
     if running:
         _progress(client, selected)
         return
@@ -475,5 +472,5 @@ def render() -> None:
     section = st.segmented_control("Section", SECTIONS, key="section", on_change=_keep_section,
                                    label_visibility="collapsed") or SECTIONS[0]
     st.session_state["last-section"] = section
-    st.write("")
+    theme.html('<div class="n7-under"></div>')
     _report(client, manifest, report, section)

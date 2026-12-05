@@ -11,7 +11,9 @@ from rfp_engine.ui import state, theme
 
 def render() -> None:
     client = state.api()
-    st.markdown(theme.page_title("Paramètres", "Modèles d'IA, profil N7 et état du service"), unsafe_allow_html=True)
+    theme.masthead("Paramètres", "Modèles d'IA, profil N7 utilisé pour le chiffrage et état du service.",
+                   crumbs=("Réglages", "Paramètres"))
+    theme.html('<div class="n7-under"></div>')
     left, right = st.columns(2, gap="large")
     with left, theme.panel("models"):
         theme.html(theme.heading("Modèles d'IA"))

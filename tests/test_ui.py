@@ -57,6 +57,8 @@ def test_reports_from_a_previous_version_are_upgraded(report):
     assert upgraded["pricing"]["total_ht"] == round(upgraded["pricing"]["price_ht"] * 1.05)
     first = normalize({"quote": {"title": "Étude", "milestones": []}, "pricing": {}})  # format du premier jour
     assert "quote" not in first and first["methodology"]["assumptions"] == []
+    partial = normalize({"methodology": {"title": "Étude", "jeh": 4, "weeks": 3}, "pricing": {}})
+    assert partial["methodology"]["assumptions"] == [] and partial["methodology"]["deliverables"] == ""
     assert "## Chiffrage et équipe" in to_markdown(MANIFEST, old)
 
 
@@ -111,7 +113,7 @@ def test_dashboard_lists_dossiers_as_cards(fake):
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
     assert "Étude hydraulique Dampierre" in html and "J-13" in html
-    assert {b.label for b in at.button} >= {"Ouvrir le dossier", "Poser une question", "+ Nouvel appel d'offres"}
+    assert {b.label for b in at.button} >= {"Ouvrir", "Questions", "Nouvel appel d'offres"}
     assert "Prochaine remise" in html
 
 
@@ -159,7 +161,7 @@ def test_running_analysis_shows_its_steps_and_warns_when_stalled(fake):
     at = AppTest.from_function(_analysis_page, default_timeout=30).run()
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
-    assert "Analyse en cours" in html and "✓ Dates clés" in html and "● Critères de jugement…" in html
+    assert "Analyse en cours" in html and "✓ Dates clés" in html and '<div class="current">Critères de jugement…' in html
     assert "1 min 15 s" in html
     assert any("Aucune avancée" in w.value for w in at.warning)
 
@@ -167,9 +169,9 @@ def test_running_analysis_shows_its_steps_and_warns_when_stalled(fake):
 def test_progress_steps_follow_the_rounded_progress():
     from rfp_engine.ui import theme
 
-    assert "● Dates clés…" in theme.progress_steps(0.1)  # étape 1 sur 10
-    assert "● Méthodologie…" in theme.progress_steps(0.8)
-    assert "● Synthèse…" in theme.progress_steps(0.9)
+    assert '<div class="current">Dates clés…' in theme.progress_steps(0.1)  # étape 1 sur 10
+    assert '<div class="current">Méthodologie…' in theme.progress_steps(0.8)
+    assert '<div class="current">Synthèse…' in theme.progress_steps(0.9)
     assert theme.plural(1, "pièce") == "1 pièce" and theme.plural(3, "pièce") == "3 pièces"
 
 

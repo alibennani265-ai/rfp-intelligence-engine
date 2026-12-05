@@ -59,7 +59,8 @@ def _current_dossier(dossiers: list[dict[str, Any]]) -> None:
 
 def main() -> None:
     st.set_page_config(page_title="N7 Consulting · Appels d'offres", page_icon=theme.ICON, layout="wide")
-    theme.html(theme.CSS)
+    with st.sidebar:  # la feuille de style s'applique partout sans occuper de place en haut des pages
+        theme.html(theme.CSS)
     st.logo(theme.LOGO, icon_image=theme.ICON, size="large")
 
     state.PAGES.update(

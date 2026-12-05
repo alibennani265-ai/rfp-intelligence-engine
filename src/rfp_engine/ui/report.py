@@ -24,8 +24,12 @@ def normalize(report: dict[str, Any]) -> dict[str, Any]:
     if "quote" in report:  # première version, au format devis
         quote = report.pop("quote")
         if quote and "methodology" not in report:
-            quote.setdefault("assumptions", [])
             report["methodology"] = quote
+    if report.get("methodology"):  # champs ajoutés après coup
+        method = report["methodology"]
+        for key, default in (("summary", ""), ("context", ""), ("deliverables", ""), ("assumptions", []),
+                             ("warnings", []), ("milestones", []), ("consultants", 1)):
+            method.setdefault(key, default)
     pricing = report.setdefault("pricing", {})
     report.setdefault("legacy", "piloting_jeh" not in pricing)
     total, price = pricing.get("total_jeh", 0), pricing.get("price_ht", 0)
